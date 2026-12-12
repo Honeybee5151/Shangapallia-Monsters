@@ -1186,8 +1186,9 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
         gl.activeTexture(gl.TEXTURE0);
         gl.uniform1i(this.loc.uTex, 0);
 
+        const hasRock = this.model.bones.some(b => b.name === 'rock_home');
         const cnActive = this.activeAttack ? (this.activeAttack.clipName || '') : '';
-        const rockGrounded = cnActive !== 'shake_and_slash' && cnActive !== 'shake_and_tumbleweed';
+        const rockGrounded = hasRock && cnActive !== 'shake_and_slash' && cnActive !== 'shake_and_tumbleweed';
         // Rock interior clip plane in centered world Z (just inside the rock bore-hole, z = 12.2 in BB units)
         const rockClipZ = (12.2 / 16.0) + off[2];
 
