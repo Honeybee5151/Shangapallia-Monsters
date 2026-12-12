@@ -390,7 +390,15 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
         0 14px 32px rgba(0, 0, 0, 0.32);
     }
 
-    /* ---- Top: Just the Monster Name ---- */
+    /* ---- Top: Quiet Page Number Top-Left + Monster Name ---- */
+    .page-num-tl {
+      position: absolute;
+      top: 14px;
+      left: 18px;
+      font-size: 12px;
+      color: #6b5e4a;
+      letter-spacing: 0.04em;
+    }
     .page-title {
       margin: 0 0 18px;
       padding-bottom: 10px;
@@ -663,6 +671,7 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
 </head>
 <body>
   <article class="paper">
+    <span id="page-num" class="page-num-tl">1</span>
     <h1 id="m-name" class="page-title">Unwritten Page</h1>
 
     <!-- Photo Frame with 3D Rotatable Monster -->
@@ -1170,6 +1179,7 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
         document.getElementById('m-name').textContent = BOOK.monsters.length === 0 ? 'Shangapallia Monsters' : 'No Match';
         atkScroll.innerHTML = '<div class="blank-dash">—</div>';
         factsScroll.innerHTML = '<div class="blank-dash">—</div>';
+        document.getElementById('page-num').textContent = '';
         document.getElementById('folio-num').textContent = '0 / 0';
         emptyEl.classList.remove('hidden');
         stage.loadModel(null);
@@ -1229,6 +1239,7 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
       }
       factsScroll.innerHTML = parts.length ? parts.join('') : '<div class="blank-dash">—</div>';
 
+      document.getElementById('page-num').textContent = String(origNum);
       document.getElementById('folio-num').textContent = `${origNum} / ${BOOK.monsters.length}`;
       syncAllSliders();
     }
