@@ -888,6 +888,8 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
         this.texCache = new Map();
         this.idleTime = 0;
         this.activeAttack = null;
+        this.sceneZoom = 1.0;
+        this.sceneLift = 0.0;
 
         if (this.gl) {
           this.initGL();
@@ -1108,14 +1110,22 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
         if (this.keys.has('q') || this.keys.has('-') || this.keys.has('_')) this.zoom = Math.min(2.8, this.zoom * (1 + 1.3 * dt));
 
         this.idleTime += dt;
+        let targetSceneZoom = 1.0, targetSceneLift = 0.0;
         if (this.activeAttack) {
           this.activeAttack.t += dt;
+          const cn = this.activeAttack.clipName || '';
+          if (cn === 'hide_day') { targetSceneZoom = 2.05; targetSceneLift = 0.75; }
+          else if (cn === 'night_creep') { targetSceneZoom = 1.85; targetSceneLift = 0.15; }
+          else if (cn === 'shake_and_slash' || cn === 'shake_and_tumbleweed') { targetSceneZoom = 1.55; targetSceneLift = 0.35; }
           if (this.activeAttack.t >= this.activeAttack.duration) {
             const done = this.activeAttack.onDone;
             this.activeAttack = null;
             if (done) done();
           }
         }
+        const blend = Math.min(1, dt * 6.5);
+        this.sceneZoom += (targetSceneZoom - this.sceneZoom) * blend;
+        this.sceneLift += (targetSceneLift - this.sceneLift) * blend;
         this.render();
         requestAnimationFrame(t => this.loop(t));
       }
@@ -1129,8 +1139,8 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
 
         const aspect = this.canvas.width / Math.max(1, this.canvas.height);
         const rad = this.model.radius || 1.2;
-        const cy = this.model.centerY || 0.9;
-        const dist = (rad * 2.45) * this.zoom;
+        const cy = (this.model.centerY || 0.9) + this.sceneLift;
+        const dist = (rad * 2.45) * this.zoom * this.sceneZoom;
         const eye = [
           Math.sin(this.yaw) * Math.cos(this.pitch) * dist,
           cy + Math.sin(this.pitch) * dist,
