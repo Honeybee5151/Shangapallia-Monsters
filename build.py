@@ -506,8 +506,8 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
     }
     .hidden { display: none !important; }
 
-    /* ---- Attacks (Left Page Bottom) & Notes (Right Page Full Height) ---- */
-    .attacks-col {
+    /* ---- Behavior (Left Page Bottom) & Notes (Right Page Full Height) ---- */
+    .behavior-col {
       display: flex;
       flex-direction: column;
       height: 175px;
@@ -612,8 +612,8 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
     }
     .facts-list li { margin-bottom: 6px; }
 
-    /* Minimal ink attack entries (clickable to animate) */
-    .attack-entry {
+    /* Minimal ink behavior entries (clickable to animate the monster) */
+    .behavior-entry {
       width: 100%;
       text-align: left;
       font-family: inherit;
@@ -626,15 +626,15 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
       color: #231c13;
       display: block;
     }
-    .attack-entry:hover { background: rgba(84, 68, 44, 0.08); }
-    .attack-entry.playing { background: rgba(138, 72, 24, 0.16); }
-    .attack-name {
+    .behavior-entry:hover { background: rgba(84, 68, 44, 0.08); }
+    .behavior-entry.playing { background: rgba(138, 72, 24, 0.16); }
+    .behavior-name {
       display: block;
       font-size: 12.5px;
       font-weight: bold;
       color: #3a2616;
     }
-    .attack-desc {
+    .behavior-desc {
       display: block;
       font-size: 12px;
       line-height: 1.48;
@@ -705,7 +705,7 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
       .page-left, .page-right { padding: 20px 18px 14px; }
       .page-left { border-bottom: 1px solid #b5a78c; }
       .photo-stage { height: 260px; }
-      .attacks-col { height: 150px; }
+      .behavior-col { height: 150px; }
       .notes-col { height: 320px; }
       .paper-footer { padding: 12px 18px 16px; }
     }
@@ -728,14 +728,14 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
           </div>
         </figure>
 
-        <section class="attacks-col">
-          <h2 class="col-heading">Attacks</h2>
+        <section class="behavior-col">
+          <h2 class="col-heading">Behavior</h2>
           <div class="scroll-shell">
-            <div id="attacks-scroll" class="scroll-body"></div>
-            <div class="pixel-slider" data-for="attacks-scroll">
-              <button class="ps-arrow up" aria-label="Scroll attacks up">▲</button>
+            <div id="behavior-scroll" class="scroll-body"></div>
+            <div class="pixel-slider" data-for="behavior-scroll">
+              <button class="ps-arrow up" aria-label="Scroll behavior up">▲</button>
               <div class="ps-track"><div class="ps-thumb"></div></div>
-              <button class="ps-arrow down" aria-label="Scroll attacks down">▼</button>
+              <button class="ps-arrow down" aria-label="Scroll behavior down">▼</button>
             </div>
           </div>
         </section>
@@ -1019,9 +1019,9 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
 
       resetCamera() { this.yaw = Math.PI + 0.55; this.pitch = 0.22; this.zoom = 1.0; }
 
-      triggerAttack(attackObj, onDone) {
-        const name = typeof attackObj === 'string' ? attackObj : (attackObj.name || 'Attack');
-        const wantedAnim = (typeof attackObj === 'object' && attackObj.animation) ? attackObj.animation.toLowerCase() : '';
+      triggerBehavior(entryObj, onDone) {
+        const name = typeof entryObj === 'string' ? entryObj : (entryObj.name || 'Behavior');
+        const wantedAnim = (typeof entryObj === 'object' && entryObj.animation) ? entryObj.animation.toLowerCase() : '';
         const anims = (this.model && this.model.animations) ? this.model.animations : {};
         let clipName = wantedAnim && anims[wantedAnim] ? wantedAnim : null;
         if (!clipName) {
@@ -1030,7 +1030,7 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
             if (low.includes(key) || key.includes(low.split(' ')[0])) { clipName = key; break; }
           }
         }
-        const style = (typeof attackObj === 'object' && attackObj.style) ? attackObj.style : 'lunge';
+        const style = (typeof entryObj === 'object' && entryObj.style) ? entryObj.style : 'lunge';
         const duration = clipName ? Math.max(0.45, anims[clipName].length) : 0.85;
         this.activeAttack = { clipName, style, t: 0, duration, onDone };
       }
@@ -1212,16 +1212,16 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
       const btnPrev = document.getElementById('btn-prev');
       const btnNext = document.getElementById('btn-next');
       const emptyEl = document.getElementById('photo-empty');
-      const atkScroll = document.getElementById('attacks-scroll');
+      const behaviorScroll = document.getElementById('behavior-scroll');
       const factsScroll = document.getElementById('facts-scroll');
-      atkScroll.scrollTop = 0;
+      behaviorScroll.scrollTop = 0;
       factsScroll.scrollTop = 0;
 
       if (filtered.length === 0) {
         btnPrev.disabled = true;
         btnNext.disabled = true;
         document.getElementById('m-name').textContent = BOOK.monsters.length === 0 ? 'Shangapallia Monsters' : 'No Match';
-        atkScroll.innerHTML = '<div class="blank-dash">—</div>';
+        behaviorScroll.innerHTML = '<div class="blank-dash">—</div>';
         factsScroll.innerHTML = '<div class="blank-dash">—</div>';
         document.getElementById('page-num').textContent = '';
         document.getElementById('folio-num').textContent = '0 / 0';
@@ -1248,25 +1248,25 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
         stage.loadModel(null);
       }
 
-      // Attacks (blank when empty)
-      const attacks = m.attacks || [];
-      if (attacks.length === 0) {
-        atkScroll.innerHTML = '<div class="blank-dash">—</div>';
+      // Behavior (clicking any entry animates the 3D monster above)
+      const behaviors = m.behaviors || m.attacks || [];
+      if (behaviors.length === 0) {
+        behaviorScroll.innerHTML = '<div class="blank-dash">—</div>';
       } else {
-        atkScroll.innerHTML = attacks.map((a, idx) => {
-          const name = typeof a === 'string' ? `Attack ${idx + 1}` : (a.name || 'Attack');
-          const desc = typeof a === 'string' ? a : (a.description || '');
-          return `<button class="attack-entry" data-ai="${idx}">
-            <span class="attack-name">▸ ${esc(name)}</span>
-            ${desc ? `<span class="attack-desc">${esc(desc)}</span>` : ''}
+        behaviorScroll.innerHTML = behaviors.map((b, idx) => {
+          const name = typeof b === 'string' ? `Behavior ${idx + 1}` : (b.name || 'Behavior');
+          const desc = typeof b === 'string' ? b : (b.description || '');
+          return `<button class="behavior-entry" data-bi="${idx}">
+            <span class="behavior-name">▸ ${esc(name)}</span>
+            ${desc ? `<span class="behavior-desc">${esc(desc)}</span>` : ''}
           </button>`;
         }).join('');
-        atkScroll.querySelectorAll('.attack-entry').forEach(btn => {
+        behaviorScroll.querySelectorAll('.behavior-entry').forEach(btn => {
           btn.addEventListener('click', () => {
-            const a = attacks[Number(btn.dataset.ai)];
-            atkScroll.querySelectorAll('.attack-entry').forEach(b => b.classList.remove('playing'));
+            const b = behaviors[Number(btn.dataset.bi)];
+            behaviorScroll.querySelectorAll('.behavior-entry').forEach(el => el.classList.remove('playing'));
             btn.classList.add('playing');
-            stage.triggerAttack(a, () => btn.classList.remove('playing'));
+            stage.triggerBehavior(b, () => btn.classList.remove('playing'));
           });
         });
       }
@@ -1292,8 +1292,8 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
       const q = e.target.value.trim().toLowerCase();
       filtered = BOOK.monsters.filter(m => {
         if (!q) return true;
-        const atkTxt = (m.attacks || []).map(a => typeof a === 'string' ? a : `${a.name} ${a.description || ''}`).join(' ');
-        const hay = [m.name, m.text, atkTxt, ...(m.facts || [])].join(' ').toLowerCase();
+        const behTxt = (m.behaviors || m.attacks || []).map(b => typeof b === 'string' ? b : `${b.name} ${b.description || ''}`).join(' ');
+        const hay = [m.name, m.text, behTxt, ...(m.facts || [])].join(' ').toLowerCase();
         return hay.includes(q);
       });
       currentIdx = 0;
