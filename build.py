@@ -390,7 +390,7 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
         0 14px 32px rgba(0, 0, 0, 0.32);
     }
 
-    /* ---- Top: Quiet Page Number Top-Left + Monster Name ---- */
+    /* ---- Top: Quiet Page Number Top-Left + Optional Home Link Top-Right + Monster Name ---- */
     .page-num-tl {
       position: absolute;
       top: 14px;
@@ -399,6 +399,16 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
       color: #6b5e4a;
       letter-spacing: 0.04em;
     }
+    .home-link-tr {
+      position: absolute;
+      top: 13px;
+      right: 18px;
+      font-size: 12px;
+      color: #6b5e4a;
+      text-decoration: none;
+      border-bottom: 1px solid transparent;
+    }
+    .home-link-tr:hover { color: #211a12; border-bottom-color: #6b5e4a; }
     .page-title {
       margin: 0 0 18px;
       padding-bottom: 10px;
@@ -658,6 +668,7 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
 <body>
   <article class="paper">
     <span id="page-num" class="page-num-tl">1</span>
+    __HOME_LINK__
     <h1 id="m-name" class="page-title">Unwritten Page</h1>
 
     <!-- Photo Frame with 3D Rotatable Monster -->
@@ -1248,12 +1259,14 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
 """
 
 
-def render_html(payload: dict[str, Any], artifact_mode: bool) -> str:
+def render_html(payload: dict[str, Any], artifact_mode: bool, home_href: str | None = None) -> str:
     data_json = json.dumps(payload, separators=(",", ":")).replace("</", "<\\/")
     body_bg = "var(--background)" if artifact_mode else "#1c1916"
+    home_html = f'<a class="home-link-tr" href="{home_href}">← Home</a>' if home_href else ""
     return (
         HTML_TEMPLATE
         .replace("__BODY_BG__", body_bg)
+        .replace("__HOME_LINK__", home_html)
         .replace("__BOOK_DATA_JSON__", data_json)
     )
 
@@ -1276,6 +1289,15 @@ def main() -> None:
             art_out.parent.mkdir(parents=True, exist_ok=True)
             art_out.write_text(art_html, encoding="utf-8")
             print(f"Built artifact {art_out} ({len(art_html) // 1024} KB)")
+
+    if "--site" in args:
+        idx = args.index("--site")
+        if idx + 1 < len(args):
+            site_out = Path(args[idx + 1])
+            site_html = render_html(payload, artifact_mode=False, home_href="/")
+            site_out.parent.mkdir(parents=True, exist_ok=True)
+            site_out.write_text(site_html, encoding="utf-8")
+            print(f"Built site {site_out} ({len(site_html) // 1024} KB)")
 
 
 if __name__ == "__main__":

@@ -35,7 +35,7 @@
         0 14px 32px rgba(0, 0, 0, 0.32);
     }
 
-    /* ---- Top: Quiet Page Number Top-Left + Monster Name ---- */
+    /* ---- Top: Quiet Page Number Top-Left + Optional Home Link Top-Right + Monster Name ---- */
     .page-num-tl {
       position: absolute;
       top: 14px;
@@ -44,6 +44,16 @@
       color: #6b5e4a;
       letter-spacing: 0.04em;
     }
+    .home-link-tr {
+      position: absolute;
+      top: 13px;
+      right: 18px;
+      font-size: 12px;
+      color: #6b5e4a;
+      text-decoration: none;
+      border-bottom: 1px solid transparent;
+    }
+    .home-link-tr:hover { color: #211a12; border-bottom-color: #6b5e4a; }
     .page-title {
       margin: 0 0 18px;
       padding-bottom: 10px;
@@ -303,6 +313,7 @@
 <body>
   <article class="paper">
     <span id="page-num" class="page-num-tl">1</span>
+    
     <h1 id="m-name" class="page-title">Unwritten Page</h1>
 
     <!-- Photo Frame with 3D Rotatable Monster -->
