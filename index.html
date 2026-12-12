@@ -12,16 +12,18 @@
       color: #231d16;
       font-family: "Courier New", Courier, monospace;
       min-height: 100vh;
-      padding: 20px 14px 28px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px 20px 24px;
       image-rendering: pixelated;
     }
 
-    /* ---- Single Aged Paper Sheet sitting on a Desk ---- */
-    .paper {
+    /* ---- Widescreen Open Two-Page Paper Spread (fits 16:9 / 16:10 monitors naturally) ---- */
+    .spread-shell {
       position: relative;
-      max-width: 740px;
-      margin: 0 auto;
-      padding: 28px 34px 22px;
+      width: 100%;
+      max-width: 1180px;
       background-color: #f2ead8;
       background-image:
         radial-gradient(rgba(95, 76, 48, 0.065) 1px, transparent 0),
@@ -32,8 +34,47 @@
       box-shadow:
         4px 4px 0 #d8ccb2,
         6px 6px 0 #b8aa8d,
-        0 14px 32px rgba(0, 0, 0, 0.32);
+        0 16px 38px rgba(0, 0, 0, 0.38);
+      display: flex;
+      flex-direction: column;
     }
+
+    .spread-pages {
+      position: relative;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      min-height: 600px;
+    }
+
+    /* Subtle central book fold shadow where left and right sheets meet */
+    .spread-pages::after {
+      content: "";
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      left: 50%;
+      width: 28px;
+      transform: translateX(-50%);
+      background: linear-gradient(90deg,
+        transparent 0%,
+        rgba(64, 48, 28, 0.06) 28%,
+        rgba(42, 30, 16, 0.16) 49%,
+        rgba(255, 252, 240, 0.35) 52%,
+        rgba(64, 48, 28, 0.07) 74%,
+        transparent 100%);
+      pointer-events: none;
+      z-index: 3;
+    }
+
+    .page-left, .page-right {
+      position: relative;
+      padding: 26px 34px 20px;
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+    .page-left { padding-right: 38px; }
+    .page-right { padding-left: 38px; }
 
     /* ---- Top: Quiet Page Number Top-Left + Optional Home Link Top-Right + Monster Name ---- */
     .page-num-tl {
@@ -52,8 +93,10 @@
       color: #6b5e4a;
       text-decoration: none;
       border-bottom: 1px solid transparent;
+      z-index: 4;
     }
     .home-link-tr:hover { color: #211a12; border-bottom-color: #6b5e4a; }
+
     .page-title {
       margin: 0 0 18px;
       padding-bottom: 10px;
@@ -65,11 +108,11 @@
       border-bottom: 2px solid #44382a;
     }
 
-    /* ---- Mounted Field Photograph (the 3D Monster) ---- */
+    /* ---- Mounted Field Photograph (Left Page Top) ---- */
     .photo-frame {
       position: relative;
-      max-width: 560px;
-      margin: 0 auto 22px;
+      width: 100%;
+      margin: 0 0 18px;
       padding: 9px 9px 12px;
       background: #faf6ec;
       border: 2px solid #aba089;
@@ -79,7 +122,7 @@
     .photo-stage {
       position: relative;
       width: 100%;
-      height: 300px;
+      height: 340px;
       background: #cfc6b2;
       border: 2px solid #8a7f6a;
       box-shadow: inset 0 0 28px rgba(42, 32, 20, 0.22);
@@ -108,25 +151,24 @@
     }
     .hidden { display: none !important; }
 
-    /* ---- Text Area Directly on Paper (Attacks left, Notes/Facts right) ---- */
-    .paper-columns {
-      display: grid;
-      grid-template-columns: 0.7fr 1.5fr;
-      gap: 22px;
-      padding-top: 4px;
-    }
-
-    .paper-col {
+    /* ---- Attacks (Left Page Bottom) & Notes (Right Page Full Height) ---- */
+    .attacks-col {
       display: flex;
       flex-direction: column;
-      min-height: 250px;
-      max-height: 310px;
+      height: 175px;
+      min-width: 0;
+    }
+
+    .notes-col {
+      display: flex;
+      flex-direction: column;
+      height: 580px;
       min-width: 0;
     }
 
     .col-heading {
-      margin: 0 0 8px;
-      padding-bottom: 4px;
+      margin: 0 0 10px;
+      padding-bottom: 5px;
       font-size: 13px;
       font-weight: bold;
       text-transform: uppercase;
@@ -199,11 +241,11 @@
 
     /* Ink prose directly on paper */
     .prose {
-      font-size: 13px;
-      line-height: 1.65;
+      font-size: 13.5px;
+      line-height: 1.72;
       color: #211a12;
     }
-    .prose p { margin: 0 0 12px; }
+    .prose p { margin: 0 0 14px; }
     .prose p:last-child { margin-bottom: 0; }
 
     .facts-list {
@@ -251,11 +293,10 @@
       padding: 2px 0;
     }
 
-    /* ---- Quiet Footer Navigation (Prev | Search | Next) ---- */
+    /* ---- Quiet Footer Navigation spanning bottom of the open spread ---- */
     .paper-footer {
-      margin-top: 20px;
-      padding-top: 12px;
-      border-top: 1px solid #9c8f77;
+      padding: 12px 34px 16px;
+      border-top: 1px solid #b5a78c;
       display: flex;
       align-items: center;
       justify-content: space-between;
@@ -302,53 +343,63 @@
       white-space: nowrap;
     }
 
-    @media (max-width: 680px) {
-      .paper { padding: 20px 18px 18px; }
-      .paper-columns { grid-template-columns: 1fr; gap: 16px; }
-      .paper-col { min-height: 150px; max-height: 240px; }
-      .photo-stage { height: 240px; }
+    @media (max-width: 860px) {
+      body { display: block; padding: 14px 10px 22px; }
+      .spread-pages { grid-template-columns: 1fr; min-height: 0; }
+      .spread-pages::after { display: none; }
+      .page-left, .page-right { padding: 20px 18px 14px; }
+      .page-left { border-bottom: 1px solid #b5a78c; }
+      .photo-stage { height: 260px; }
+      .attacks-col { height: 150px; }
+      .notes-col { height: 320px; }
+      .paper-footer { padding: 12px 18px 16px; }
     }
   </style>
 </head>
 <body>
-  <article class="paper">
+  <article class="spread-shell">
     <span id="page-num" class="page-num-tl">1</span>
     
-    <h1 id="m-name" class="page-title">Unwritten Page</h1>
 
-    <!-- Photo Frame with 3D Rotatable Monster -->
-    <figure class="photo-frame">
-      <div class="photo-stage">
-        <canvas id="gl-canvas"></canvas>
-        <div id="photo-empty" class="photo-empty">No specimen yet.</div>
+    <div class="spread-pages">
+      <!-- LEFT PAGE: Name + Large 3D Specimen Photo + Attacks -->
+      <div class="page-left">
+        <h1 id="m-name" class="page-title">Unwritten Page</h1>
+
+        <figure class="photo-frame">
+          <div class="photo-stage">
+            <canvas id="gl-canvas"></canvas>
+            <div id="photo-empty" class="photo-empty">No specimen yet.</div>
+          </div>
+        </figure>
+
+        <section class="attacks-col">
+          <h2 class="col-heading">Attacks</h2>
+          <div class="scroll-shell">
+            <div id="attacks-scroll" class="scroll-body"></div>
+            <div class="pixel-slider" data-for="attacks-scroll">
+              <button class="ps-arrow up" aria-label="Scroll attacks up">▲</button>
+              <div class="ps-track"><div class="ps-thumb"></div></div>
+              <button class="ps-arrow down" aria-label="Scroll attacks down">▼</button>
+            </div>
+          </div>
+        </section>
       </div>
-    </figure>
 
-    <!-- Attacks & Text directly on the paper, each with a right-side slider -->
-    <div class="paper-columns">
-      <section class="paper-col">
-        <h2 class="col-heading">Attacks</h2>
-        <div class="scroll-shell">
-          <div id="attacks-scroll" class="scroll-body"></div>
-          <div class="pixel-slider" data-for="attacks-scroll">
-            <button class="ps-arrow up" aria-label="Scroll attacks up">▲</button>
-            <div class="ps-track"><div class="ps-thumb"></div></div>
-            <button class="ps-arrow down" aria-label="Scroll attacks down">▼</button>
+      <!-- RIGHT PAGE: Full-Height Notes & Field Entry -->
+      <div class="page-right">
+        <section class="notes-col">
+          <h2 class="col-heading">Notes</h2>
+          <div class="scroll-shell">
+            <div id="facts-scroll" class="scroll-body"></div>
+            <div class="pixel-slider" data-for="facts-scroll">
+              <button class="ps-arrow up" aria-label="Scroll notes up">▲</button>
+              <div class="ps-track"><div class="ps-thumb"></div></div>
+              <button class="ps-arrow down" aria-label="Scroll notes down">▼</button>
+            </div>
           </div>
-        </div>
-      </section>
-
-      <section class="paper-col">
-        <h2 class="col-heading">Notes</h2>
-        <div class="scroll-shell">
-          <div id="facts-scroll" class="scroll-body"></div>
-          <div class="pixel-slider" data-for="facts-scroll">
-            <button class="ps-arrow up" aria-label="Scroll notes up">▲</button>
-            <div class="ps-track"><div class="ps-thumb"></div></div>
-            <button class="ps-arrow down" aria-label="Scroll notes down">▼</button>
-          </div>
-        </div>
-      </section>
+        </section>
+      </div>
     </div>
 
     <footer class="paper-footer">
