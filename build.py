@@ -690,8 +690,111 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
       white-space: nowrap;
     }
 
+    /* ---- Simple Paper Front Page (Cover / Title Spread) ---- */
+    .cover-view {
+      min-height: 620px;
+      padding: 48px 54px 40px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .cover-frame {
+      width: 100%;
+      max-width: 560px;
+      padding: 44px 42px 38px;
+      border: 2px solid #8a7c63;
+      outline: 1px solid #b5a78c;
+      outline-offset: -7px;
+      text-align: center;
+    }
+
+    .cover-kicker {
+      font-size: 11px;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      color: #6b5e4a;
+      margin: 0 0 14px;
+    }
+
+    .cover-title {
+      margin: 0 0 10px;
+      font-size: 32px;
+      font-weight: bold;
+      letter-spacing: 0.06em;
+      color: #1f1912;
+    }
+
+    .cover-rule {
+      width: 120px;
+      height: 0;
+      margin: 0 auto 14px;
+      border: none;
+      border-top: 2px solid #44382a;
+    }
+
+    .cover-author {
+      margin: 0 0 34px;
+      font-size: 13px;
+      color: #5c4f3d;
+      letter-spacing: 0.04em;
+    }
+
+    .cover-toc-label {
+      margin: 0 0 10px;
+      font-size: 11px;
+      font-weight: bold;
+      text-transform: uppercase;
+      letter-spacing: 0.14em;
+      color: #5a4d3c;
+      text-align: left;
+      padding-bottom: 4px;
+      border-bottom: 1px solid #b5a78c;
+    }
+
+    .cover-toc {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      text-align: left;
+    }
+
+    .cover-toc li {
+      margin: 0;
+    }
+
+    .cover-toc-btn {
+      width: 100%;
+      display: flex;
+      align-items: baseline;
+      gap: 8px;
+      padding: 7px 4px;
+      font-family: inherit;
+      font-size: 13.5px;
+      color: #211a12;
+      background: transparent;
+      border: none;
+      cursor: pointer;
+      text-align: left;
+    }
+    .cover-toc-btn:hover {
+      background: rgba(80, 64, 42, 0.08);
+    }
+    .cover-toc-dots {
+      flex: 1;
+      border-bottom: 1px dotted #a09278;
+      margin: 0 4px;
+    }
+    .cover-toc-pg {
+      font-size: 12px;
+      color: #6b5e4a;
+    }
+
     @media (max-width: 860px) {
       body { display: block; padding: 14px 10px 22px; }
+      .cover-view { min-height: 440px; padding: 26px 18px 22px; }
+      .cover-frame { padding: 30px 20px 26px; }
+      .cover-title { font-size: 26px; }
       .spread-pages { grid-template-columns: 1fr; min-height: 0; }
       .spread-pages::after { display: none; }
       .page-left, .page-right { padding: 20px 18px 14px; }
@@ -708,7 +811,18 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
     <span id="page-num" class="page-num-tl">1</span>
     __HOME_LINK__
 
-    <div class="spread-pages">
+    <section id="cover-view" class="cover-view">
+      <div class="cover-frame">
+        <p class="cover-kicker">Fantasy48</p>
+        <h1 class="cover-title">Monsters</h1>
+        <hr class="cover-rule" />
+        <p class="cover-author">by Shangapallia</p>
+        <h2 class="cover-toc-label">Contents</h2>
+        <ul id="cover-toc" class="cover-toc"></ul>
+      </div>
+    </section>
+
+    <div id="spread-pages" class="spread-pages hidden">
       <!-- LEFT PAGE: Name + Large 3D Specimen Photo + Attacks -->
       <div class="page-left">
         <h1 id="m-name" class="page-title">Unwritten Page</h1>
@@ -1223,21 +1337,66 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
     initPixelSliders();
     const stage = new AnimatedSpecimenStage(document.getElementById('gl-canvas'));
     let filtered = [...BOOK.monsters];
-    let currentIdx = 0;
+    let searchActive = false;
+    let currentIdx = -1; // -1 = Front Page (Cover)
+
+    function renderCoverToc() {
+      const toc = document.getElementById('cover-toc');
+      if (BOOK.monsters.length === 0) {
+        toc.innerHTML = '<li><span class="blank-dash">—</span></li>';
+        return;
+      }
+      toc.innerHTML = BOOK.monsters.map((m, idx) => `
+        <li>
+          <button type="button" class="cover-toc-btn" data-jump="${idx}">
+            <span>${esc(m.name || 'Unnamed')}</span>
+            <span class="cover-toc-dots"></span>
+            <span class="cover-toc-pg">${idx + 1}</span>
+          </button>
+        </li>
+      `).join('');
+      toc.querySelectorAll('.cover-toc-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          document.getElementById('search-input').value = '';
+          searchActive = false;
+          filtered = [...BOOK.monsters];
+          currentIdx = Number(btn.dataset.jump);
+          renderPage();
+        });
+      });
+    }
+    renderCoverToc();
 
     function renderPage() {
+      const coverEl = document.getElementById('cover-view');
+      const spreadEl = document.getElementById('spread-pages');
       const btnPrev = document.getElementById('btn-prev');
       const btnNext = document.getElementById('btn-next');
       const emptyEl = document.getElementById('photo-empty');
       const behaviorScroll = document.getElementById('behavior-scroll');
       const factsScroll = document.getElementById('facts-scroll');
+
+      // Front Page (Cover)
+      if (!searchActive && currentIdx < 0) {
+        coverEl.classList.remove('hidden');
+        spreadEl.classList.add('hidden');
+        document.getElementById('page-num').textContent = '';
+        document.getElementById('folio-num').textContent = 'Cover';
+        btnPrev.disabled = true;
+        btnNext.disabled = filtered.length === 0;
+        return;
+      }
+
+      coverEl.classList.add('hidden');
+      spreadEl.classList.remove('hidden');
+      stage.resize();
       behaviorScroll.scrollTop = 0;
       factsScroll.scrollTop = 0;
 
       if (filtered.length === 0) {
         btnPrev.disabled = true;
         btnNext.disabled = true;
-        document.getElementById('m-name').textContent = BOOK.monsters.length === 0 ? 'Shangapallia Monsters' : 'No Match';
+        document.getElementById('m-name').textContent = BOOK.monsters.length === 0 ? 'Monsters' : 'No Match';
         behaviorScroll.innerHTML = '<div class="blank-dash">—</div>';
         factsScroll.innerHTML = '<div class="blank-dash">—</div>';
         document.getElementById('page-num').textContent = '';
@@ -1253,7 +1412,7 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
       const m = filtered[currentIdx];
       const origNum = BOOK.monsters.indexOf(m) + 1;
 
-      btnPrev.disabled = currentIdx <= 0;
+      btnPrev.disabled = searchActive ? currentIdx <= 0 : false;
       btnNext.disabled = currentIdx >= filtered.length - 1;
       document.getElementById('m-name').textContent = m.name || 'Unnamed';
 
@@ -1299,18 +1458,24 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
 
     document.getElementById('search-input').addEventListener('input', e => {
       const q = e.target.value.trim().toLowerCase();
+      searchActive = q.length > 0;
       filtered = BOOK.monsters.filter(m => {
         if (!q) return true;
         const behTxt = (m.behaviors || m.attacks || []).map(b => typeof b === 'string' ? b : `${b.name} ${b.description || ''}`).join(' ');
         const hay = [m.name, m.text, behTxt, ...(m.facts || [])].join(' ').toLowerCase();
         return hay.includes(q);
       });
-      currentIdx = 0;
+      currentIdx = searchActive ? 0 : -1;
       renderPage();
     });
 
-    document.getElementById('btn-prev').addEventListener('click', () => { if (currentIdx > 0) { currentIdx--; renderPage(); } });
-    document.getElementById('btn-next').addEventListener('click', () => { if (currentIdx < filtered.length - 1) { currentIdx++; renderPage(); } });
+    document.getElementById('btn-prev').addEventListener('click', () => {
+      const minIdx = searchActive ? 0 : -1;
+      if (currentIdx > minIdx) { currentIdx--; renderPage(); }
+    });
+    document.getElementById('btn-next').addEventListener('click', () => {
+      if (currentIdx < filtered.length - 1) { currentIdx++; renderPage(); }
+    });
 
     renderPage();
   </script>
