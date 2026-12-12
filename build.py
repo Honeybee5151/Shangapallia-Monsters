@@ -228,12 +228,13 @@ def bake_bbmodel(bb_path: Path, tex_pool: list[str], tex_index: dict[str, int]) 
             for corner, uv_pt in zip(corners_c, uvs):
                 pt_b = xform_point(local_m, corner)
                 pt_w = xform_point(world_m, corner)
-                if pt_w[0] < min_x: min_x = pt_w[0]
-                if pt_w[1] < min_y: min_y = pt_w[1]
-                if pt_w[2] < min_z: min_z = pt_w[2]
-                if pt_w[0] > max_x: max_x = pt_w[0]
-                if pt_w[1] > max_y: max_y = pt_w[1]
-                if pt_w[2] > max_z: max_z = pt_w[2]
+                if not bones[b_idx]["name"].startswith("prop_"):
+                    if pt_w[0] < min_x: min_x = pt_w[0]
+                    if pt_w[1] < min_y: min_y = pt_w[1]
+                    if pt_w[2] < min_z: min_z = pt_w[2]
+                    if pt_w[0] > max_x: max_x = pt_w[0]
+                    if pt_w[1] > max_y: max_y = pt_w[1]
+                    if pt_w[2] > max_z: max_z = pt_w[2]
                 bucket.append((pt_b, norm_b, uv_pt))
 
     if min_x == float("inf"):
@@ -477,7 +478,7 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
     .photo-stage {
       position: relative;
       width: 100%;
-      height: 340px;
+      height: 310px;
       background: #cfc6b2;
       border: 2px solid #8a7f6a;
       box-shadow: inset 0 0 28px rgba(42, 32, 20, 0.22);
@@ -506,18 +507,18 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
     }
     .hidden { display: none !important; }
 
-    /* ---- Behavior (Left Page Bottom) & Notes (Right Page Full Height) ---- */
+    /* ---- Behavior (Left Page Bottom) & Facts (Right Page Full Height) ---- */
     .behavior-col {
       display: flex;
       flex-direction: column;
-      height: 175px;
+      height: 215px;
       min-width: 0;
     }
 
     .notes-col {
       display: flex;
       flex-direction: column;
-      height: 580px;
+      height: 590px;
       min-width: 0;
     }
 
@@ -741,16 +742,16 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
         </section>
       </div>
 
-      <!-- RIGHT PAGE: Full-Height Notes & Field Entry -->
+      <!-- RIGHT PAGE: Full-Height Facts & Field Entry -->
       <div class="page-right">
         <section class="notes-col">
-          <h2 class="col-heading">Notes</h2>
+          <h2 class="col-heading">Facts</h2>
           <div class="scroll-shell">
             <div id="facts-scroll" class="scroll-body"></div>
             <div class="pixel-slider" data-for="facts-scroll">
-              <button class="ps-arrow up" aria-label="Scroll notes up">▲</button>
+              <button class="ps-arrow up" aria-label="Scroll facts up">▲</button>
               <div class="ps-track"><div class="ps-thumb"></div></div>
-              <button class="ps-arrow down" aria-label="Scroll notes down">▼</button>
+              <button class="ps-arrow down" aria-label="Scroll facts down">▼</button>
             </div>
           </div>
         </section>
@@ -1156,13 +1157,18 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
         }
 
         const worldMats = new Array(this.model.bones.length);
+        const visible = new Array(this.model.bones.length).fill(true);
         for (let i = 0; i < this.model.bones.length; i++) {
           const b = this.model.bones[i];
           const parentM = b.parent < 0 ? rootBase : worldMats[b.parent];
+          const parentVis = b.parent < 0 ? true : visible[b.parent];
           const tr = clip && clip.tracks ? clip.tracks[String(i)] : null;
+          const isProp = (b.name || '').startsWith('prop_');
+          const defaultScale = isProp ? [0, 0, 0] : [1, 1, 1];
           const ap = tr && tr.p ? this.sampleChannel(tr.p, clipTime, [0, 0, 0]) : [0, 0, 0];
           const ar = tr && tr.r ? this.sampleChannel(tr.r, clipTime, [0, 0, 0]) : [0, 0, 0];
-          const as = tr && tr.s ? this.sampleChannel(tr.s, clipTime, [1, 1, 1]) : [1, 1, 1];
+          const as = tr && tr.s ? this.sampleChannel(tr.s, clipTime, defaultScale) : defaultScale;
+          visible[i] = parentVis && (Math.abs(as[0]) > 1e-3 || Math.abs(as[1]) > 1e-3 || Math.abs(as[2]) > 1e-3);
           const ox = b.origin[0], oy = b.origin[1], oz = b.origin[2];
           const rx = b.rot[0] + ar[0], ry = b.rot[1] + ar[1], rz = b.rot[2] + ar[2];
           let local = m4Translate(ox + ap[0], oy + ap[1], oz + ap[2]);
@@ -1181,6 +1187,7 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
 
         const stride = 32;
         for (let i = 0; i < this.boneMeshes.length; i++) {
+          if (!visible[i]) continue;
           const list = this.boneMeshes[i];
           if (!list.length) continue;
           const wm = worldMats[i];
