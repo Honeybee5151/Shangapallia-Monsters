@@ -1,6 +1,8 @@
 # Shangapallia Monsters
 
-Interactive 3D Monster Manual & Bestiary for **Shangapallia** (Fantasy 48).
+A leather-bound interactive 3D Field Bestiary built from scratch.
 
-- **Interactive 3D Viewer**: Open `index.html` (or enable GitHub Pages for `https://honeybee5151.github.io/shangapallia-monsters/`) to browse all creatures, drag to rotate their 3D Blockbench models 360°, zoom, and read their attacks, field notes, and unlockable lore.
-- **Source Data**: `monsters.yml` holds the structured monster entries, kept in sync with the in-game Monster Manual.
+- **`index.html`** — The open-book interactive 3D Monster Manual (with a rotatable 3D specimen plate at the top of each page, plus Attacks and Facts & Field Notes below).
+- **`monsters.json`** — Source data for all monsters in the book (starts empty at 0).
+- **`models/`** — Blockbench `.bbmodel` 3D models for each creature.
+- **`build.py`** — Rebuilds `index.html` directly from `monsters.json` and `models/*.bbmodel`.
