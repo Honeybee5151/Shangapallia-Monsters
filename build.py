@@ -421,20 +421,6 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
       box-shadow: 3px 4px 0 rgba(36, 28, 18, 0.22);
     }
 
-    /* Tiny pixel photo-corner tabs holding the photo to the paper */
-    .photo-corner {
-      position: absolute;
-      width: 12px;
-      height: 12px;
-      background: #4e4234;
-      z-index: 4;
-      pointer-events: none;
-    }
-    .pc-tl { top: -3px; left: -3px; clip-path: polygon(0 0, 100% 0, 0 100%); }
-    .pc-tr { top: -3px; right: -3px; clip-path: polygon(0 0, 100% 0, 100% 100%); }
-    .pc-bl { bottom: -3px; left: -3px; clip-path: polygon(0 0, 0 100%, 100% 100%); }
-    .pc-br { bottom: -3px; right: -3px; clip-path: polygon(100% 0, 0 100%, 100% 100%); }
-
     .photo-stage {
       position: relative;
       width: 100%;
@@ -676,10 +662,6 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
 
     <!-- Photo Frame with 3D Rotatable Monster -->
     <figure class="photo-frame">
-      <div class="photo-corner pc-tl"></div>
-      <div class="photo-corner pc-tr"></div>
-      <div class="photo-corner pc-bl"></div>
-      <div class="photo-corner pc-br"></div>
       <div class="photo-stage">
         <canvas id="gl-canvas"></canvas>
         <div id="photo-empty" class="photo-empty">No specimen yet.</div>
