@@ -912,17 +912,23 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
           uniform mat3 uNormMat;
           varying vec3 vNorm;
           varying vec2 vUV;
+          varying vec3 vWorldPos;
           void main() {
-            gl_Position = uVP * uModel * vec4(aPos, 1.0);
+            vec4 wp = uModel * vec4(aPos, 1.0);
+            gl_Position = uVP * wp;
+            vWorldPos = wp.xyz;
             vNorm = normalize(uNormMat * aNorm);
             vUV = aUV;
           }
         `, `
           precision mediump float;
           uniform sampler2D uTex;
+          uniform float uClipZ;
           varying vec3 vNorm;
           varying vec2 vUV;
+          varying vec3 vWorldPos;
           void main() {
+            if (vWorldPos.z > uClipZ) discard;
             vec4 col = texture2D(uTex, vUV);
             if (col.a < 0.1) discard;
             vec3 n = normalize(gl_FrontFacing ? vNorm : -vNorm);
@@ -943,6 +949,7 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
           uModel: gl.getUniformLocation(this.prog, 'uModel'),
           uNormMat: gl.getUniformLocation(this.prog, 'uNormMat'),
           uTex: gl.getUniformLocation(this.prog, 'uTex'),
+          uClipZ: gl.getUniformLocation(this.prog, 'uClipZ'),
         };
 
         gl.enable(gl.DEPTH_TEST);
@@ -1195,11 +1202,19 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
         gl.activeTexture(gl.TEXTURE0);
         gl.uniform1i(this.loc.uTex, 0);
 
+        const cnActive = this.activeAttack ? (this.activeAttack.clipName || '') : '';
+        const rockGrounded = cnActive !== 'shake_and_slash' && cnActive !== 'shake_and_tumbleweed';
+        // Rock interior clip plane in centered world Z (just inside the rock bore-hole, z = 12.2 in BB units)
+        const rockClipZ = (12.2 / 16.0) + off[2];
+
         const stride = 32;
         for (let i = 0; i < this.boneMeshes.length; i++) {
           if (!visible[i]) continue;
           const list = this.boneMeshes[i];
           if (!list.length) continue;
+          const bName = this.model.bones[i].name || '';
+          const shouldClip = rockGrounded && bName !== 'rock_home' && !bName.startsWith('prop_');
+          gl.uniform1f(this.loc.uClipZ, shouldClip ? rockClipZ : 9999.0);
           const wm = worldMats[i];
           gl.uniformMatrix4fv(this.loc.uModel, false, wm);
           gl.uniformMatrix3fv(this.loc.uNormMat, false, m4ToNormalMat3(wm));

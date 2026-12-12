@@ -5,16 +5,11 @@ Generates models/parasitus_saxorum.bbmodel — Page 1 of Shangapallia Monsters:
 
 - Thin, boneless, articulated cylindrical body in dark crimson/burgundy
 - Glossy jet-black eyes, gaping ringed jaw with 8 sharp ivory rock-chewing teeth
-- Small-to-medium hollowed mossy forest stone (big enough for the parasite to curl up
-  completely INSIDE its hollow chamber without ever poking out the back!)
-- True-scale giant humanoid props (much larger than the rock!), forest beetle, and steel blade:
-    * prop_bug       — iridescent forest beetle (grab_insect)
-    * prop_sleeper   — full giant humanoid sleeping on forest grass (night_creep)
-    * prop_passerby  — towering walking humanoid striding past (hide_day)
-    * prop_hand      — giant humanoid arm & fingers gripping/shaking the rock (shake behaviors)
-    * prop_blade     — giant humanoid arm & steel blade slashing the monster (shake_and_slash)
-- Skeletal animations:
-    idle, go_in_out, grab_insect, night_creep, hide_day, shake_and_slash, shake_and_tumbleweed
+- Small hollowed mossy forest stone (body slides straight backwards into the hole;
+  anything past the tunnel entrance is clipped cleanly invisible!)
+- Default Minecraft NPC-proportioned giant humanoid (much larger than the rock!)
+- Animations:
+    idle, go_in_out, grab_insect, night_creep, shake_and_slash, shake_and_tumbleweed
 """
 
 from __future__ import annotations
@@ -55,7 +50,7 @@ def build_texture() -> str:
                     b = max(0, min(255, base[2] + d // 2))
                     px[x, y] = (r, g, b, 255)
 
-    # (0,0,32,32): Dark red fleshy parasite skin (dorsal / sides) with annuli rings
+    # (0,0,32,32): Dark red fleshy parasite skin with annuli rings
     fill_noisy(0, 0, 32, 32, (98, 19, 24), 10, stripes=True)
     for y in range(0, 32):
         for x in range(11, 21):
@@ -64,17 +59,17 @@ def build_texture() -> str:
     for _ in range(36):
         px[rng.randint(1, 30), rng.randint(1, 30)] = (62, 10, 14, 255)
 
-    # (32,0,32,32): Darker muscular head / collar flesh
+    # (32,0,32,32): Muscular dark-red head skin
     fill_noisy(32, 0, 32, 32, (82, 14, 19), 9, stripes=True)
     for y in range(2, 30):
         for x in range(34, 62):
             if (x + y) % 7 == 0:
                 px[x, y] = (114, 26, 31, 255)
 
-    # (64,0,32,32): Pale fleshy underside
+    # (64,0,32,32): Pale crimson underside
     fill_noisy(64, 0, 32, 32, (124, 38, 42), 8, stripes=True)
 
-    # (96,0,16,16): Deep maroon-black inner mouth
+    # (96,0,16,16): Deep dark gullet
     fill_noisy(96, 0, 16, 16, (34, 7, 10), 5)
 
     # (112,0,16,16): Sharp dirty-ivory teeth
@@ -83,17 +78,17 @@ def build_texture() -> str:
         for x in range(112, 128):
             px[x, y] = (178, 155, 130, 255)
 
-    # (96,16,16,16): Glossy jet-black eye with wet specular highlight
+    # (96,16,16,16): Glossy jet-black eye
     fill_noisy(96, 16, 16, 16, (10, 9, 12), 3)
     for y in range(19, 22):
         for x in range(99, 102):
             px[x, y] = (210, 214, 228, 255)
     px[105, 26] = (85, 88, 100, 255)
 
-    # (112,16,16,16): Dark crimson ridge / segment seam
+    # (112,16,16,16): Dark segment seam
     fill_noisy(112, 16, 16, 16, (60, 10, 14), 6)
 
-    # (0,32,64,64): Mountain-forest boulder stone with moss flecks
+    # (0,32,64,64): Forest stone boulder with subtle moss
     fill_noisy(0, 32, 64, 64, (108, 111, 106), 14)
     for y in range(32, 96):
         for x in range(0, 64):
@@ -107,7 +102,7 @@ def build_texture() -> str:
                 if dx * dx + dy * dy <= 7 and 0 <= mx + dx < 64 and 32 <= my + dy < 96 and rng.random() < 0.72:
                     px[mx + dx, my + dy] = (62 + rng.randint(-8, 10), 84 + rng.randint(-10, 12), 48 + rng.randint(-6, 8), 255)
 
-    # (64,32,32,32): Stone face with dark circular gnawed bore-hole
+    # (64,32,32,32): Stone face with dark circular bore-hole
     for y in range(32, 64):
         for x in range(64, 96):
             px[x, y] = px[x - 64, y]
@@ -119,20 +114,20 @@ def build_texture() -> str:
             elif dist < 1.15:
                 px[x, y] = (144 + rng.randint(-8, 8), 142 + rng.randint(-8, 8), 134 + rng.randint(-8, 8), 255)
 
-    # (64,64,32,32): Dark hollowed stone interior
-    fill_noisy(64, 64, 32, 32, (24, 21, 22), 5)
+    # (64,64,32,32): Hollow interior shadow
+    fill_noisy(64, 64, 32, 32, (20, 18, 19), 4)
 
-    # ---- Prop Textures ----
+    # ---- Default Minecraft NPC / Steve-style Humanoid & Prop Textures ----
     # (96,32,32,16): Iridescent forest beetle shell
     fill_noisy(96, 32, 32, 16, (34, 82, 64), 10)
     for y in range(34, 46):
         px[112, y] = (14, 34, 26, 255)
 
-    # (96,48,32,16): Brown leather boots & belt
-    fill_noisy(96, 48, 32, 16, (88, 56, 34), 8)
+    # (96,48,32,16): Minecraft gray/brown leather boots
+    fill_noisy(96, 48, 32, 16, (76, 70, 66), 6)
 
-    # (96,64,32,16): Humanoid wool trousers (dark slate-brown)
-    fill_noisy(96, 64, 32, 16, (66, 72, 82), 7)
+    # (96,64,32,16): Default Minecraft denim-blue trousers (classic NPC/Steve look!)
+    fill_noisy(96, 64, 32, 16, (56, 66, 118), 7)
 
     # (96,80,16,16): Steel sword blade
     fill_noisy(96, 80, 16, 16, (206, 214, 224), 8)
@@ -143,40 +138,60 @@ def build_texture() -> str:
     fill_noisy(112, 80, 16, 16, (64, 60, 58), 6)
 
     # (0,96,32,32): Forest grass ground patch
-    fill_noisy(0, 96, 32, 32, (62, 88, 46), 10)
+    fill_noisy(0, 96, 32, 32, (74, 112, 54), 10)
 
-    # (32,96,16,16): Humanoid warm skin (hands, face)
-    fill_noisy(32, 96, 16, 16, (214, 168, 134), 6)
+    # (32,96,16,16): Classic Minecraft skin tone
+    fill_noisy(32, 96, 16, 16, (198, 150, 120), 5)
 
-    # (48,96,16,16): Humanoid face with open eyes (front of head)
-    fill_noisy(48, 96, 16, 16, (214, 168, 134), 5)
-    for x in range(48, 64):
-        for y in range(96, 100):
-            px[x, y] = (64, 44, 28, 255)  # hair fringe
-    for ex in (51, 52, 59, 60):
-        px[ex, 103] = (34, 28, 26, 255)
-        px[ex, 104] = (34, 28, 26, 255)
-    for mx in range(54, 58):
-        px[mx, 108] = (158, 110, 88, 255)
+    # (48,96,16,16): Classic 8x8-pixel Minecraft NPC face (scaled 2x into 16x16!) — sleeping eyes
+    # Draw crisp 8x8 pixel Minecraft face (2x2 texels per MC pixel!)
+    def mc_px(ox: int, oy: int, gx: int, gy: int, col: tuple[int, int, int]):
+        for dy in range(2):
+            for dx in range(2):
+                px[ox + gx * 2 + dx, oy + gy * 2 + dy] = (*col, 255)
 
-    # (64,96,16,16): Humanoid sleeping face (closed eyes)
-    fill_noisy(64, 96, 16, 16, (214, 168, 134), 5)
-    for x in range(64, 80):
-        for y in range(96, 100):
-            px[x, y] = (64, 44, 28, 255)
-    for ex in (67, 68, 69, 75, 76, 77):
-        px[ex, 104] = (70, 48, 38, 255)  # closed eyelashes
-    for mx in range(70, 74):
-        px[mx, 108] = (158, 110, 88, 255)
+    SKIN = (198, 150, 120)
+    SKIN_D = (182, 134, 104)
+    HAIR = (62, 42, 26)
+    HAIR_L = (78, 54, 34)
+    EYE_CLOSED = (76, 52, 38)
+    NOSE = (166, 116, 88)
+    MOUTH = (146, 94, 72)
 
-    # (80,96,16,16): Humanoid brown hair
-    fill_noisy(80, 96, 16, 16, (66, 45, 29), 7)
+    for gy in range(8):
+        for gx in range(8):
+            c = SKIN if (gx + gy) % 2 == 0 else SKIN_D
+            if gy <= 1 or (gy == 2 and gx in (0, 7)):
+                c = HAIR if (gx + gy) % 2 == 0 else HAIR_L
+            mc_px(48, 96, gx, gy, c)
+    # Closed sleeping eyes (row 4, cols 1-2 and 5-6)
+    for gx in (1, 2, 5, 6):
+        mc_px(48, 96, gx, 4, EYE_CLOSED)
+    # Classic Minecraft nose & mouth
+    mc_px(48, 96, 3, 5, NOSE)
+    mc_px(48, 96, 4, 5, NOSE)
+    mc_px(48, 96, 3, 6, MOUTH)
+    mc_px(48, 96, 4, 6, MOUTH)
 
-    # (96,96,32,32): Humanoid forest-green/brown traveler tunic
-    fill_noisy(96, 96, 32, 32, (82, 102, 74), 8)
-    for x in range(96, 128):
-        for y in range(118, 122):
-            px[x, y] = (84, 52, 32, 255)  # leather belt stripe
+    # (64,96,16,16): Classic Minecraft head side (hair + ear/skin)
+    for gy in range(8):
+        for gx in range(8):
+            c = SKIN if (gx + gy) % 2 == 0 else SKIN_D
+            if gy <= 2 or (gy == 3 and gx >= 4) or (gy == 4 and gx >= 6):
+                c = HAIR if (gx + gy) % 2 == 0 else HAIR_L
+            mc_px(64, 96, gx, gy, c)
+
+    # (80,96,16,16): Classic Minecraft brown hair (top & back of head)
+    for gy in range(8):
+        for gx in range(8):
+            mc_px(80, 96, gx, gy, HAIR if (gx + gy) % 3 != 0 else HAIR_L)
+
+    # (96,96,32,32): Default Minecraft cyan/teal NPC shirt (classic default skin look!)
+    fill_noisy(96, 96, 32, 32, (46, 146, 152), 7)
+    # V-neck skin collar at top center
+    for y in range(96, 102):
+        for x in range(108, 116):
+            px[x, y] = (*SKIN, 255)
 
     buf = io.BytesIO()
     img.save(buf, format="PNG", optimize=True)
@@ -247,24 +262,20 @@ def build_bbmodel() -> dict:
     BLADE_TEX = uv_box(97, 81, 111, 95)
     HILT_TEX = uv_box(113, 81, 127, 95)
     GRASS_TEX = uv_box(2, 98, 30, 126)
-    HUMAN_SKIN = uv_box(33, 97, 47, 111)
-    HUMAN_HAIR = uv_box(81, 97, 95, 111)
-    TUNIC_TEX = uv_box(98, 98, 126, 126)
-    FACE_AWAKE = {
-        "north": {"uv": [48, 96, 64, 112], "texture": 0}, "south": {"uv": [81, 97, 95, 111], "texture": 0},
-        "east":  {"uv": [81, 97, 95, 111], "texture": 0}, "west":  {"uv": [81, 97, 95, 111], "texture": 0},
-        "up":    {"uv": [81, 97, 95, 111], "texture": 0}, "down":  {"uv": [33, 97, 47, 111], "texture": 0},
-    }
-    FACE_SLEEP = {
-        "north": {"uv": [64, 96, 80, 112], "texture": 0}, "south": {"uv": [81, 97, 95, 111], "texture": 0},
-        "east":  {"uv": [81, 97, 95, 111], "texture": 0}, "west":  {"uv": [81, 97, 95, 111], "texture": 0},
-        "up":    {"uv": [81, 97, 95, 111], "texture": 0}, "down":  {"uv": [33, 97, 47, 111], "texture": 0},
+    MC_SKIN = uv_box(33, 97, 47, 111)
+    MC_SHIRT = uv_box(98, 98, 126, 126)
+    MC_HEAD_SLEEP = {
+        "north": {"uv": [48, 96, 64, 112], "texture": 0},
+        "south": {"uv": [80, 96, 96, 112], "texture": 0},
+        "east":  {"uv": [64, 96, 80, 112], "texture": 0},
+        "west":  {"uv": [64, 96, 80, 112], "texture": 0},
+        "up":    {"uv": [80, 96, 96, 112], "texture": 0},
+        "down":  {"uv": [33, 97, 47, 111], "texture": 0},
     }
 
     g_root = add_group("root", [0, 0, 0])
 
-    # ---- Medium Forest Stone Home (deep enough: x in [-7..11], y in [0..12.2], z in [10..26] ----
-    # Big enough for a curled-up 15 cm parasite to sit 100% INSIDE with zero poke-through!)
+    # ---- Medium Forest Stone Home ----
     g_rock = add_group("rock_home", [2.0, 5.5, 17.5])
     rock_children = [
         add_cube("rock_core", [-5.5, 0.0, 10.5], [9.5, 9.8, 24.5], STONE_HOLE),
@@ -282,8 +293,7 @@ def build_bbmodel() -> dict:
         add_cube("pebble_3", [-2.4, 0.0, 8.8], [-1.4, 0.7, 9.8], STONE, origin=[-1.9, 0.3, 9.3], rot=[0, 35, 0]),
     ]
 
-    # ---- Flexible Boneless Cylindrical Body (~16 units total length — compact enough to curl fully inside stone!) ----
-    # 7 articulated segments (tail -> seg5 -> seg4 -> seg3 -> seg2 -> seg1 -> head), each 2.6 units long!
+    # ---- Flexible Boneless Cylindrical Body (7 articulated segments) ----
     def add_cylinder_segment(prefix: str, x: float, y: float, z0: float, z1: float, rad: float, ring_front: bool = True) -> list[str]:
         out = []
         a, b = rad * 0.92, rad * 0.62
@@ -295,10 +305,8 @@ def build_bbmodel() -> dict:
             out.append(add_cube(f"{prefix}_ring_v", [x - rb, y - ra, z0 + 0.12], [x + rb, y + ra, z0 + 0.62], RING))
         return out
 
-    # Body root centered around the coil middle (z = 4.0)
     g_body = add_group("body", [2.0, 2.3, 4.0])
 
-    # Tail sits INSIDE the stone entrance (z=10.6..12.8)
     g_tail = add_group("tail", [2.0, 2.3, 10.8], [0, -8, 0])
     tail_children = add_cylinder_segment("tail", 2.0, 2.3, 10.5, 12.8, 1.15, ring_front=False)
 
@@ -346,11 +354,8 @@ def build_bbmodel() -> dict:
         add_cube("tooth_br2", [2.95, 1.65, -6.65], [3.35, 2.20, -5.95], TOOTH, origin=[3.2, 1.85, -6.1], rot=[-12, -16, -22]),
     ]
 
-    # ---- Hidden True-Scale Scene Props (scale 0 by default; visible ONLY in matching animations!) ----
-    # Scale reference: rock is ~12 units tall (~25-30 cm). A real humanoid (~175 cm) is ~6x taller = ~72 units tall!
-    # We sculpt full recognizable Minecraft-style humanoids at ~58-64 units tall so they truly TOWER over the tiny rock!
-
-    # 1. Passerby forest beetle (tiny ~3 units long, smaller than the 15 cm parasite!)
+    # ---- Hidden Scene Props ----
+    # 1. Passerby forest beetle (grab_insect)
     g_bug = add_group("prop_bug", [2.0, 1.0, -9.0])
     bug_children = [
         add_cube("bug_body", [0.7, 0.4, -10.1], [3.3, 1.8, -7.9], BUG_SHELL),
@@ -361,79 +366,46 @@ def build_bbmodel() -> dict:
         add_cube("bug_ant2", [-0.8, 1.2, -8.85], [0.0, 1.45, -8.6], EYE),
     ]
 
-    # 2. Full GIANT Sleeping Humanoid lying on the forest grass (for night_creep)
-    # Stretched horizontally along X (from x = -28 head to x = +32 feet = 60 units tall!), way bigger than the 12-unit rock!
-    g_sleeper = add_group("prop_sleeper", [2.0, 4.0, -19.0])
+    # 2. Classic Default Minecraft NPC Sleeping on the Forest Grass (exact MC 8:12:12 proportions at 2.2x = 70 units tall!)
+    # Lying on back/side along X (head at x=-32..-14, torso -14..+13, legs +13..+40), towering over the 12-unit rock!
+    S = 2.25  # 1 MC pixel = 2.25 BB units -> 32 MC pixels tall = 72 BB units!
+    g_sleeper = add_group("prop_sleeper", [2.0, 4.0, -24.0])
+    # Build upright first? Even cleaner: directly place exact Minecraft-proportioned sleeping Steve/NPC lying on grass!
     sleeper_children = [
-        add_cube("slp_grass", [-34.0, -0.6, -30.0], [38.0, 0.2, -8.0], GRASS_TEX),
-        # Head with sleeping face & hair (at left, x = -28..-14)
-        add_cube("slp_head", [-28.0, 1.2, -25.0], [-14.0, 15.2, -11.0], FACE_SLEEP, origin=[-21.0, 8.2, -18.0], rot=[0, 0, -82]),
-        add_cube("slp_hair", [-28.5, 1.0, -25.4], [-22.0, 15.6, -10.6], HUMAN_HAIR),
-        # Broad traveler torso in green tunic (x = -14..+8)
-        add_cube("slp_torso", [-14.0, 0.5, -24.5], [8.0, 13.5, -11.5], TUNIC_TEX),
-        # Resting upper arm draped over side
-        add_cube("slp_arm_top", [-12.0, 11.5, -21.0], [5.0, 16.5, -15.0], TUNIC_TEX, origin=[-10.0, 13.5, -18.0], rot=[0, -10, -8]),
-        add_cube("slp_hand_top", [4.8, 10.2, -20.5], [9.5, 14.8, -15.5], HUMAN_SKIN),
-        # Lower arm tucked under head like a pillow
-        add_cube("slp_arm_bot", [-24.0, 0.2, -13.0], [-10.0, 4.8, -8.5], TUNIC_TEX),
-        # Two long legs in dark trousers (x = +8..+26)
-        add_cube("slp_leg_a", [8.0, 0.5, -24.2], [26.0, 7.0, -18.2], PANTS_TEX),
-        add_cube("slp_leg_b", [8.0, 0.8, -17.6], [25.5, 7.3, -11.6], PANTS_TEX, origin=[8.0, 4.0, -14.6], rot=[0, -8, 0]),
-        # Big leather boots (x = +25..+33)
-        add_cube("slp_boot_a", [25.5, 0.2, -24.6], [32.5, 7.6, -17.8], BOOT_TEX),
-        add_cube("slp_boot_b", [25.0, 0.5, -18.0], [32.0, 7.9, -11.2], BOOT_TEX),
+        add_cube("slp_grass", [-40.0, -0.6, -40.0], [46.0, 0.2, -10.0], GRASS_TEX),
+        # Classic 8x8x8 Minecraft Head lying sideways (face tilted up-front toward viewer!)
+        add_cube("slp_head", [-32.0, 0.4, -33.0], [-32.0 + 8*S, 0.4 + 8*S, -33.0 + 8*S], MC_HEAD_SLEEP,
+                 origin=[-32.0 + 4*S, 0.4 + 4*S, -33.0 + 4*S], rot=[-72, 0, -90]),
+        # Classic 12x8x4 Minecraft Torso (cyan default NPC shirt!) lying flat on back
+        add_cube("slp_torso", [-14.0, 0.4, -33.0], [-14.0 + 12*S, 0.4 + 4*S, -33.0 + 8*S], MC_SHIRT),
+        # Classic 12x4x4 Left & Right Minecraft Arms (short cyan sleeves + bare skin forearms)
+        add_cube("slp_arm_l_sh", [-14.0, 0.4, -33.0 + 8*S], [-14.0 + 4.5*S, 0.4 + 4*S, -33.0 + 12*S], MC_SHIRT),
+        add_cube("slp_arm_l_sk", [-14.0 + 4.5*S, 0.4, -33.0 + 8*S], [-14.0 + 12*S, 0.4 + 4*S, -33.0 + 12*S], MC_SKIN),
+        add_cube("slp_arm_r_sh", [-14.0, 0.4, -33.0 - 4*S], [-14.0 + 4.5*S, 0.4 + 4*S, -33.0], MC_SHIRT),
+        add_cube("slp_arm_r_sk", [-14.0 + 4.5*S, 0.4, -33.0 - 4*S], [-14.0 + 12*S, 0.4 + 4*S, -33.0], MC_SKIN),
+        # Classic 12x4x4 Left & Right Minecraft Legs (blue trousers + gray boots!)
+        add_cube("slp_leg_l", [13.0, 0.4, -33.0 + 4.1*S], [13.0 + 10*S, 0.4 + 4*S, -33.0 + 8*S], PANTS_TEX),
+        add_cube("slp_boot_l", [13.0 + 10*S, 0.4, -33.0 + 4.1*S], [13.0 + 12*S, 0.4 + 4*S, -33.0 + 8*S], BOOT_TEX),
+        add_cube("slp_leg_r", [13.0, 0.4, -33.0], [13.0 + 10*S, 0.4 + 4*S, -33.0 + 3.9*S], PANTS_TEX),
+        add_cube("slp_boot_r", [13.0 + 10*S, 0.4, -33.0], [13.0 + 12*S, 0.4 + 4*S, -33.0 + 3.9*S], BOOT_TEX),
     ]
 
-    # 3. Towering Walking Humanoid striding past in daylight (for hide_day)
-    # Full upright Minecraft humanoid (~62 units tall — over 5x taller than the rock!) with articulated walking legs & arms!
-    g_passer = add_group("prop_passerby", [0.0, 0.0, -16.0])
-    g_pass_leg_l = add_group("prop_pass_leg_l", [-3.8, 24.0, -16.0])
-    g_pass_leg_r = add_group("prop_pass_leg_r", [3.8, 24.0, -16.0])
-    g_pass_arm_l = add_group("prop_pass_arm_l", [-10.5, 44.0, -16.0])
-    g_pass_arm_r = add_group("prop_pass_arm_r", [10.5, 44.0, -16.0])
-
-    passer_torso_children = [
-        add_cube("pw_torso", [-7.5, 24.0, -20.5], [7.5, 46.0, -11.5], TUNIC_TEX),
-        add_cube("pw_head", [-7.0, 46.0, -23.0], [7.0, 60.0, -9.0], FACE_AWAKE),
-        add_cube("pw_hair", [-7.4, 56.0, -23.4], [7.4, 60.8, -8.6], HUMAN_HAIR),
-    ]
-    pass_leg_l_children = [
-        add_cube("pw_leg_l", [-7.2, 6.0, -19.8], [-0.4, 24.0, -12.2], PANTS_TEX),
-        add_cube("pw_boot_l", [-7.5, 0.0, -21.8], [-0.1, 6.4, -11.8], BOOT_TEX),
-    ]
-    pass_leg_r_children = [
-        add_cube("pw_leg_r", [0.4, 6.0, -19.8], [7.2, 24.0, -12.2], PANTS_TEX),
-        add_cube("pw_boot_r", [0.1, 0.0, -21.8], [7.5, 6.4, -11.8], BOOT_TEX),
-    ]
-    pass_arm_l_children = [
-        add_cube("pw_arm_l", [-13.5, 28.0, -19.2], [-7.5, 45.5, -12.8], TUNIC_TEX),
-        add_cube("pw_hand_l", [-13.2, 23.0, -18.8], [-7.8, 28.2, -13.2], HUMAN_SKIN),
-    ]
-    pass_arm_r_children = [
-        add_cube("pw_arm_r", [7.5, 28.0, -19.2], [13.5, 45.5, -12.8], TUNIC_TEX),
-        add_cube("pw_hand_r", [7.8, 23.0, -18.8], [13.2, 28.2, -13.2], HUMAN_SKIN),
-    ]
-
-    # 4. Giant Humanoid Hand + Forearm gripping the small rock to shake it! (parented to g_rock? No — own bone synced with rock!)
+    # 3. Default Minecraft NPC Arm gripping & shaking the small rock (4x12x4 Steve arm!)
     g_hand = add_group("prop_hand", [2.0, 12.0, 18.0])
     hand_children = [
-        # Huge forearm descending from upper-right (clearly a giant humanoid hand gripping a small fist-sized stone!)
-        add_cube("gh_sleeve", [14.0, 16.0, 12.0], [34.0, 26.0, 23.0], TUNIC_TEX, origin=[14.0, 20.0, 17.5], rot=[0, 0, 26]),
-        add_cube("gh_wrist", [9.5, 11.5, 13.0], [16.5, 19.5, 22.0], HUMAN_SKIN, origin=[12.0, 15.5, 17.5], rot=[0, 0, 18]),
-        add_cube("gh_palm", [-4.5, 11.2, 12.5], [10.5, 16.0, 23.0], HUMAN_SKIN),
-        # Curled fingers gripping both sides of the stone
-        add_cube("gh_fing_l1", [-8.2, 4.5, 13.0], [-4.2, 13.0, 16.2], HUMAN_SKIN),
-        add_cube("gh_fing_l2", [-8.2, 4.5, 16.8], [-4.2, 13.0, 20.0], HUMAN_SKIN),
-        add_cube("gh_fing_l3", [-8.2, 5.0, 20.5], [-4.2, 13.0, 23.2], HUMAN_SKIN),
-        add_cube("gh_thumb", [9.5, 4.8, 12.8], [13.5, 13.0, 17.2], HUMAN_SKIN),
+        # Classic boxy Minecraft cyan-sleeve arm & bare blocky hand gripping the tiny stone!
+        add_cube("gh_sleeve", [15.0, 16.0, 12.5], [34.0, 26.0, 22.5], MC_SHIRT, origin=[15.0, 21.0, 17.5], rot=[0, 0, 24]),
+        add_cube("gh_forearm", [4.5, 11.2, 12.5], [16.5, 20.8, 22.5], MC_SKIN, origin=[10.5, 16.0, 17.5], rot=[0, 0, 14]),
+        add_cube("gh_palm", [-4.5, 11.2, 12.5], [7.5, 16.2, 22.5], MC_SKIN),
+        add_cube("gh_grip_l", [-7.8, 4.5, 13.0], [-4.2, 12.5, 22.0], MC_SKIN),
+        add_cube("gh_grip_r", [9.2, 4.8, 13.0], [12.8, 12.5, 18.0], MC_SKIN),
     ]
 
-    # 5. Giant Humanoid Sword-Arm slashing down (for shake_and_slash)
+    # 4. Default Minecraft NPC Sword-Arm slashing down (shake_and_slash)
     g_blade = add_group("prop_blade", [18.0, 16.0, 2.0])
     blade_children = [
-        # Giant hand + sleeve holding a full steel sword!
-        add_cube("sw_sleeve", [23.0, 12.0, -1.5], [40.0, 20.0, 5.5], TUNIC_TEX),
-        add_cube("sw_hand", [17.0, 12.5, -1.0], [23.5, 19.0, 5.0], HUMAN_SKIN),
+        add_cube("sw_sleeve", [24.0, 11.5, -2.5], [42.0, 20.5, 6.5], MC_SHIRT),
+        add_cube("sw_hand", [16.5, 11.8, -2.2], [24.5, 20.2, 6.2], MC_SKIN),
         add_cube("sw_hilt", [15.0, 14.4, 0.8], [24.0, 17.0, 3.2], BOOT_TEX),
         add_cube("sw_guard", [13.6, 11.2, 0.2], [15.4, 20.2, 3.8], HILT_TEX),
         add_cube("sw_blade", [-12.0, 14.0, 1.3], [13.8, 17.4, 2.7], BLADE_TEX),
@@ -493,16 +465,6 @@ def build_bbmodel() -> dict:
                 },
                 {"uuid": g_bug["uuid"], "isOpen": True, "children": bug_children},
                 {"uuid": g_sleeper["uuid"], "isOpen": True, "children": sleeper_children},
-                {
-                    "uuid": g_passer["uuid"],
-                    "isOpen": True,
-                    "children": passer_torso_children + [
-                        {"uuid": g_pass_leg_l["uuid"], "isOpen": True, "children": pass_leg_l_children},
-                        {"uuid": g_pass_leg_r["uuid"], "isOpen": True, "children": pass_leg_r_children},
-                        {"uuid": g_pass_arm_l["uuid"], "isOpen": True, "children": pass_arm_l_children},
-                        {"uuid": g_pass_arm_r["uuid"], "isOpen": True, "children": pass_arm_r_children},
-                    ],
-                },
                 {"uuid": g_hand["uuid"], "isOpen": True, "children": hand_children},
                 {"uuid": g_blade["uuid"], "isOpen": True, "children": blade_children},
             ],
@@ -514,40 +476,6 @@ def build_bbmodel() -> dict:
 
     def track(grp: dict, frames: list[dict]) -> tuple[str, dict]:
         return grp["uuid"], {"name": grp["name"], "type": "bone", "keyframes": frames}
-
-    # Helper: curled-up-inside-the-rock pose!
-    # Moving g_body by (x=+1.5, y=+1.8, z=+11.0) places tail/seg5 at z≈21.5 inside the stone,
-    # and curling seg5..head horizontally around Y (+58 deg per joint) coils the entire flexible body
-    # neatly into a circle centered at (x≈2, y≈4, z≈17) — 100% INSIDE the rock bounds (x:-5.5..9.5, y:0..9.8, z:10.5..24.5)!
-    def curled_in_rock_tracks(t_enter_start: float, t_in: float, t_stay_until: float, t_out: float, t_end: float) -> list[tuple[str, dict]]:
-        return [
-            track(g_body, [
-                kf("position", 0.0, 0, 0, 0),
-                kf("position", t_enter_start, 0, 0, 0),
-                kf("position", t_in, 1.5, 1.5, 7.8),
-                kf("position", t_stay_until, 1.5, 1.5, 7.8),
-                kf("position", t_out, 0, 0, 0),
-                kf("position", t_end, 0, 0, 0),
-                # Subtle scale squeeze inside hollow so even widest ring never clips rock surface
-                kf("scale", 0.0, 1, 1, 1),
-                kf("scale", t_enter_start, 1, 1, 1),
-                kf("scale", t_in, 0.85, 0.85, 0.85),
-                kf("scale", t_stay_until, 0.85, 0.85, 0.85),
-                kf("scale", t_out, 1, 1, 1),
-            ]),
-            track(g_tail, [kf("rotation", 0.0, 0, 0, 0), kf("rotation", t_in, 0, 48, 0), kf("rotation", t_stay_until, 0, 48, 0), kf("rotation", t_out, 0, 0, 0)]),
-            track(g_seg5, [kf("rotation", 0.0, 0, 0, 0), kf("rotation", t_in, 0, 76, 0), kf("rotation", t_stay_until, 0, 76, 0), kf("rotation", t_out, 0, 0, 0)]),
-            track(g_seg4, [kf("rotation", 0.0, 0, 0, 0), kf("rotation", t_in, 0, 44, 0), kf("rotation", t_stay_until, 0, 44, 0), kf("rotation", t_out, 0, 0, 0)]),
-            track(g_seg3, [kf("rotation", 0.0, 0, 0, 0), kf("rotation", t_in, 0, 48, 0), kf("rotation", t_stay_until, 0, 48, 0), kf("rotation", t_out, 0, 0, 0)]),
-            track(g_seg2, [kf("rotation", 0.0, 0, 0, 0), kf("rotation", t_in, -9, 88, 0), kf("rotation", t_stay_until, -9, 88, 0), kf("rotation", t_out, 0, 0, 0)]),
-            track(g_seg1, [kf("rotation", 0.0, 0, 0, 0), kf("rotation", t_in, -12, 76, 0), kf("rotation", t_stay_until, -12, 76, 0), kf("rotation", t_out, 0, 0, 0)]),
-            track(g_head, [
-                kf("rotation", 0.0, 0, 0, 0),
-                kf("rotation", t_in, 14, 48, 0),
-                kf("rotation", t_stay_until, 14, 48, 0),
-                kf("rotation", t_out, 0, 0, 0),
-            ]),
-        ]
 
     animations = [
         # 0. Idle: calm breathing & subtle boneless sway
@@ -564,10 +492,31 @@ def build_bbmodel() -> dict:
             ]),
         },
 
-        # 1. Go in, go out of its rock (curls completely inside the hollow chamber — 0% sticking out!)
+        # 1. Go in, go out of its rock — smoothly slides straight backwards into the dark hole
+        #    (shader clips everything past z=12.2 inside the rock so nothing EVER pokes out the back!)
         {
-            "uuid": make_uuid("anim.go_in_out"), "name": "go_in_out", "loop": "once", "length": 3.0,
-            "animators": dict(curled_in_rock_tracks(0.15, 0.95, 1.75, 2.75, 3.0)),
+            "uuid": make_uuid("anim.go_in_out"), "name": "go_in_out", "loop": "once", "length": 2.8,
+            "animators": dict([
+                track(g_body, [
+                    kf("position", 0.0, 0, 0, 0),
+                    kf("position", 0.95, 0, 0.3, 19.5),   # head slips completely behind bore-hole clip plane!
+                    kf("position", 1.55, 0, 0.3, 19.5),   # completely hidden inside stone
+                    kf("position", 1.95, 0, 0.2, 13.5),   # peeks eyes out
+                    kf("position", 2.80, 0, 0, 0),        # glides cleanly back out
+                ]),
+                track(g_seg5, [kf("rotation", 0.0, 0, 0, 0), kf("rotation", 0.7, 0, 14, 0), kf("rotation", 1.7, 0, 14, 0), kf("rotation", 2.8, 0, 0, 0)]),
+                track(g_seg4, [kf("rotation", 0.0, 0, 0, 0), kf("rotation", 0.7, 0, -22, 0), kf("rotation", 1.7, 0, -22, 0), kf("rotation", 2.8, 0, 0, 0)]),
+                track(g_seg3, [kf("rotation", 0.0, 0, 0, 0), kf("rotation", 0.7, 0, -18, 0), kf("rotation", 1.7, 0, -18, 0), kf("rotation", 2.8, 0, 0, 0)]),
+                track(g_seg2, [kf("rotation", 0.0, 0, 0, 0), kf("rotation", 0.7, -9, 24, 0), kf("rotation", 1.7, -9, 24, 0), kf("rotation", 2.8, 0, 0, 0)]),
+                track(g_seg1, [kf("rotation", 0.0, 0, 0, 0), kf("rotation", 0.7, -12, 14, 0), kf("rotation", 1.7, -12, 14, 0), kf("rotation", 2.8, 0, 0, 0)]),
+                track(g_head, [
+                    kf("rotation", 0.0, 0, 0, 0),
+                    kf("rotation", 0.7, 14, -10, 0),
+                    kf("rotation", 1.85, 10, -24, 0),
+                    kf("rotation", 2.15, 10, 20, 0),
+                    kf("rotation", 2.8, 0, 0, 0),
+                ]),
+            ]),
         },
 
         # 2. Quickly extend itself out to grab a passerby insect in its mouth to eat.
@@ -587,12 +536,11 @@ def build_bbmodel() -> dict:
                     kf("rotation", 1.15, 25, 40, 30),
                     kf("rotation", 1.4, -20, -30, 60),
                 ]),
-                # Coils back near hole -> whips straight out to grab beetle -> retracts chewing!
                 track(g_body, [
-                    kf("position", 0.0, 0, 0, 4.0),
-                    kf("position", 0.65, 0, 0.2, 6.0),
+                    kf("position", 0.0, 0, 0, 5.0),
+                    kf("position", 0.65, 0, 0.2, 7.2),
                     kf("position", 0.90, 0, -0.3, -3.5),
-                    kf("position", 1.35, 0, 0.1, 3.8),
+                    kf("position", 1.35, 0, 0.1, 4.2),
                     kf("position", 2.4, 0, 0, 0),
                 ]),
                 track(g_seg4, [kf("rotation", 0.0, 0, 16, 0), kf("rotation", 0.65, 0, 24, 0), kf("rotation", 0.90, 0, -22, 0), kf("rotation", 1.5, 0, 0, 0), kf("rotation", 2.4, 0, 0, 0)]),
@@ -611,77 +559,42 @@ def build_bbmodel() -> dict:
             ]),
         },
 
-        # 3. Crawl out at night, while huge humanoid is sleeping nearby on the grass!
+        # 3. Crawl out at night, while default Minecraft humanoid is sleeping nearby ->
+        #    Monster slithers FULLY out of its rock and creeps right up close to the sleeper, then animation closes!
         {
-            "uuid": make_uuid("anim.night_creep"), "name": "night_creep", "loop": "once", "length": 3.4,
+            "uuid": make_uuid("anim.night_creep"), "name": "night_creep", "loop": "once", "length": 3.0,
             "animators": dict([
                 track(g_sleeper, [
                     kf("scale", 0.0, 1, 1, 1),
-                    kf("scale", 3.35, 1, 1, 1),
-                    kf("scale", 3.4, 0, 0, 0),
+                    kf("scale", 3.0, 1, 1, 1),
                     kf("position", 0.0, 0, 0, 0),
-                    kf("position", 1.7, 0, 0.35, 0),
-                    kf("position", 3.4, 0, 0, 0),
+                    kf("position", 1.5, 0, 0.35, 0),
+                    kf("position", 3.0, 0, 0, 0),
                 ]),
-                # Starts curled inside rock -> uncoils and creeps across grass right up to the giant sleeping humanoid!
+                # Starts fully inside rock (z=+19.5 clipped cleanly invisible), slithers ALL THE WAY out (z=-12.5 right beside sleeper!),
+                # holds close for a tense beat, and ends right there!
                 track(g_body, [
-                    kf("position", 0.0, 1.5, 1.5, 7.8),
-                    kf("position", 0.65, 0.0, 0.0, 2.0),
-                    kf("position", 2.0, 0.0, -0.3, -5.5),
-                    kf("position", 2.6, 0.0, 0.2, -6.2),
-                    kf("position", 3.4, 0.0, 0.0, 0.0),
-                    kf("scale", 0.0, 0.85, 0.85, 0.85),
-                    kf("scale", 0.65, 1, 1, 1),
-                    kf("scale", 3.4, 1, 1, 1),
+                    kf("position", 0.0, 0, 0.3, 19.5),
+                    kf("position", 0.85, 0, 0.0, 3.5),
+                    kf("position", 1.75, 0, -0.3, -5.5),
+                    kf("position", 2.45, 0, -0.2, -11.5),
+                    kf("position", 3.00, 0, -0.1, -12.0),
                 ]),
-                track(g_seg5, [kf("rotation", 0.0, 0, 72, 0), kf("rotation", 0.65, 0, 0, 0), kf("rotation", 3.4, 0, 0, 0)]),
-                track(g_seg4, [kf("rotation", 0.0, 0, 44, 0), kf("rotation", 0.65, 0, 22, 0), kf("rotation", 1.35, 0, -26, 0), kf("rotation", 2.05, 0, 20, 0), kf("rotation", 3.4, 0, 0, 0)]),
-                track(g_seg3, [kf("rotation", 0.0, 0, 48, 0), kf("rotation", 0.65, 0, -24, 0), kf("rotation", 1.35, 0, 28, 0), kf("rotation", 2.05, 0, -22, 0), kf("rotation", 3.4, 0, 0, 0)]),
-                track(g_seg2, [kf("rotation", 0.0, -9, 84, 0), kf("rotation", 0.65, -8, 0, 0), kf("rotation", 1.45, -10, -18, 0), kf("rotation", 2.35, 22, 10, 0), kf("rotation", 3.4, 0, 0, 0)]),
-                track(g_seg1, [kf("rotation", 0.0, -12, 72, 0), kf("rotation", 0.65, -10, 0, 0), kf("rotation", 1.45, -12, 16, 0), kf("rotation", 2.35, 24, -8, 0), kf("rotation", 3.4, 0, 0, 0)]),
-                track(g_head, [kf("rotation", 0.0, 14, 48, 0), kf("rotation", 0.65, 10, 0, 0), kf("rotation", 1.55, 14, -8, 0), kf("rotation", 2.45, -20, 0, 0), kf("rotation", 3.4, 0, 0, 0)]),
-                track(g_jaw_top, [kf("rotation", 0.0, 0, 0, 0), kf("rotation", 2.1, 0, 0, 0), kf("rotation", 2.55, 36, 0, 0), kf("rotation", 2.9, 6, 0, 0), kf("rotation", 3.4, 0, 0, 0)]),
-                track(g_jaw_bot, [kf("rotation", 0.0, 0, 0, 0), kf("rotation", 2.1, 0, 0, 0), kf("rotation", 2.55, -36, 0, 0), kf("rotation", 2.9, -6, 0, 0), kf("rotation", 3.4, 0, 0, 0)]),
+                track(g_seg5, [kf("rotation", 0.0, 0, 14, 0), kf("rotation", 0.9, 0, -10, 0), kf("rotation", 1.7, 0, 16, 0), kf("rotation", 2.45, 0, -12, 0), kf("rotation", 3.0, 0, -8, 0)]),
+                track(g_seg4, [kf("rotation", 0.0, 0, -22, 0), kf("rotation", 0.9, 0, 26, 0), kf("rotation", 1.7, 0, -28, 0), kf("rotation", 2.45, 0, 20, 0), kf("rotation", 3.0, 0, 14, 0)]),
+                track(g_seg3, [kf("rotation", 0.0, 0, -18, 0), kf("rotation", 0.9, 0, -28, 0), kf("rotation", 1.7, 0, 28, 0), kf("rotation", 2.45, 0, -22, 0), kf("rotation", 3.0, 0, -16, 0)]),
+                track(g_seg2, [kf("rotation", 0.0, -9, 24, 0), kf("rotation", 1.2, -9, -18, 0), kf("rotation", 2.2, 6, 14, 0), kf("rotation", 2.7, 16, 8, 0), kf("rotation", 3.0, 16, 8, 0)]),
+                track(g_seg1, [kf("rotation", 0.0, -12, 14, 0), kf("rotation", 1.2, -12, 16, 0), kf("rotation", 2.2, 8, -10, 0), kf("rotation", 2.7, 18, -6, 0), kf("rotation", 3.0, 18, -6, 0)]),
+                track(g_head, [kf("rotation", 0.0, 14, -10, 0), kf("rotation", 1.4, 14, -8, 0), kf("rotation", 2.55, -16, 0, 0), kf("rotation", 3.0, -16, 0, 0)]),
+                track(g_jaw_top, [kf("rotation", 0.0, 0, 0, 0), kf("rotation", 2.35, 0, 0, 0), kf("rotation", 2.75, 32, 0, 0), kf("rotation", 3.0, 32, 0, 0)]),
+                track(g_jaw_bot, [kf("rotation", 0.0, 0, 0, 0), kf("rotation", 2.35, 0, 0, 0), kf("rotation", 2.75, -32, 0, 0), kf("rotation", 3.0, -32, 0, 0)]),
             ]),
         },
 
-        # 4. Hide by curling completely inside the rock when a huge passerby humanoid walks close at day!
-        {
-            "uuid": make_uuid("anim.hide_day"), "name": "hide_day", "loop": "once", "length": 3.0,
-            "animators": dict([
-                track(g_passer, [
-                    kf("scale", 0.0, 1, 1, 1),
-                    kf("scale", 2.55, 1, 1, 1),
-                    kf("scale", 2.6, 0, 0, 0),
-                    kf("position", 0.0, -44.0, 0, -2.0),
-                    kf("position", 2.55, 48.0, 0, -2.0),
-                    kf("rotation", 0.0, 0, 90, 0),
-                    kf("rotation", 2.55, 0, 90, 0),
-                ]),
-                track(g_pass_leg_l, [
-                    kf("rotation", 0.0, -28, 0, 0), kf("rotation", 0.45, 28, 0, 0), kf("rotation", 0.90, -28, 0, 0),
-                    kf("rotation", 1.35, 28, 0, 0), kf("rotation", 1.80, -28, 0, 0), kf("rotation", 2.25, 28, 0, 0), kf("rotation", 2.55, 0, 0, 0),
-                ]),
-                track(g_pass_leg_r, [
-                    kf("rotation", 0.0, 28, 0, 0), kf("rotation", 0.45, -28, 0, 0), kf("rotation", 0.90, 28, 0, 0),
-                    kf("rotation", 1.35, -28, 0, 0), kf("rotation", 1.80, 28, 0, 0), kf("rotation", 2.25, -28, 0, 0), kf("rotation", 2.55, 0, 0, 0),
-                ]),
-                track(g_pass_arm_l, [
-                    kf("rotation", 0.0, 22, 0, 0), kf("rotation", 0.45, -22, 0, 0), kf("rotation", 0.90, 22, 0, 0),
-                    kf("rotation", 1.35, -22, 0, 0), kf("rotation", 1.80, 22, 0, 0), kf("rotation", 2.25, -22, 0, 0), kf("rotation", 2.55, 0, 0, 0),
-                ]),
-                track(g_pass_arm_r, [
-                    kf("rotation", 0.0, -22, 0, 0), kf("rotation", 0.45, 22, 0, 0), kf("rotation", 0.90, -22, 0, 0),
-                    kf("rotation", 1.35, 22, 0, 0), kf("rotation", 1.80, -22, 0, 0), kf("rotation", 2.25, 22, 0, 0), kf("rotation", 2.55, 0, 0, 0),
-                ]),
-            ] + curled_in_rock_tracks(0.18, 0.55, 2.25, 2.85, 3.0)),
-        },
-
-        # 5. Giant humanoid hand lifts & shakes the small rock until the parasite falls out, then slashes it in half!
+        # 4. Humanoid shaking the rock until the monster falls out, and humanoid slashing it.
         {
             "uuid": make_uuid("anim.shake_and_slash"), "name": "shake_and_slash", "loop": "once", "length": 3.4,
             "animators": dict([
-                # Giant hand descends, grips the small rock, lifts & shakes it, then sets it back down!
                 track(g_hand, [
                     kf("scale", 0.0, 1, 1, 1),
                     kf("scale", 1.75, 1, 1, 1),
@@ -722,39 +635,32 @@ def build_bbmodel() -> dict:
                     kf("rotation", 1.16, -32, -12, 18),
                     kf("rotation", 1.48, 0, 0, 0),
                 ]),
-                # Parasite starts curled inside the rock, gets shaken loose, tumbles out stunned onto the ground!
+                # Hidden inside lifted rock until shaken loose -> drops out stunned onto the ground!
                 track(g_body, [
-                    kf("position", 0.0, 1.5, 1.5, 7.8),
-                    kf("position", 0.25, 1.5, 1.5, 7.8),
-                    kf("position", 0.50, 1.0, 11.5, 6.5),
-                    kf("position", 0.72, -2.5, 11.8, 4.5),
-                    kf("position", 0.96, 2.2, 8.2, 1.5),
+                    kf("scale", 0.0, 0, 0, 0),
+                    kf("scale", 0.68, 0, 0, 0),
+                    kf("scale", 0.76, 1, 1, 1),
+                    kf("scale", 3.4, 1, 1, 1),
+                    kf("position", 0.72, 0.0, 11.5, 4.5),
+                    kf("position", 0.96, 2.0, 7.2, 1.0),
                     kf("position", 1.28, 0.0, -0.4, -2.5),
                     kf("position", 3.05, 0.0, -0.4, -2.5),
                     kf("position", 3.4, 0, 0, 0),
-                    kf("rotation", 0.0, 0, 0, 0),
-                    kf("rotation", 0.96, 24, 0, 35),
+                    kf("rotation", 0.72, 28, 0, 25),
                     kf("rotation", 1.28, 0, 0, 90),
                     kf("rotation", 3.05, 0, 0, 90),
                     kf("rotation", 3.4, 0, 0, 0),
-                    kf("scale", 0.0, 0.85, 0.85, 0.85),
-                    kf("scale", 0.90, 0.85, 0.85, 0.85),
-                    kf("scale", 1.28, 1, 1, 1),
                 ]),
-                track(g_seg5, [kf("rotation", 0.0, 0, 72, 0), kf("rotation", 0.90, 0, 60, 0), kf("rotation", 1.28, 0, 0, 0), kf("rotation", 3.4, 0, 0, 0)]),
                 track(g_seg4, [
-                    kf("rotation", 0.0, 0, 44, 0), kf("rotation", 0.90, 0, 35, 0), kf("rotation", 1.28, 0, 0, 0),
-                    kf("rotation", 2.15, 0, 0, 0), kf("rotation", 2.32, 0, 24, -18), kf("rotation", 3.05, 0, 24, -18), kf("rotation", 3.4, 0, 0, 0),
+                    kf("rotation", 0.0, 0, 0, 0), kf("rotation", 2.15, 0, 0, 0),
+                    kf("rotation", 2.32, 0, 24, -18), kf("rotation", 3.05, 0, 24, -18), kf("rotation", 3.4, 0, 0, 0),
                 ]),
                 track(g_seg3, [
-                    kf("position", 0.0, 0, 0, 0), kf("position", 2.15, 0, 0, 0), kf("position", 2.32, 0, 0.4, -4.2), kf("position", 3.05, 0, 0.4, -4.2), kf("position", 3.4, 0, 0, 0),
-                    kf("rotation", 0.0, 0, 48, 0), kf("rotation", 0.90, 0, 35, 0), kf("rotation", 1.28, 0, 0, 0),
-                    kf("rotation", 2.15, 0, 0, 0), kf("rotation", 2.32, 0, -26, 20), kf("rotation", 3.05, 0, -26, 20), kf("rotation", 3.4, 0, 0, 0),
+                    kf("position", 0.0, 0, 0, 0), kf("position", 2.15, 0, 0, 0),
+                    kf("position", 2.32, 0, 0.4, -4.2), kf("position", 3.05, 0, 0.4, -4.2), kf("position", 3.4, 0, 0, 0),
+                    kf("rotation", 0.0, 0, 0, 0), kf("rotation", 2.15, 0, 0, 0),
+                    kf("rotation", 2.32, 0, -26, 20), kf("rotation", 3.05, 0, -26, 20), kf("rotation", 3.4, 0, 0, 0),
                 ]),
-                track(g_seg2, [kf("rotation", 0.0, -9, 84, 0), kf("rotation", 0.90, -4, 55, 0), kf("rotation", 1.28, 0, 0, 0), kf("rotation", 3.4, 0, 0, 0)]),
-                track(g_seg1, [kf("rotation", 0.0, -12, 72, 0), kf("rotation", 0.90, -6, 45, 0), kf("rotation", 1.28, 0, 0, 0), kf("rotation", 3.4, 0, 0, 0)]),
-                track(g_head, [kf("rotation", 0.0, 14, 48, 0), kf("rotation", 0.90, 8, 30, 0), kf("rotation", 1.28, 0, 0, 0), kf("rotation", 3.4, 0, 0, 0)]),
-                # Giant sword arm swings cleanly down through the stunned parasite!
                 track(g_blade, [
                     kf("scale", 0.0, 0, 0, 0),
                     kf("scale", 1.72, 0, 0, 0),
@@ -773,8 +679,8 @@ def build_bbmodel() -> dict:
             ]),
         },
 
-        # 6. Giant humanoid hand shakes the rock until the parasite falls out -> no slash in time ->
-        #    curls tightly into a boneless ring and flings itself away like a tumbleweed!
+        # 5. Humanoid shaking the rock until the monster falls out -> no slash in time ->
+        #    monster curls into a ring and flings itself away like a tumbleweed to escape!
         {
             "uuid": make_uuid("anim.shake_and_tumbleweed"), "name": "shake_and_tumbleweed", "loop": "once", "length": 3.6,
             "animators": dict([
@@ -819,21 +725,24 @@ def build_bbmodel() -> dict:
                     kf("rotation", 1.40, 0, 0, 0),
                 ]),
                 track(g_body, [
-                    kf("position", 0.0, 1.5, 1.5, 7.8),
-                    kf("position", 0.22, 1.5, 1.5, 7.8),
-                    kf("position", 0.45, 1.0, 11.5, 6.5),
-                    kf("position", 0.72, 2.2, 8.2, 2.0),
+                    kf("scale", 0.0, 0, 0, 0),
+                    kf("scale", 0.62, 0, 0, 0),
+                    kf("scale", 0.70, 1, 1, 1),
+                    kf("scale", 3.25, 1, 1, 1),
+                    kf("scale", 3.55, 0.05, 0.05, 0.05),
+                    kf("scale", 3.60, 1, 1, 1),
+                    kf("position", 0.66, 0.0, 11.5, 4.5),
                     kf("position", 1.12, 0.0, 0.0, -2.5),
-                    kf("position", 1.55, 0.0, 0.2, -2.5),      # brief stunned pause — humanoid misses window!
-                    kf("position", 1.82, 0.0, 5.2, -4.0),      # coils & springs up!
-                    kf("position", 2.15, -5.0, 9.5, -11.0),    # 1st tumbleweed bounce!
+                    kf("position", 1.55, 0.0, 0.2, -2.5),
+                    kf("position", 1.82, 0.0, 5.2, -4.0),
+                    kf("position", 2.15, -5.0, 9.5, -11.0),
                     kf("position", 2.45, -11.0, 2.6, -18.5),
-                    kf("position", 2.78, -18.0, 8.8, -26.5),   # 2nd frantic tumbleweed fling!
+                    kf("position", 2.78, -18.0, 8.8, -26.5),
                     kf("position", 3.12, -26.0, 2.2, -35.0),
                     kf("position", 3.42, -34.0, 6.8, -44.0),
                     kf("position", 3.55, -38.0, 2.2, -50.0),
                     kf("position", 3.60, 0, 0, 0),
-                    kf("rotation", 0.0, 0, 0, 0),
+                    kf("rotation", 0.66, 26, 0, 25),
                     kf("rotation", 1.12, 0, 0, 85),
                     kf("rotation", 1.55, 0, 0, 85),
                     kf("rotation", 1.82, -140, 22, 14),
@@ -842,20 +751,13 @@ def build_bbmodel() -> dict:
                     kf("rotation", 3.10, -1400, 34, -14),
                     kf("rotation", 3.55, -1800, 34, 10),
                     kf("rotation", 3.60, 0, 0, 0),
-                    kf("scale", 0.0, 0.85, 0.85, 0.85),
-                    kf("scale", 0.90, 0.85, 0.85, 0.85),
-                    kf("scale", 1.12, 1, 1, 1),
-                    kf("scale", 3.25, 1, 1, 1),
-                    kf("scale", 3.55, 0.05, 0.05, 0.05),
-                    kf("scale", 3.60, 1, 1, 1),
                 ]),
-                # Starts curled inside rock -> uncurls stunned on ground -> snaps into a tight circular tumbleweed hoop!
-                track(g_seg5, [kf("rotation", 0.0, 0, 72, 0), kf("rotation", 1.12, 0, 0, 0), kf("rotation", 1.55, 0, 0, 0), kf("rotation", 1.80, -54, 14, 0), kf("rotation", 3.55, -54, 14, 0), kf("rotation", 3.60, 0, 0, 0)]),
-                track(g_seg4, [kf("rotation", 0.0, 0, 44, 0), kf("rotation", 1.12, 0, 0, 0), kf("rotation", 1.55, 0, 0, 0), kf("rotation", 1.80, -58, -22, 0), kf("rotation", 3.55, -58, -22, 0), kf("rotation", 3.60, 0, 0, 0)]),
-                track(g_seg3, [kf("rotation", 0.0, 0, 48, 0), kf("rotation", 1.12, 0, 0, 0), kf("rotation", 1.55, 0, 0, 0), kf("rotation", 1.80, -60, -18, 0), kf("rotation", 3.55, -60, -18, 0), kf("rotation", 3.60, 0, 0, 0)]),
-                track(g_seg2, [kf("rotation", 0.0, -9, 84, 0), kf("rotation", 1.12, 0, 0, 0), kf("rotation", 1.55, 0, 0, 0), kf("rotation", 1.80, -64, 24, 0), kf("rotation", 3.55, -64, 24, 0), kf("rotation", 3.60, 0, 0, 0)]),
-                track(g_seg1, [kf("rotation", 0.0, -12, 72, 0), kf("rotation", 1.12, 0, 0, 0), kf("rotation", 1.55, 0, 0, 0), kf("rotation", 1.80, -66, 14, 0), kf("rotation", 3.55, -66, 14, 0), kf("rotation", 3.60, 0, 0, 0)]),
-                track(g_head, [kf("rotation", 0.0, 14, 48, 0), kf("rotation", 1.12, 0, 0, 0), kf("rotation", 1.55, 0, 0, 0), kf("rotation", 1.80, -34, -10, 0), kf("rotation", 3.55, -34, -10, 0), kf("rotation", 3.60, 0, 0, 0)]),
+                track(g_seg5, [kf("rotation", 0.0, 0, 0, 0), kf("rotation", 1.55, 0, 0, 0), kf("rotation", 1.80, -54, 14, 0), kf("rotation", 3.55, -54, 14, 0), kf("rotation", 3.60, 0, 0, 0)]),
+                track(g_seg4, [kf("rotation", 0.0, 0, 0, 0), kf("rotation", 1.55, 0, 0, 0), kf("rotation", 1.80, -58, -22, 0), kf("rotation", 3.55, -58, -22, 0), kf("rotation", 3.60, 0, 0, 0)]),
+                track(g_seg3, [kf("rotation", 0.0, 0, 0, 0), kf("rotation", 1.55, 0, 0, 0), kf("rotation", 1.80, -60, -18, 0), kf("rotation", 3.55, -60, -18, 0), kf("rotation", 3.60, 0, 0, 0)]),
+                track(g_seg2, [kf("rotation", 0.0, 0, 0, 0), kf("rotation", 1.55, 0, 0, 0), kf("rotation", 1.80, -64, 24, 0), kf("rotation", 3.55, -64, 24, 0), kf("rotation", 3.60, 0, 0, 0)]),
+                track(g_seg1, [kf("rotation", 0.0, 0, 0, 0), kf("rotation", 1.55, 0, 0, 0), kf("rotation", 1.80, -66, 14, 0), kf("rotation", 3.55, -66, 14, 0), kf("rotation", 3.60, 0, 0, 0)]),
+                track(g_head, [kf("rotation", 0.0, 0, 0, 0), kf("rotation", 1.55, 0, 0, 0), kf("rotation", 1.80, -34, -10, 0), kf("rotation", 3.55, -34, -10, 0), kf("rotation", 3.60, 0, 0, 0)]),
             ]),
         },
     ]
