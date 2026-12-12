@@ -19,10 +19,6 @@
           "animation": "night_creep"
         },
         {
-          "name": "Hide by going inside the rock when a passerby humanoid is close at day.",
-          "animation": "hide_day"
-        },
-        {
           "name": "Humanoid shaking the rock until the monster falls out, and humanoid slashing it.",
           "animation": "shake_and_slash"
         },
