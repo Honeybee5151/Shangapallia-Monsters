@@ -358,140 +358,86 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Shangapallia Monsters — Pixel Bestiary</title>
+  <title>Shangapallia Monsters</title>
   <style>
     *, *::before, *::after { box-sizing: border-box; }
     html, body { margin: 0; padding: 0; }
     body {
       background: __BODY_BG__;
-      color: #26170c;
-      font-family: "Courier New", "Lucida Console", Consolas, monospace;
+      color: #231d16;
+      font-family: "Courier New", Courier, monospace;
       min-height: 100vh;
-      padding: 16px 12px 24px;
+      padding: 20px 14px 28px;
       image-rendering: pixelated;
     }
 
-    .desk {
-      max-width: 860px;
-      margin: 0 auto;
-    }
-
-    /* ---- Retro Pixel-Art Leather Book Cover ---- */
-    .book-cover {
+    /* ---- Single Aged Paper Sheet sitting on a Desk ---- */
+    .paper {
       position: relative;
-      background-color: #3a1f13;
+      max-width: 740px;
+      margin: 0 auto;
+      padding: 28px 34px 22px;
+      background-color: #f2ead8;
       background-image:
-        repeating-linear-gradient(0deg, rgba(0,0,0,0.08) 0 2px, transparent 2px 4px),
-        repeating-linear-gradient(90deg, rgba(255,220,160,0.03) 0 2px, transparent 2px 4px);
-      padding: 14px 16px 18px;
-      border: 4px solid #1b0d07;
-      box-shadow:
-        inset 4px 4px 0 #5b3320,
-        inset -4px -4px 0 #231109,
-        0 8px 0 #140a05,
-        0 18px 36px rgba(0, 0, 0, 0.55);
-    }
-
-    /* Gold pixel corner brackets */
-    .corner {
-      position: absolute;
-      width: 14px;
-      height: 14px;
-      background: #d8a23e;
-      box-shadow: inset 2px 2px 0 #f7d67e, inset -2px -2px 0 #8a5c16;
-      z-index: 8;
-      pointer-events: none;
-    }
-    .c-tl { top: 4px; left: 4px; }
-    .c-tr { top: 4px; right: 4px; }
-    .c-bl { bottom: 4px; left: 4px; }
-    .c-br { bottom: 4px; right: 4px; }
-
-    /* Pixel red silk bookmark ribbon */
-    .ribbon {
-      position: absolute;
-      top: -10px;
-      left: 34px;
-      width: 22px;
-      height: 44px;
-      background: #a52422;
-      border: 2px solid #470c0b;
-      box-shadow: inset 3px 0 0 #d1433e, inset -3px 0 0 #6f1413, 2px 4px 0 rgba(0,0,0,0.35);
-      clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 80%, 0 100%);
-      z-index: 12;
-    }
-
-    /* Layered pixel page edges */
-    .pages-stack {
-      background: #cbb68a;
-      border: 3px solid #2b1a0e;
-      padding: 0 4px 6px;
-      box-shadow:
-        0 3px 0 #a99164,
-        0 6px 0 #826d47;
-    }
-
-    /* Single focused parchment grimoire folio with subtle pixel-dither texture */
-    .spread {
-      display: block;
-      min-height: 680px;
-      background-color: #f1e2be;
-      background-image:
-        radial-gradient(rgba(130, 96, 46, 0.08) 1px, transparent 0),
-        radial-gradient(rgba(255, 252, 236, 0.35) 1px, transparent 0);
+        radial-gradient(rgba(95, 76, 48, 0.065) 1px, transparent 0),
+        radial-gradient(rgba(255, 253, 245, 0.4) 1px, transparent 0);
       background-size: 6px 6px;
       background-position: 0 0, 3px 3px;
-      border: 2px solid #7d5c32;
-      position: relative;
-    }
-
-    /* ---- MAIN FOLIO PAGE: TOP 3D VISUAL + ATTACKS & FACTS WITH PIXEL SLIDERS ---- */
-    .page-right {
-      padding: 24px 28px 20px 28px;
-      display: flex;
-      flex-direction: column;
-      min-height: 680px;
-      min-width: 0;
-    }
-
-    .folio-header {
-      text-align: center;
-      padding-bottom: 10px;
-      margin-bottom: 14px;
-      border-bottom: 3px solid #6b4822;
-    }
-    .folio-title {
-      margin: 0;
-      font-size: 25px;
-      line-height: 1.15;
-      text-transform: uppercase;
-      letter-spacing: 0.06em;
-      color: #211208;
-      text-shadow: 2px 2px 0 rgba(255, 250, 232, 0.85);
-    }
-
-    /* ---- TOP 3D SPECIMEN PLATE (Pure Mouse + Keyboard, Zero Buttons!) ---- */
-    .specimen-plate {
-      position: relative;
-      border: 4px solid #3f2411;
-      background-color: #dec99c;
-      background-image:
-        repeating-conic-gradient(rgba(122, 86, 40, 0.09) 0% 25%, transparent 0% 50%);
-      background-size: 16px 16px;
+      border: 2px solid #b9ab8f;
       box-shadow:
-        inset 3px 3px 0 #f6e7c4,
-        inset -3px -3px 0 #a38653,
-        0 4px 0 #8a6c3e;
-      margin-bottom: 14px;
-      overflow: hidden;
+        4px 4px 0 #d8ccb2,
+        6px 6px 0 #b8aa8d,
+        0 14px 32px rgba(0, 0, 0, 0.32);
     }
 
-    .plate-canvas-wrap {
+    /* ---- Top: Just the Monster Name ---- */
+    .page-title {
+      margin: 0 0 18px;
+      padding-bottom: 10px;
+      text-align: center;
+      font-size: 24px;
+      font-weight: bold;
+      letter-spacing: 0.04em;
+      color: #1f1912;
+      border-bottom: 2px solid #44382a;
+    }
+
+    /* ---- Mounted Field Photograph (the 3D Monster) ---- */
+    .photo-frame {
+      position: relative;
+      max-width: 560px;
+      margin: 0 auto 22px;
+      padding: 9px 9px 12px;
+      background: #faf6ec;
+      border: 2px solid #aba089;
+      box-shadow: 3px 4px 0 rgba(36, 28, 18, 0.22);
+    }
+
+    /* Tiny pixel photo-corner tabs holding the photo to the paper */
+    .photo-corner {
+      position: absolute;
+      width: 12px;
+      height: 12px;
+      background: #4e4234;
+      z-index: 4;
+      pointer-events: none;
+    }
+    .pc-tl { top: -3px; left: -3px; clip-path: polygon(0 0, 100% 0, 0 100%); }
+    .pc-tr { top: -3px; right: -3px; clip-path: polygon(0 0, 100% 0, 100% 100%); }
+    .pc-bl { bottom: -3px; left: -3px; clip-path: polygon(0 0, 0 100%, 100% 100%); }
+    .pc-br { bottom: -3px; right: -3px; clip-path: polygon(100% 0, 0 100%, 100% 100%); }
+
+    .photo-stage {
       position: relative;
       width: 100%;
-      height: 315px;
+      height: 300px;
+      background: #cfc6b2;
+      border: 2px solid #8a7f6a;
+      box-shadow: inset 0 0 28px rgba(42, 32, 20, 0.22);
+      overflow: hidden;
       user-select: none;
     }
+
     canvas#gl-canvas {
       width: 100%;
       height: 100%;
@@ -501,107 +447,45 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
     }
     canvas#gl-canvas:active { cursor: grabbing; }
 
-    .plate-empty {
+    .photo-empty {
       position: absolute;
       inset: 0;
       display: flex;
-      flex-direction: column;
       align-items: center;
       justify-content: center;
-      text-align: center;
-      padding: 20px;
-      color: #5d4021;
+      font-size: 13px;
+      color: #665b4a;
       pointer-events: none;
     }
-    .plate-empty .sigil {
-      width: 58px;
-      height: 58px;
-      border: 3px dashed #7a562b;
-      background: rgba(248, 236, 206, 0.72);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 26px;
-      margin-bottom: 10px;
-    }
-    .plate-empty .caption { font-size: 14px; font-weight: bold; text-transform: uppercase; letter-spacing: 0.06em; color: #361f0d; }
-    .plate-empty .subcap { font-size: 12px; color: #674927; margin-top: 5px; max-width: 380px; line-height: 1.5; }
     .hidden { display: none !important; }
 
-    /* Retro action banner when an attack is triggered */
-    .action-banner {
-      position: absolute;
-      left: 10px;
-      bottom: 10px;
-      padding: 4px 10px;
-      background: #24130a;
-      color: #ffd56b;
-      border: 2px solid #d8a23e;
-      box-shadow: 2px 2px 0 rgba(0, 0, 0, 0.45);
-      font-size: 11.5px;
-      font-weight: bold;
-      letter-spacing: 0.06em;
-      text-transform: uppercase;
-      pointer-events: none;
-      opacity: 0;
-      transform: translateY(4px);
-      transition: opacity 0.15s, transform 0.15s;
-    }
-    .action-banner.show { opacity: 1; transform: translateY(0); }
-
-    .plate-hint {
-      position: absolute;
-      right: 10px;
-      bottom: 8px;
-      font-size: 10.5px;
-      color: rgba(66, 42, 18, 0.8);
-      background: rgba(244, 230, 198, 0.8);
-      border: 1px solid #9c7b48;
-      padding: 2px 6px;
-      pointer-events: none;
-    }
-
-    /* ---- Attacks & Facts Boxes with Dedicated Right-Side Pixel Sliders ---- */
-    .sections-grid {
+    /* ---- Text Area Directly on Paper (Attacks left, Notes/Facts right) ---- */
+    .paper-columns {
       display: grid;
-      grid-template-columns: 0.85fr 1.4fr;
-      gap: 14px;
-      flex: 1;
-      min-height: 270px;
+      grid-template-columns: 0.7fr 1.5fr;
+      gap: 22px;
+      padding-top: 4px;
     }
 
-    .book-section {
+    .paper-col {
       display: flex;
       flex-direction: column;
-      background: #f7ebd0;
-      border: 3px solid #4c2d15;
-      box-shadow: inset 2px 2px 0 #fff6df, inset -2px -2px 0 #c5aa77;
-      min-height: 270px;
+      min-height: 250px;
       max-height: 310px;
+      min-width: 0;
     }
 
-    .section-head {
-      padding: 7px 10px;
-      background: #5b3419;
-      color: #fae8be;
-      border-bottom: 3px solid #351c0c;
-      font-size: 12px;
+    .col-heading {
+      margin: 0 0 8px;
+      padding-bottom: 4px;
+      font-size: 13px;
       font-weight: bold;
       text-transform: uppercase;
       letter-spacing: 0.1em;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 6px;
-    }
-    .section-head .subhint {
-      font-size: 10px;
-      color: #e6c688;
-      font-weight: normal;
-      letter-spacing: 0.04em;
+      color: #362c20;
+      border-bottom: 1px solid #8f8168;
     }
 
-    /* Scrollable content + pixel slider side-by-side */
     .scroll-shell {
       flex: 1;
       display: flex;
@@ -612,45 +496,39 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
     .scroll-body {
       flex: 1;
       overflow-y: auto;
-      padding: 10px;
+      padding-right: 10px;
       scrollbar-width: none;
     }
     .scroll-body::-webkit-scrollbar { display: none; }
 
-    /* Dedicated Retro Pixel Vertical Slider Rail on the RIGHT of Attacks & Facts */
+    /* Clean thin retro pixel slider right of Attacks & right of Text */
     .pixel-slider {
-      width: 20px;
+      width: 14px;
       flex-shrink: 0;
-      background: #ccb483;
-      border-left: 3px solid #4c2d15;
       display: flex;
       flex-direction: column;
-      align-items: stretch;
+      border: 1px solid #9c8f77;
+      background: #e6dcc6;
       user-select: none;
     }
     .ps-arrow {
-      height: 20px;
+      height: 15px;
       border: none;
-      border-bottom: 2px solid #4c2d15;
-      background: #dfca9e;
-      color: #3a200d;
+      border-bottom: 1px solid #9c8f77;
+      background: #ece3cf;
+      color: #4a3d2d;
       font-family: inherit;
-      font-size: 10px;
-      font-weight: bold;
+      font-size: 8px;
       cursor: pointer;
       padding: 0;
       line-height: 1;
-      box-shadow: inset 2px 2px 0 #f8ebd0, inset -1px -1px 0 #9f824e;
     }
-    .ps-arrow.down { border-bottom: none; border-top: 2px solid #4c2d15; }
-    .ps-arrow:hover { background: #eedcb4; }
-    .ps-arrow:active { background: #b89b65; }
+    .ps-arrow.down { border-bottom: none; border-top: 1px solid #9c8f77; }
+    .ps-arrow:hover { background: #dfd4bc; }
 
     .ps-track {
       flex: 1;
       position: relative;
-      background-color: #bfa574;
-      background-image: repeating-linear-gradient(0deg, rgba(60,34,12,0.12) 0 2px, transparent 2px 4px);
       cursor: pointer;
     }
     .ps-thumb {
@@ -658,269 +536,186 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
       left: 2px;
       right: 2px;
       top: 0;
-      height: 40px;
-      background: #7c4b22;
-      border: 2px solid #2e1708;
-      box-shadow: inset 2px 2px 0 #b37840, inset -2px -2px 0 #4d2c10;
+      height: 36px;
+      background: #786954;
+      border: 1px solid #3c3226;
       cursor: grab;
     }
-    .ps-thumb:active { cursor: grabbing; background: #965c29; }
+    .ps-thumb:active { cursor: grabbing; background: #5a4e3e; }
     .ps-thumb.disabled {
-      background: #9f875b;
-      border-color: #6b5531;
-      box-shadow: inset 1px 1px 0 #bfa778;
+      background: #cbbda3;
+      border-color: #a89b82;
       cursor: default;
     }
 
-    /* Clickable Retro RPG Attack Cards */
-    .attack-btn {
+    /* Ink prose directly on paper */
+    .prose {
+      font-size: 13px;
+      line-height: 1.65;
+      color: #211a12;
+    }
+    .prose p { margin: 0 0 12px; }
+    .prose p:last-child { margin-bottom: 0; }
+
+    .facts-list {
+      margin: 10px 0 0;
+      padding-left: 16px;
+      font-size: 12.5px;
+      line-height: 1.55;
+      color: #211a12;
+    }
+    .facts-list li { margin-bottom: 6px; }
+
+    /* Minimal ink attack entries (clickable to animate) */
+    .attack-entry {
       width: 100%;
       text-align: left;
       font-family: inherit;
-      padding: 8px 9px;
-      margin-bottom: 8px;
-      background: #efe0bc;
-      border: 2px solid #6b4822;
-      box-shadow: inset 2px 2px 0 #fff6df, inset -2px -2px 0 #b89b66, 2px 2px 0 rgba(48, 26, 10, 0.25);
-      cursor: pointer;
-      display: block;
-      color: #241409;
-      transition: transform 0.06s;
-    }
-    .attack-btn:last-child { margin-bottom: 0; }
-    .attack-btn:hover {
-      background: #faecc9;
-      border-color: #9e4b16;
-    }
-    .attack-btn:active,
-    .attack-btn.playing {
-      background: #f5d17a;
-      border-color: #7c2414;
-      box-shadow: inset 2px 2px 0 #fff3c4, inset -2px -2px 0 #b88424;
-      transform: translate(1px, 1px);
-    }
-    .attack-head {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 6px;
+      background: transparent;
+      border: none;
+      border-bottom: 1px dotted #a99b80;
+      padding: 6px 4px;
       margin-bottom: 4px;
+      cursor: pointer;
+      color: #231c13;
+      display: block;
     }
+    .attack-entry:hover { background: rgba(84, 68, 44, 0.08); }
+    .attack-entry.playing { background: rgba(138, 72, 24, 0.16); }
     .attack-name {
+      display: block;
       font-size: 12.5px;
       font-weight: bold;
-      text-transform: uppercase;
-      color: #6b1d12;
+      color: #3a2616;
     }
-    .attack-name::before { content: "▶ "; color: #a84214; }
-    .attack-tag {
-      font-size: 10px;
-      padding: 1px 5px;
-      background: #7c2414;
-      color: #ffefc8;
-      border: 1px solid #3c0f07;
-      text-transform: uppercase;
-      letter-spacing: 0.04em;
-      white-space: nowrap;
+    .attack-desc {
+      display: block;
+      font-size: 12px;
+      line-height: 1.48;
+      color: #3a3125;
+      margin-top: 2px;
     }
-    .attack-desc { font-size: 12px; line-height: 1.48; color: #2d1b0e; }
 
-    /* Facts / Prose Paragraphs */
-    .facts-prose {
+    .blank-dash {
       font-size: 12.5px;
-      line-height: 1.62;
-      color: #26160b;
-    }
-    .facts-prose p {
-      margin: 0 0 11px;
-    }
-    .facts-prose p:last-child { margin-bottom: 0; }
-    .facts-list {
-      margin: 0;
-      padding: 0;
-      list-style: none;
-      font-size: 12px;
-      line-height: 1.5;
-      color: #2b1a0d;
-    }
-    .facts-list li {
-      padding: 6px 8px 6px 20px;
-      margin-bottom: 6px;
-      background: #efe0bc;
-      border: 2px solid #8c6a3b;
-      position: relative;
-    }
-    .facts-list li:last-child { margin-bottom: 0; }
-    .facts-list li::before {
-      content: "▪";
-      position: absolute;
-      left: 7px;
-      top: 5px;
-      color: #8c4b14;
-      font-size: 13px;
+      color: #8a7d67;
+      padding: 2px 0;
     }
 
-    .empty-note {
-      font-size: 12px;
-      color: #6e5030;
-      line-height: 1.55;
-      padding: 4px;
-    }
-
-    /* ---- Footer Page Turn Bar ---- */
-    .folio-footer {
-      margin-top: 14px;
-      padding-top: 10px;
-      border-top: 2px solid #8a6739;
+    /* ---- Quiet Footer Navigation (Prev | Search | Next) ---- */
+    .paper-footer {
+      margin-top: 20px;
+      padding-top: 12px;
+      border-top: 1px solid #9c8f77;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 10px;
+      gap: 12px;
       font-size: 12px;
-      color: #5b3d1e;
     }
-    .pixel-btn {
+
+    .nav-btn {
       font-family: inherit;
-      font-size: 11.5px;
-      font-weight: bold;
-      text-transform: uppercase;
-      letter-spacing: 0.05em;
-      padding: 5px 10px;
-      border: 2px solid #3c220e;
-      background: #e2cb98;
-      color: #241409;
-      box-shadow: inset 2px 2px 0 #fbf0d3, inset -2px -2px 0 #a38653, 2px 2px 0 rgba(0,0,0,0.22);
+      font-size: 12px;
+      padding: 4px 10px;
+      background: transparent;
+      border: 1px solid #8a7c63;
+      color: #2c2319;
       cursor: pointer;
     }
-    .pixel-btn:hover:not(:disabled) { background: #f3dfb0; }
-    .pixel-btn:active:not(:disabled) { transform: translate(1px, 1px); box-shadow: inset 2px 2px 0 #a38653; }
-    .pixel-btn:disabled { opacity: 0.4; cursor: default; }
+    .nav-btn:hover:not(:disabled) { background: rgba(80, 64, 42, 0.1); border-color: #3f3324; }
+    .nav-btn:disabled { opacity: 0.35; cursor: default; }
 
     .footer-search-wrap {
       flex: 1;
-      max-width: 340px;
+      max-width: 280px;
       display: flex;
       align-items: center;
-      gap: 6px;
+      gap: 8px;
     }
     .footer-search {
       flex: 1;
       min-width: 0;
-      padding: 5px 8px;
+      padding: 4px 6px;
       font-family: inherit;
-      font-size: 11.5px;
-      color: #24150a;
-      background: #fbf3de;
-      border: 2px solid #5a3a18;
-      box-shadow: inset 2px 2px 0 rgba(70, 42, 16, 0.16);
+      font-size: 12px;
+      color: #211a12;
+      background: transparent;
+      border: none;
+      border-bottom: 1px solid #7d7059;
       outline: none;
     }
-    .footer-search:focus { border-color: #a96416; background: #fffaf0; }
-    .footer-search::placeholder { color: #8c704c; }
-    .folio-count {
-      font-weight: bold;
-      letter-spacing: 0.06em;
-      font-size: 11px;
-      color: #6b4822;
+    .footer-search:focus { border-bottom-color: #241c13; }
+    .footer-search::placeholder { color: #8c7f68; }
+    .page-count {
+      font-size: 11.5px;
+      color: #6b5e4a;
       white-space: nowrap;
     }
 
-    @media (max-width: 720px) {
-      .page-right { padding: 16px; }
-      .sections-grid { grid-template-columns: 1fr; }
-      .plate-canvas-wrap { height: 255px; }
+    @media (max-width: 680px) {
+      .paper { padding: 20px 18px 18px; }
+      .paper-columns { grid-template-columns: 1fr; gap: 16px; }
+      .paper-col { min-height: 150px; max-height: 240px; }
+      .photo-stage { height: 240px; }
     }
   </style>
 </head>
 <body>
-  <div class="desk">
-    <div class="book-cover">
-      <div class="corner c-tl"></div>
-      <div class="corner c-tr"></div>
-      <div class="corner c-bl"></div>
-      <div class="corner c-br"></div>
-      <div class="ribbon" aria-hidden="true"></div>
+  <article class="paper">
+    <h1 id="m-name" class="page-title">Unwritten Page</h1>
 
-      <div class="pages-stack">
-        <div class="spread">
-          <!-- MONSTER FOLIO: 3D SPECIMEN TOP + ATTACKS & FACTS WITH PIXEL SLIDERS -->
-          <main class="page-right">
-            <div class="folio-header">
-              <h2 id="m-name" class="folio-title">Unwritten Page</h2>
-            </div>
-
-            <!-- TOP 3D SPECIMEN STAGE (Pure mouse drag + scroll + keyboard WASD/Arrows) -->
-            <section class="specimen-plate">
-              <div class="plate-canvas-wrap">
-                <canvas id="gl-canvas"></canvas>
-                <div id="plate-empty" class="plate-empty">
-                  <div class="sigil">⚔</div>
-                  <div id="plate-empty-title" class="caption">Blank Specimen Plate</div>
-                  <div id="plate-empty-sub" class="subcap">
-                    Describe your first monster in chat — I'll craft its 3D model, attacks, and facts onto Page I.
-                  </div>
-                </div>
-                <div id="action-banner" class="action-banner"></div>
-                <div id="plate-hint" class="plate-hint">Mouse / WASD: Rotate • Scroll / Q-E: Zoom • R: Reset</div>
-              </div>
-            </section>
-
-            <!-- ATTACKS (clickable!) & FACTS, each with a retro pixel slider on the right -->
-            <div class="sections-grid">
-              <section class="book-section">
-                <div class="section-head">
-                  <span>⚔ Attacks</span>
-                  <span class="subhint">Click to preview</span>
-                </div>
-                <div class="scroll-shell">
-                  <div id="attacks-scroll" class="scroll-body"></div>
-                  <div class="pixel-slider" data-for="attacks-scroll">
-                    <button class="ps-arrow up" aria-label="Scroll attacks up">▲</button>
-                    <div class="ps-track"><div class="ps-thumb"></div></div>
-                    <button class="ps-arrow down" aria-label="Scroll attacks down">▼</button>
-                  </div>
-                </div>
-              </section>
-
-              <section class="book-section">
-                <div class="section-head">
-                  <span>✦ Facts</span>
-                  <span class="subhint">Field Notes</span>
-                </div>
-                <div class="scroll-shell">
-                  <div id="facts-scroll" class="scroll-body"></div>
-                  <div class="pixel-slider" data-for="facts-scroll">
-                    <button class="ps-arrow up" aria-label="Scroll facts up">▲</button>
-                    <div class="ps-track"><div class="ps-thumb"></div></div>
-                    <button class="ps-arrow down" aria-label="Scroll facts down">▼</button>
-                  </div>
-                </div>
-              </section>
-            </div>
-
-            <footer class="folio-footer">
-              <button id="btn-prev" class="pixel-btn">◀ Prev</button>
-              <div class="footer-search-wrap">
-                <input id="search-input" class="footer-search" type="text" placeholder="Search monster, attack, fact..." />
-                <span id="folio-num" class="folio-count">0 / 0</span>
-              </div>
-              <button id="btn-next" class="pixel-btn">Next ▶</button>
-            </footer>
-          </main>
-        </div>
+    <!-- Photo Frame with 3D Rotatable Monster -->
+    <figure class="photo-frame">
+      <div class="photo-corner pc-tl"></div>
+      <div class="photo-corner pc-tr"></div>
+      <div class="photo-corner pc-bl"></div>
+      <div class="photo-corner pc-br"></div>
+      <div class="photo-stage">
+        <canvas id="gl-canvas"></canvas>
+        <div id="photo-empty" class="photo-empty">No specimen yet.</div>
       </div>
+    </figure>
+
+    <!-- Attacks & Text directly on the paper, each with a right-side slider -->
+    <div class="paper-columns">
+      <section class="paper-col">
+        <h2 class="col-heading">Attacks</h2>
+        <div class="scroll-shell">
+          <div id="attacks-scroll" class="scroll-body"></div>
+          <div class="pixel-slider" data-for="attacks-scroll">
+            <button class="ps-arrow up" aria-label="Scroll attacks up">▲</button>
+            <div class="ps-track"><div class="ps-thumb"></div></div>
+            <button class="ps-arrow down" aria-label="Scroll attacks down">▼</button>
+          </div>
+        </div>
+      </section>
+
+      <section class="paper-col">
+        <h2 class="col-heading">Notes</h2>
+        <div class="scroll-shell">
+          <div id="facts-scroll" class="scroll-body"></div>
+          <div class="pixel-slider" data-for="facts-scroll">
+            <button class="ps-arrow up" aria-label="Scroll notes up">▲</button>
+            <div class="ps-track"><div class="ps-thumb"></div></div>
+            <button class="ps-arrow down" aria-label="Scroll notes down">▼</button>
+          </div>
+        </div>
+      </section>
     </div>
-  </div>
+
+    <footer class="paper-footer">
+      <button id="btn-prev" class="nav-btn">← Prev</button>
+      <div class="footer-search-wrap">
+        <input id="search-input" class="footer-search" type="text" placeholder="search..." />
+        <span id="folio-num" class="page-count">0 / 0</span>
+      </div>
+      <button id="btn-next" class="nav-btn">Next →</button>
+    </footer>
+  </article>
 
   <script>
     const BOOK = __BOOK_DATA_JSON__;
-
-    function toRoman(num) {
-      const pairs = [[1000,'M'],[900,'CM'],[500,'D'],[400,'CD'],[100,'C'],[90,'XC'],[50,'L'],[40,'XL'],[10,'X'],[9,'IX'],[5,'V'],[4,'IV'],[1,'I']];
-      let n = Math.max(1, num), out = '';
-      for (const [v, s] of pairs) { while (n >= v) { out += s; n -= v; } }
-      return out;
-    }
 
     function esc(s) {
       const d = document.createElement('div');
@@ -928,7 +723,7 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
       return d.innerHTML;
     }
 
-    // ---- Custom Retro Pixel Vertical Sliders (right of Attacks & right of Facts) ----
+    // ---- Custom Retro Sliders (right of Attacks & right of Notes) ----
     const sliders = [];
     function initPixelSliders() {
       document.querySelectorAll('.pixel-slider').forEach(el => {
@@ -949,7 +744,7 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
           }
           thumb.classList.remove('disabled');
           const ratio = body.clientHeight / body.scrollHeight;
-          const thumbH = Math.max(24, Math.round(trackH * ratio));
+          const thumbH = Math.max(22, Math.round(trackH * ratio));
           const maxTop = Math.max(1, trackH - thumbH);
           const top = Math.round((body.scrollTop / maxScroll) * maxTop);
           thumb.style.height = thumbH + 'px';
@@ -964,9 +759,7 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
         thumb.addEventListener('pointerdown', e => {
           const maxScroll = body.scrollHeight - body.clientHeight;
           if (maxScroll <= 1) return;
-          dragging = true;
-          startY = e.clientY;
-          startScroll = body.scrollTop;
+          dragging = true; startY = e.clientY; startScroll = body.scrollTop;
           thumb.setPointerCapture(e.pointerId);
           e.stopPropagation();
         });
@@ -974,8 +767,7 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
           if (!dragging) return;
           const maxScroll = body.scrollHeight - body.clientHeight;
           const maxTop = Math.max(1, track.clientHeight - thumb.clientHeight);
-          const dy = e.clientY - startY;
-          body.scrollTop = Math.max(0, Math.min(maxScroll, startScroll + (dy / maxTop) * maxScroll));
+          body.scrollTop = Math.max(0, Math.min(maxScroll, startScroll + ((e.clientY - startY) / maxTop) * maxScroll));
           sync();
         });
         const stop = () => { dragging = false; };
@@ -996,34 +788,19 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
     }
     function syncAllSliders() { requestAnimationFrame(() => sliders.forEach(fn => fn())); }
 
-    // ---- Matrix Math (column-major Float32Array for WebGL) ----
-    function m4Identity() { return new Float32Array([1,0,0,0, 0,1,0,0, 0,0,1,0, 0,0,0,1]); }
+    // ---- Matrix Math ----
     function m4Mul(a, b) {
       const o = new Float32Array(16);
-      for (let c = 0; c < 4; c++) {
-        for (let r = 0; r < 4; r++) {
-          o[c*4+r] = a[r]*b[c*4] + a[4+r]*b[c*4+1] + a[8+r]*b[c*4+2] + a[12+r]*b[c*4+3];
-        }
-      }
+      for (let c = 0; c < 4; c++) for (let r = 0; r < 4; r++)
+        o[c*4+r] = a[r]*b[c*4] + a[4+r]*b[c*4+1] + a[8+r]*b[c*4+2] + a[12+r]*b[c*4+3];
       return o;
     }
     function m4Translate(x, y, z) { return new Float32Array([1,0,0,0, 0,1,0,0, 0,0,1,0, x,y,z,1]); }
     function m4Scale(sx, sy, sz) { return new Float32Array([sx,0,0,0, 0,sy,0,0, 0,0,sz,0, 0,0,0,1]); }
-    function m4RotX(deg) {
-      const r = deg * Math.PI / 180, c = Math.cos(r), s = Math.sin(r);
-      return new Float32Array([1,0,0,0, 0,c,s,0, 0,-s,c,0, 0,0,0,1]);
-    }
-    function m4RotY(deg) {
-      const r = deg * Math.PI / 180, c = Math.cos(r), s = Math.sin(r);
-      return new Float32Array([c,0,-s,0, 0,1,0,0, s,0,c,0, 0,0,0,1]);
-    }
-    function m4RotZ(deg) {
-      const r = deg * Math.PI / 180, c = Math.cos(r), s = Math.sin(r);
-      return new Float32Array([c,s,0,0, -s,c,0,0, 0,0,1,0, 0,0,0,1]);
-    }
-    function m4ToNormalMat3(m) {
-      return new Float32Array([m[0],m[1],m[2], m[4],m[5],m[6], m[8],m[9],m[10]]);
-    }
+    function m4RotX(deg) { const r = deg*Math.PI/180, c=Math.cos(r), s=Math.sin(r); return new Float32Array([1,0,0,0, 0,c,s,0, 0,-s,c,0, 0,0,0,1]); }
+    function m4RotY(deg) { const r = deg*Math.PI/180, c=Math.cos(r), s=Math.sin(r); return new Float32Array([c,0,-s,0, 0,1,0,0, s,0,c,0, 0,0,0,1]); }
+    function m4RotZ(deg) { const r = deg*Math.PI/180, c=Math.cos(r), s=Math.sin(r); return new Float32Array([c,s,0,0, -s,c,0,0, 0,0,1,0, 0,0,0,1]); }
+    function m4ToNormalMat3(m) { return new Float32Array([m[0],m[1],m[2], m[4],m[5],m[6], m[8],m[9],m[10]]); }
     function m4Perspective(fovy, aspect, near, far) {
       const f = 1 / Math.tan(fovy / 2), nf = 1 / (near - far);
       return new Float32Array([f/aspect,0,0,0, 0,f,0,0, 0,0,(far+near)*nf,-1, 0,0,2*far*near*nf,0]);
@@ -1040,7 +817,7 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
       ]);
     }
 
-    // ---- Animated Skeletal WebGL1 Blockbench Specimen Viewer ----
+    // ---- Animated WebGL1 3D Specimen Viewer ----
     class AnimatedSpecimenStage {
       constructor(canvas) {
         this.canvas = canvas;
@@ -1052,14 +829,11 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
         this.lastX = 0;
         this.lastY = 0;
         this.keys = new Set();
-
         this.model = null;
         this.boneMeshes = [];
         this.texCache = new Map();
-
-        // Animation playback state
         this.idleTime = 0;
-        this.activeAttack = null; // { clipName, style, t, duration, label, onDone }
+        this.activeAttack = null;
 
         if (this.gl) {
           this.initGL();
@@ -1090,7 +864,6 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
         `, `
           precision mediump float;
           uniform sampler2D uTex;
-          uniform float uFlash;
           varying vec3 vNorm;
           varying vec2 vUV;
           void main() {
@@ -1103,8 +876,7 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
             float fill = max(dot(n, fillDir), 0.0) * 0.22;
             float hemi = mix(0.32, 0.48, n.y * 0.5 + 0.5);
             float light = clamp(hemi + key + fill, 0.36, 1.12);
-            vec3 rgb = mix(col.rgb * light, vec3(1.0, 0.92, 0.68), uFlash * 0.38);
-            gl_FragColor = vec4(rgb, col.a);
+            gl_FragColor = vec4(col.rgb * light, col.a);
           }
         `);
         this.loc = {
@@ -1115,29 +887,7 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
           uModel: gl.getUniformLocation(this.prog, 'uModel'),
           uNormMat: gl.getUniformLocation(this.prog, 'uNormMat'),
           uTex: gl.getUniformLocation(this.prog, 'uTex'),
-          uFlash: gl.getUniformLocation(this.prog, 'uFlash'),
         };
-
-        this.gridProg = this.makeProgram(
-          `attribute vec3 aPos; uniform mat4 uMVP; void main() { gl_Position = uMVP * vec4(aPos, 1.0); }`,
-          `precision mediump float; uniform vec4 uColor; void main() { gl_FragColor = uColor; }`
-        );
-        this.gridLoc = {
-          aPos: gl.getAttribLocation(this.gridProg, 'aPos'),
-          uMVP: gl.getUniformLocation(this.gridProg, 'uMVP'),
-          uColor: gl.getUniformLocation(this.gridProg, 'uColor'),
-        };
-
-        const lines = [];
-        const half = 2.0, step = 0.5;
-        for (let v = -half; v <= half + 0.001; v += step) {
-          lines.push(-half, 0, v, half, 0, v);
-          lines.push(v, 0, -half, v, 0, half);
-        }
-        this.gridBuffer = gl.createBuffer();
-        gl.bindBuffer(gl.ARRAY_BUFFER, this.gridBuffer);
-        gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(lines), gl.STATIC_DRAW);
-        this.gridCount = lines.length / 3;
 
         gl.enable(gl.DEPTH_TEST);
         gl.disable(gl.CULL_FACE);
@@ -1145,12 +895,9 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
 
       makeProgram(vsSrc, fsSrc) {
         const gl = this.gl;
-        const vs = gl.createShader(gl.VERTEX_SHADER);
-        gl.shaderSource(vs, vsSrc); gl.compileShader(vs);
-        const fs = gl.createShader(gl.FRAGMENT_SHADER);
-        gl.shaderSource(fs, fsSrc); gl.compileShader(fs);
-        const p = gl.createProgram();
-        gl.attachShader(p, vs); gl.attachShader(p, fs); gl.linkProgram(p);
+        const vs = gl.createShader(gl.VERTEX_SHADER); gl.shaderSource(vs, vsSrc); gl.compileShader(vs);
+        const fs = gl.createShader(gl.FRAGMENT_SHADER); gl.shaderSource(fs, fsSrc); gl.compileShader(fs);
+        const p = gl.createProgram(); gl.attachShader(p, vs); gl.attachShader(p, fs); gl.linkProgram(p);
         return p;
       }
 
@@ -1159,7 +906,7 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
         const gl = this.gl;
         const tex = gl.createTexture();
         gl.bindTexture(gl.TEXTURE_2D, tex);
-        gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 1, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array([170, 155, 130, 255]));
+        gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 1, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array([165, 155, 138, 255]));
         gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.NEAREST);
         gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.NEAREST);
         gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
@@ -1200,7 +947,6 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
             const vbo = gl.createBuffer();
             gl.bindBuffer(gl.ARRAY_BUFFER, vbo);
             gl.bufferData(gl.ARRAY_BUFFER, bytes, gl.STATIC_DRAW);
-
             const quads = mesh.quads;
             const idxArr = new Uint16Array(quads * 6);
             for (let q = 0; q < quads; q++) {
@@ -1218,48 +964,22 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
         this.resetCamera();
       }
 
-      resetCamera() {
-        this.yaw = Math.PI + 0.55;
-        this.pitch = 0.22;
-        this.zoom = 1.0;
-      }
+      resetCamera() { this.yaw = Math.PI + 0.55; this.pitch = 0.22; this.zoom = 1.0; }
 
       triggerAttack(attackObj, onDone) {
         const name = typeof attackObj === 'string' ? attackObj : (attackObj.name || 'Attack');
         const wantedAnim = (typeof attackObj === 'object' && attackObj.animation) ? attackObj.animation.toLowerCase() : '';
         const anims = (this.model && this.model.animations) ? this.model.animations : {};
-
-        // 1. Exact animation clip name from attack.animation
         let clipName = wantedAnim && anims[wantedAnim] ? wantedAnim : null;
-        // 2. Fuzzy match clip name against attack title or common attack clip names
         if (!clipName) {
           const low = name.toLowerCase();
           for (const key of Object.keys(anims)) {
             if (low.includes(key) || key.includes(low.split(' ')[0])) { clipName = key; break; }
           }
         }
-        if (!clipName) {
-          for (const fallback of ['attack', 'bite', 'slam', 'slash', 'pounce', 'roar', 'cast', 'shoot']) {
-            if (anims[fallback]) { clipName = fallback; break; }
-          }
-        }
-
-        // 3. Procedural attack style fallback if .bbmodel has no matching clip
-        const style = (typeof attackObj === 'object' && attackObj.style)
-          ? attackObj.style
-          : this.guessStyle(name + ' ' + (attackObj.description || ''));
-
+        const style = (typeof attackObj === 'object' && attackObj.style) ? attackObj.style : 'lunge';
         const duration = clipName ? Math.max(0.45, anims[clipName].length) : 0.85;
-        this.activeAttack = { clipName, style, t: 0, duration, label: name, onDone };
-      }
-
-      guessStyle(text) {
-        const t = text.toLowerCase();
-        if (/spin|whirl|sweep|tail|cleave/.test(t)) return 'spin';
-        if (/slam|stomp|smash|crush|pound/.test(t)) return 'slam';
-        if (/leap|pounce|jump|hop/.test(t)) return 'leap';
-        if (/breath|fire|spit|bolt|cast|beam|scream|roar|howl/.test(t)) return 'cast';
-        return 'lunge';
+        this.activeAttack = { clipName, style, t: 0, duration, onDone };
       }
 
       sampleChannel(kfs, t, defVal) {
@@ -1270,8 +990,7 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
         for (let i = 0; i < kfs.length - 1; i++) {
           const a = kfs[i], b = kfs[i + 1];
           if (t >= a[0] && t <= b[0]) {
-            const span = Math.max(1e-5, b[0] - a[0]);
-            const f = (t - a[0]) / span;
+            const f = (t - a[0]) / Math.max(1e-5, b[0] - a[0]);
             return [a[1] + (b[1]-a[1])*f, a[2] + (b[2]-a[2])*f, a[3] + (b[3]-a[3])*f];
           }
         }
@@ -1326,8 +1045,6 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
       loop(now) {
         const dt = Math.min(0.05, (now - this.lastFrame) / 1000);
         this.lastFrame = now;
-
-        // Keyboard orbit & zoom
         const rotSpd = 2.0 * dt;
         if (this.keys.has('a') || this.keys.has('arrowleft')) this.yaw -= rotSpd;
         if (this.keys.has('d') || this.keys.has('arrowright')) this.yaw += rotSpd;
@@ -1345,55 +1062,8 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
             if (done) done();
           }
         }
-
         this.render();
         requestAnimationFrame(t => this.loop(t));
-      }
-
-      computeRootProcedural() {
-        let px = 0, py = 0, pz = 0, rx = 0, ry = 0, rz = 0, flash = 0;
-        if (this.activeAttack && !this.activeAttack.clipName) {
-          const u = Math.min(1, this.activeAttack.t / this.activeAttack.duration);
-          const s = this.activeAttack.style;
-          if (s === 'lunge') {
-            if (u < 0.3) { const k = u / 0.3; pz = 0.25 * k; rx = -14 * k; }
-            else if (u < 0.55) { const k = (u - 0.3) / 0.25; pz = 0.25 - 0.95 * k; rx = -14 + 34 * k; py = 0.14 * Math.sin(k * Math.PI); flash = Math.sin(k * Math.PI); }
-            else { const k = (u - 0.55) / 0.45; pz = -0.7 * (1 - k); rx = 20 * (1 - k); }
-          } else if (s === 'slam') {
-            if (u < 0.4) { const k = u / 0.4; py = 0.55 * k; rx = -24 * k; }
-            else if (u < 0.6) { const k = (u - 0.4) / 0.2; py = 0.55 * (1 - k); rx = -24 + 52 * k; flash = k; }
-            else { const k = (u - 0.6) / 0.4; rx = 28 * (1 - k); py = 0.06 * Math.sin(k * Math.PI * 2) * (1 - k); flash = Math.max(0, 1 - k * 2.5); }
-          } else if (s === 'spin') {
-            ry = 360 * Math.sin(u * Math.PI * 0.5);
-            py = 0.22 * Math.sin(u * Math.PI);
-            rz = 10 * Math.sin(u * Math.PI * 2);
-            flash = Math.sin(u * Math.PI) * 0.8;
-          } else if (s === 'leap') {
-            py = 0.9 * Math.sin(u * Math.PI);
-            pz = -0.75 * Math.sin(u * Math.PI);
-            rx = -18 + 38 * u;
-            flash = u > 0.45 && u < 0.7 ? 1 : 0;
-          } else if (s === 'cast') {
-            if (u < 0.35) { const k = u / 0.35; rx = -22 * k; py = 0.12 * k; }
-            else if (u < 0.7) { const k = (u - 0.35) / 0.35; rx = -22 + 34 * k; pz = -0.22 * k; flash = 1.0; }
-            else { const k = (u - 0.7) / 0.3; rx = 12 * (1 - k); pz = -0.22 * (1 - k); py = 0.12 * (1 - k); flash = 1 - k; }
-          }
-        } else if (this.activeAttack && this.activeAttack.clipName) {
-          const u = this.activeAttack.t / this.activeAttack.duration;
-          flash = u > 0.3 && u < 0.6 ? Math.sin(((u - 0.3) / 0.3) * Math.PI) * 0.75 : 0;
-        } else {
-          // Subtle living idle breath when no Blockbench idle clip exists
-          const hasIdle = this.model && this.model.animations && this.model.animations['idle'];
-          if (!hasIdle) {
-            py = Math.sin(this.idleTime * 2.4) * 0.025;
-            rx = Math.sin(this.idleTime * 1.6) * 1.5;
-          }
-        }
-        let m = m4Translate(px, py, pz);
-        if (ry) m = m4Mul(m, m4RotY(ry));
-        if (rx) m = m4Mul(m, m4RotX(rx));
-        if (rz) m = m4Mul(m, m4RotZ(rz));
-        return { mat: m, flash };
       }
 
       render() {
@@ -1406,7 +1076,7 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
         const aspect = this.canvas.width / Math.max(1, this.canvas.height);
         const rad = this.model.radius || 1.2;
         const cy = this.model.centerY || 0.9;
-        const dist = (rad * 2.55) * this.zoom;
+        const dist = (rad * 2.45) * this.zoom;
         const eye = [
           Math.sin(this.yaw) * Math.cos(this.pitch) * dist,
           cy + Math.sin(this.pitch) * dist,
@@ -1414,18 +1084,6 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
         ];
         const vp = m4Mul(m4Perspective(40 * Math.PI / 180, aspect, 0.05, Math.max(60, dist * 8)), m4LookAt(eye, [0, cy, 0], [0, 1, 0]));
 
-        // Floor pixel grid
-        const gs = Math.max(0.6, Math.min(3.5, (this.model.widthBlocks || 1) * 0.65));
-        gl.useProgram(this.gridProg);
-        gl.uniformMatrix4fv(this.gridLoc.uMVP, false, m4Mul(vp, m4Scale(gs, 1, gs)));
-        gl.uniform4f(this.gridLoc.uColor, 0.36, 0.24, 0.11, 0.28);
-        gl.bindBuffer(gl.ARRAY_BUFFER, this.gridBuffer);
-        gl.enableVertexAttribArray(this.gridLoc.aPos);
-        gl.vertexAttribPointer(this.gridLoc.aPos, 3, gl.FLOAT, false, 0, 0);
-        gl.drawArrays(gl.LINES, 0, this.gridCount);
-        gl.disableVertexAttribArray(this.gridLoc.aPos);
-
-        // Select active Blockbench clip (attack clip or idle clip)
         const anims = this.model.animations || {};
         let clip = null, clipTime = 0;
         if (this.activeAttack && this.activeAttack.clipName && anims[this.activeAttack.clipName]) {
@@ -1436,11 +1094,14 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
           clipTime = this.idleTime % clip.length;
         }
 
-        const proc = this.computeRootProcedural();
         const off = this.model.offset || [0, 0, 0];
-        const rootBase = m4Mul(proc.mat, m4Translate(off[0], off[1], off[2]));
+        let rootBase = m4Translate(off[0], off[1], off[2]);
+        if (this.activeAttack && !this.activeAttack.clipName) {
+          const u = Math.min(1, this.activeAttack.t / this.activeAttack.duration);
+          const lunge = u < 0.35 ? (u / 0.35) * 0.25 : u < 0.6 ? 0.25 - ((u - 0.35) / 0.25) * 0.95 : -0.7 * (1 - (u - 0.6) / 0.4);
+          rootBase = m4Mul(m4Translate(0, 0, lunge), rootBase);
+        }
 
-        // Evaluate skeletal bone hierarchy
         const worldMats = new Array(this.model.bones.length);
         for (let i = 0; i < this.model.bones.length; i++) {
           const b = this.model.bones[i];
@@ -1449,24 +1110,19 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
           const ap = tr && tr.p ? this.sampleChannel(tr.p, clipTime, [0, 0, 0]) : [0, 0, 0];
           const ar = tr && tr.r ? this.sampleChannel(tr.r, clipTime, [0, 0, 0]) : [0, 0, 0];
           const as = tr && tr.s ? this.sampleChannel(tr.s, clipTime, [1, 1, 1]) : [1, 1, 1];
-
           const ox = b.origin[0], oy = b.origin[1], oz = b.origin[2];
           const rx = b.rot[0] + ar[0], ry = b.rot[1] + ar[1], rz = b.rot[2] + ar[2];
-
           let local = m4Translate(ox + ap[0], oy + ap[1], oz + ap[2]);
           if (Math.abs(rz) > 1e-4) local = m4Mul(local, m4RotZ(rz));
           if (Math.abs(ry) > 1e-4) local = m4Mul(local, m4RotY(ry));
           if (Math.abs(rx) > 1e-4) local = m4Mul(local, m4RotX(rx));
-          if (Math.abs(as[0]-1) > 1e-4 || Math.abs(as[1]-1) > 1e-4 || Math.abs(as[2]-1) > 1e-4) {
-            local = m4Mul(local, m4Scale(as[0], as[1], as[2]));
-          }
+          if (Math.abs(as[0]-1) > 1e-4 || Math.abs(as[1]-1) > 1e-4 || Math.abs(as[2]-1) > 1e-4) local = m4Mul(local, m4Scale(as[0], as[1], as[2]));
           local = m4Mul(local, m4Translate(-ox, -oy, -oz));
           worldMats[i] = m4Mul(parentM, local);
         }
 
         gl.useProgram(this.prog);
         gl.uniformMatrix4fv(this.loc.uVP, false, vp);
-        gl.uniform1f(this.loc.uFlash, proc.flash);
         gl.activeTexture(gl.TEXTURE0);
         gl.uniform1i(this.loc.uTex, 0);
 
@@ -1493,29 +1149,16 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
       }
     }
 
-    // ---- Book Controller ----
+    // ---- Page Controller ----
     initPixelSliders();
     const stage = new AnimatedSpecimenStage(document.getElementById('gl-canvas'));
     let filtered = [...BOOK.monsters];
     let currentIdx = 0;
-    let bannerTimer = null;
-
-    function showActionBanner(text) {
-      const b = document.getElementById('action-banner');
-      b.textContent = text;
-      b.classList.add('show');
-      if (bannerTimer) clearTimeout(bannerTimer);
-      bannerTimer = setTimeout(() => b.classList.remove('show'), 1400);
-    }
-
-    function renderAll() {
-      renderPage();
-    }
 
     function renderPage() {
       const btnPrev = document.getElementById('btn-prev');
       const btnNext = document.getElementById('btn-next');
-      const emptyPlate = document.getElementById('plate-empty');
+      const emptyEl = document.getElementById('photo-empty');
       const atkScroll = document.getElementById('attacks-scroll');
       const factsScroll = document.getElementById('facts-scroll');
       atkScroll.scrollTop = 0;
@@ -1524,11 +1167,11 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
       if (filtered.length === 0) {
         btnPrev.disabled = true;
         btnNext.disabled = true;
-        document.getElementById('m-name').textContent = BOOK.monsters.length === 0 ? 'Awaiting First Creature' : 'No Match';
-        atkScroll.innerHTML = '<div class="empty-note">Attacks appear here. Click any attack to watch the monster perform it above!</div>';
-        factsScroll.innerHTML = '<div class="empty-note">Facts, weaknesses, and field observations appear here.</div>';
+        document.getElementById('m-name').textContent = BOOK.monsters.length === 0 ? 'Shangapallia Monsters' : 'No Match';
+        atkScroll.innerHTML = '<div class="blank-dash">—</div>';
+        factsScroll.innerHTML = '<div class="blank-dash">—</div>';
         document.getElementById('folio-num').textContent = '0 / 0';
-        emptyPlate.classList.remove('hidden');
+        emptyEl.classList.remove('hidden');
         stage.loadModel(null);
         syncAllSliders();
         return;
@@ -1541,64 +1184,52 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
 
       btnPrev.disabled = currentIdx <= 0;
       btnNext.disabled = currentIdx >= filtered.length - 1;
+      document.getElementById('m-name').textContent = m.name || 'Unnamed';
 
-      document.getElementById('m-name').textContent = m.name || 'Unnamed Creature';
-
-      // 3D Specimen
       if (m.modelData && m.modelData.bones && m.modelData.bones.length > 0) {
-        emptyPlate.classList.add('hidden');
+        emptyEl.classList.add('hidden');
         stage.loadModel(m.modelData);
       } else {
-        emptyPlate.classList.remove('hidden');
-        document.getElementById('plate-empty-title').textContent = `${m.name} — Model Pending`;
-        document.getElementById('plate-empty-sub').textContent = 'Ask me in chat to build or link a 3D .bbmodel for this creature.';
+        emptyEl.classList.remove('hidden');
         stage.loadModel(null);
       }
 
-      // Clickable Attacks!
+      // Attacks (blank when empty)
       const attacks = m.attacks || [];
       if (attacks.length === 0) {
-        atkScroll.innerHTML = '<div class="empty-note">No attacks recorded yet.</div>';
+        atkScroll.innerHTML = '<div class="blank-dash">—</div>';
       } else {
         atkScroll.innerHTML = attacks.map((a, idx) => {
-          if (typeof a === 'string') {
-            return `<button class="attack-btn" data-ai="${idx}">
-              <div class="attack-head"><span class="attack-name">Attack ${idx + 1}</span></div>
-              <div class="attack-desc">${esc(a)}</div>
-            </button>`;
-          }
-          const tag = a.tag ? `<span class="attack-tag">${esc(a.tag)}</span>` : '';
-          return `<button class="attack-btn" data-ai="${idx}">
-            <div class="attack-head"><span class="attack-name">${esc(a.name || 'Attack')}</span>${tag}</div>
-            <div class="attack-desc">${esc(a.description || '')}</div>
+          const name = typeof a === 'string' ? `Attack ${idx + 1}` : (a.name || 'Attack');
+          const desc = typeof a === 'string' ? a : (a.description || '');
+          return `<button class="attack-entry" data-ai="${idx}">
+            <span class="attack-name">▸ ${esc(name)}</span>
+            ${desc ? `<span class="attack-desc">${esc(desc)}</span>` : ''}
           </button>`;
         }).join('');
-
-        atkScroll.querySelectorAll('.attack-btn').forEach(btn => {
+        atkScroll.querySelectorAll('.attack-entry').forEach(btn => {
           btn.addEventListener('click', () => {
             const a = attacks[Number(btn.dataset.ai)];
-            atkScroll.querySelectorAll('.attack-btn').forEach(b => b.classList.remove('playing'));
+            atkScroll.querySelectorAll('.attack-entry').forEach(b => b.classList.remove('playing'));
             btn.classList.add('playing');
-            const lbl = typeof a === 'string' ? a.slice(0, 28) : (a.name || 'Attack');
-            showActionBanner(`⚔ ${lbl}!`);
             stage.triggerAttack(a, () => btn.classList.remove('playing'));
           });
         });
       }
 
-      // Facts & Field Prose
+      // Notes / Text
       const parts = [];
       if (m.text) {
         const paras = m.text.split(/\n\s*\n/).map(p => p.trim()).filter(Boolean);
-        parts.push('<div class="facts-prose">' + paras.map(p => `<p>${esc(p)}</p>`).join('') + '</div>');
+        parts.push('<div class="prose">' + paras.map(p => `<p>${esc(p)}</p>`).join('') + '</div>');
       }
       const facts = m.facts || [];
       if (facts.length > 0) {
-        parts.push('<ul class="facts-list" style="margin-top:' + (m.text ? '10px' : '0') + '">' + facts.map(f => `<li>${esc(f)}</li>`).join('') + '</ul>');
+        parts.push('<ul class="facts-list">' + facts.map(f => `<li>${esc(f)}</li>`).join('') + '</ul>');
       }
-      factsScroll.innerHTML = parts.length ? parts.join('') : '<div class="empty-note">No facts recorded yet.</div>';
+      factsScroll.innerHTML = parts.length ? parts.join('') : '<div class="blank-dash">—</div>';
 
-      document.getElementById('folio-num').textContent = `${toRoman(origNum)} / ${toRoman(BOOK.monsters.length)}`;
+      document.getElementById('folio-num').textContent = `${origNum} / ${BOOK.monsters.length}`;
       syncAllSliders();
     }
 
@@ -1606,18 +1237,18 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
       const q = e.target.value.trim().toLowerCase();
       filtered = BOOK.monsters.filter(m => {
         if (!q) return true;
-        const atkTxt = (m.attacks || []).map(a => typeof a === 'string' ? a : `${a.name} ${a.tag || ''} ${a.description}`).join(' ');
-        const hay = [m.name, m.habitat, m.text, m.description, atkTxt, ...(m.facts || [])].join(' ').toLowerCase();
+        const atkTxt = (m.attacks || []).map(a => typeof a === 'string' ? a : `${a.name} ${a.description || ''}`).join(' ');
+        const hay = [m.name, m.text, atkTxt, ...(m.facts || [])].join(' ').toLowerCase();
         return hay.includes(q);
       });
       currentIdx = 0;
-      renderAll();
+      renderPage();
     });
 
-    document.getElementById('btn-prev').addEventListener('click', () => { if (currentIdx > 0) { currentIdx--; renderAll(); } });
-    document.getElementById('btn-next').addEventListener('click', () => { if (currentIdx < filtered.length - 1) { currentIdx++; renderAll(); } });
+    document.getElementById('btn-prev').addEventListener('click', () => { if (currentIdx > 0) { currentIdx--; renderPage(); } });
+    document.getElementById('btn-next').addEventListener('click', () => { if (currentIdx < filtered.length - 1) { currentIdx++; renderPage(); } });
 
-    renderAll();
+    renderPage();
   </script>
 </body>
 </html>
@@ -1626,7 +1257,7 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
 
 def render_html(payload: dict[str, Any], artifact_mode: bool) -> str:
     data_json = json.dumps(payload, separators=(",", ":")).replace("</", "<\\/")
-    body_bg = "var(--background)" if artifact_mode else "#1b1410"
+    body_bg = "var(--background)" if artifact_mode else "#1c1916"
     return (
         HTML_TEMPLATE
         .replace("__BODY_BG__", body_bg)
@@ -1656,3 +1287,4 @@ def main() -> None:
 
 if __name__ == "__main__":
     main()
+
