@@ -455,49 +455,20 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
     }
 
     .folio-header {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px 14px;
+      text-align: center;
       padding-bottom: 10px;
       margin-bottom: 14px;
       border-bottom: 3px solid #6b4822;
     }
-    .folio-title-wrap { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; }
-    .folio-roman {
-      font-size: 11.5px;
-      padding: 2px 6px;
-      background: #6b431c;
-      color: #f8ecd2;
-      border: 2px solid #351e09;
-      letter-spacing: 0.1em;
-      font-weight: bold;
-    }
     .folio-title {
       margin: 0;
-      font-size: 23px;
+      font-size: 25px;
       line-height: 1.15;
       text-transform: uppercase;
-      letter-spacing: 0.04em;
+      letter-spacing: 0.06em;
       color: #211208;
       text-shadow: 2px 2px 0 rgba(255, 250, 232, 0.85);
     }
-    .folio-meta {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      font-size: 12px;
-      color: #5d3e1e;
-      flex-wrap: wrap;
-    }
-    .danger-badge {
-      color: #b45d09;
-      font-size: 15px;
-      letter-spacing: 2px;
-      text-shadow: 1px 1px 0 #fff4d6;
-    }
-    .danger-off { opacity: 0.25; }
 
     /* ---- TOP 3D SPECIMEN PLATE (Pure Mouse + Keyboard, Zero Buttons!) ---- */
     .specimen-plate {
@@ -590,25 +561,13 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
       pointer-events: none;
     }
 
-    /* ---- Overview ---- */
-    .overview-box {
-      margin: 0 0 14px;
-      padding: 9px 12px;
-      border: 2px solid #8a6739;
-      border-left: 5px solid #7d3c16;
-      background: #f8edd1;
-      font-size: 12.5px;
-      line-height: 1.55;
-      color: #2b1a0d;
-    }
-
     /* ---- Attacks & Facts Boxes with Dedicated Right-Side Pixel Sliders ---- */
     .sections-grid {
       display: grid;
-      grid-template-columns: 1fr 1fr;
+      grid-template-columns: 0.85fr 1.4fr;
       gap: 14px;
       flex: 1;
-      min-height: 230px;
+      min-height: 270px;
     }
 
     .book-section {
@@ -617,8 +576,8 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
       background: #f7ebd0;
       border: 3px solid #4c2d15;
       box-shadow: inset 2px 2px 0 #fff6df, inset -2px -2px 0 #c5aa77;
-      min-height: 230px;
-      max-height: 270px;
+      min-height: 270px;
+      max-height: 310px;
     }
 
     .section-head {
@@ -766,7 +725,16 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
     }
     .attack-desc { font-size: 12px; line-height: 1.48; color: #2d1b0e; }
 
-    /* Facts List */
+    /* Facts / Prose Paragraphs */
+    .facts-prose {
+      font-size: 12.5px;
+      line-height: 1.62;
+      color: #26160b;
+    }
+    .facts-prose p {
+      margin: 0 0 11px;
+    }
+    .facts-prose p:last-child { margin-bottom: 0; }
     .facts-list {
       margin: 0;
       padding: 0;
@@ -878,14 +846,7 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
           <!-- MONSTER FOLIO: 3D SPECIMEN TOP + ATTACKS & FACTS WITH PIXEL SLIDERS -->
           <main class="page-right">
             <div class="folio-header">
-              <div class="folio-title-wrap">
-                <span id="m-roman" class="folio-roman">PAGE I</span>
-                <h2 id="m-name" class="folio-title">Unwritten Page</h2>
-              </div>
-              <div class="folio-meta">
-                <span id="m-habitat"></span>
-                <span id="m-danger" class="danger-badge"></span>
-              </div>
+              <h2 id="m-name" class="folio-title">Unwritten Page</h2>
             </div>
 
             <!-- TOP 3D SPECIMEN STAGE (Pure mouse drag + scroll + keyboard WASD/Arrows) -->
@@ -903,8 +864,6 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
                 <div id="plate-hint" class="plate-hint">Mouse / WASD: Rotate • Scroll / Q-E: Zoom • R: Reset</div>
               </div>
             </section>
-
-            <div id="m-overview" class="overview-box"></div>
 
             <!-- ATTACKS (clickable!) & FACTS, each with a retro pixel slider on the right -->
             <div class="sections-grid">
@@ -1565,12 +1524,7 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
       if (filtered.length === 0) {
         btnPrev.disabled = true;
         btnNext.disabled = true;
-        document.getElementById('m-roman').textContent = 'PAGE I';
         document.getElementById('m-name').textContent = BOOK.monsters.length === 0 ? 'Awaiting First Creature' : 'No Match';
-        document.getElementById('m-habitat').textContent = '';
-        document.getElementById('m-danger').innerHTML = '';
-        document.getElementById('m-overview').textContent = BOOK.preface || 'Describe your first monster in chat to begin the Bestiary.';
-        document.getElementById('m-overview').classList.remove('hidden');
         atkScroll.innerHTML = '<div class="empty-note">Attacks appear here. Click any attack to watch the monster perform it above!</div>';
         factsScroll.innerHTML = '<div class="empty-note">Facts, weaknesses, and field observations appear here.</div>';
         document.getElementById('folio-num').textContent = '0 / 0';
@@ -1588,16 +1542,7 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
       btnPrev.disabled = currentIdx <= 0;
       btnNext.disabled = currentIdx >= filtered.length - 1;
 
-      document.getElementById('m-roman').textContent = `PAGE ${toRoman(origNum)}`;
       document.getElementById('m-name').textContent = m.name || 'Unnamed Creature';
-      document.getElementById('m-habitat').textContent = m.habitat ? `Habitat: ${m.habitat}` : '';
-      if (m.danger > 0) {
-        let s = '';
-        for (let i = 1; i <= 5; i++) s += i <= m.danger ? '★' : '<span class="danger-off">★</span>';
-        document.getElementById('m-danger').innerHTML = s;
-      } else {
-        document.getElementById('m-danger').innerHTML = '';
-      }
 
       // 3D Specimen
       if (m.modelData && m.modelData.bones && m.modelData.bones.length > 0) {
@@ -1608,15 +1553,6 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
         document.getElementById('plate-empty-title').textContent = `${m.name} — Model Pending`;
         document.getElementById('plate-empty-sub').textContent = 'Ask me in chat to build or link a 3D .bbmodel for this creature.';
         stage.loadModel(null);
-      }
-
-      // Overview
-      const ov = document.getElementById('m-overview');
-      if (m.description) {
-        ov.textContent = m.description;
-        ov.classList.remove('hidden');
-      } else {
-        ov.classList.add('hidden');
       }
 
       // Clickable Attacks!
@@ -1650,13 +1586,17 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
         });
       }
 
-      // Facts
-      const facts = m.facts || [];
-      if (facts.length === 0) {
-        factsScroll.innerHTML = '<div class="empty-note">No facts recorded yet.</div>';
-      } else {
-        factsScroll.innerHTML = '<ul class="facts-list">' + facts.map(f => `<li>${esc(f)}</li>`).join('') + '</ul>';
+      // Facts & Field Prose
+      const parts = [];
+      if (m.text) {
+        const paras = m.text.split(/\n\s*\n/).map(p => p.trim()).filter(Boolean);
+        parts.push('<div class="facts-prose">' + paras.map(p => `<p>${esc(p)}</p>`).join('') + '</div>');
       }
+      const facts = m.facts || [];
+      if (facts.length > 0) {
+        parts.push('<ul class="facts-list" style="margin-top:' + (m.text ? '10px' : '0') + '">' + facts.map(f => `<li>${esc(f)}</li>`).join('') + '</ul>');
+      }
+      factsScroll.innerHTML = parts.length ? parts.join('') : '<div class="empty-note">No facts recorded yet.</div>';
 
       document.getElementById('folio-num').textContent = `${toRoman(origNum)} / ${toRoman(BOOK.monsters.length)}`;
       syncAllSliders();
@@ -1667,7 +1607,7 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
       filtered = BOOK.monsters.filter(m => {
         if (!q) return true;
         const atkTxt = (m.attacks || []).map(a => typeof a === 'string' ? a : `${a.name} ${a.tag || ''} ${a.description}`).join(' ');
-        const hay = [m.name, m.habitat, m.description, atkTxt, ...(m.facts || [])].join(' ').toLowerCase();
+        const hay = [m.name, m.habitat, m.text, m.description, atkTxt, ...(m.facts || [])].join(' ').toLowerCase();
         return hay.includes(q);
       });
       currentIdx = 0;
