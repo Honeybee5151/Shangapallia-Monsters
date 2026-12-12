@@ -613,27 +613,18 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
     }
     .facts-list li { margin-bottom: 6px; }
 
-    /* Minimal ink behavior entries (clickable to animate the monster) */
+    /* Minimal static ink behavior entries (read-only while animations are paused) */
     .behavior-entry {
-      width: 100%;
-      text-align: left;
-      font-family: inherit;
-      background: transparent;
-      border: none;
       border-bottom: 1px dotted #a99b80;
-      padding: 6px 4px;
+      padding: 6px 2px;
       margin-bottom: 4px;
-      cursor: pointer;
       color: #231c13;
-      display: block;
     }
-    .behavior-entry:hover { background: rgba(84, 68, 44, 0.08); }
-    .behavior-entry.playing { background: rgba(138, 72, 24, 0.16); }
     .behavior-name {
       display: block;
       font-size: 12.5px;
-      font-weight: bold;
-      color: #3a2616;
+      line-height: 1.5;
+      color: #231c13;
     }
     .behavior-desc {
       display: block;
@@ -1155,15 +1146,8 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
         ];
         const vp = m4Mul(m4Perspective(40 * Math.PI / 180, aspect, 0.05, Math.max(60, dist * 8)), m4LookAt(eye, [0, cy, 0], [0, 1, 0]));
 
-        const anims = this.model.animations || {};
-        let clip = null, clipTime = 0;
-        if (this.activeAttack && this.activeAttack.clipName && anims[this.activeAttack.clipName]) {
-          clip = anims[this.activeAttack.clipName];
-          clipTime = this.activeAttack.t;
-        } else if (anims['idle']) {
-          clip = anims['idle'];
-          clipTime = this.idleTime % clip.length;
-        }
+        // Animations paused for now: render crisp static rest pose
+        const clip = null, clipTime = 0;
 
         const off = this.model.offset || [0, 0, 0];
         let rootBase = m4Translate(off[0], off[1], off[2]);
@@ -1280,27 +1264,19 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
         stage.loadModel(null);
       }
 
-      // Behavior (clicking any entry animates the 3D monster above)
+      // Behavior (read-only while animations are paused)
       const behaviors = m.behaviors || m.attacks || [];
       if (behaviors.length === 0) {
         behaviorScroll.innerHTML = '<div class="blank-dash">—</div>';
       } else {
         behaviorScroll.innerHTML = behaviors.map((b, idx) => {
-          const name = typeof b === 'string' ? `Behavior ${idx + 1}` : (b.name || 'Behavior');
-          const desc = typeof b === 'string' ? b : (b.description || '');
-          return `<button class="behavior-entry" data-bi="${idx}">
-            <span class="behavior-name">▸ ${esc(name)}</span>
+          const name = typeof b === 'string' ? b : (b.name || 'Behavior');
+          const desc = typeof b === 'string' ? '' : (b.description || '');
+          return `<div class="behavior-entry">
+            <span class="behavior-name">• ${esc(name)}</span>
             ${desc ? `<span class="behavior-desc">${esc(desc)}</span>` : ''}
-          </button>`;
+          </div>`;
         }).join('');
-        behaviorScroll.querySelectorAll('.behavior-entry').forEach(btn => {
-          btn.addEventListener('click', () => {
-            const b = behaviors[Number(btn.dataset.bi)];
-            behaviorScroll.querySelectorAll('.behavior-entry').forEach(el => el.classList.remove('playing'));
-            btn.classList.add('playing');
-            stage.triggerBehavior(b, () => btn.classList.remove('playing'));
-          });
-        });
       }
 
       // Notes / Text
