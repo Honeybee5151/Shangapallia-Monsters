@@ -42,10 +42,13 @@ face('face_worm', (112, 22, 30), 4, 4, [(0, 0, 3, 3, (92, 16, 24)), (1, 1, 2, 2,
 m = Model('parasitus_saxorum')
 m.bone('root', None, (0, 0, 0))
 m.bone('rock_home', 'root', (0, 0, 0))
+# (the ground it lies on: its own bone, so that the rock lifts off it and leaves it)
+m.bone('rock_ground', 'root', (0, 0, 0))
+m.cube('rock_ground', 'dirt', (-8, 0, -7.4), (8.6, 0.5, 7.4), 'dirt')
 for lo, hi, stuff in (((-7, 0, -6), (7, 6, 6), 'stone'), ((-6, 6, -5), (6.4, 9, 5.4), 'stone'), ((-4.2, 9, -3.6), (4.6, 11, 4), 'stone'),
                       ((-8.2, 0.6, -3.4), (-7, 6.6, 3.8), 'stone_dark'), ((7, 0.4, -4.2), (8.4, 5.6, 2.6), 'stone_dark'),
                       ((-5, 0.4, 6), (4.4, 5.4, 7.2), 'stone_dark'), ((-6.2, 0, -7), (-2.2, 3.4, -6), 'stone'), ((2.6, 0, -6.9), (6.4, 4.2, -6), 'stone_dark'),
-                      ((-2.4, 6, -5.8), (3.4, 8.4, -5), 'stone'), ((-8, 0, -7.4), (8.6, 0.5, 7.4), 'dirt')):
+                      ((-2.4, 6, -5.8), (3.4, 8.4, -5), 'stone')):
     m.cube('rock_home', 'rock', lo, hi, stuff)
 for lo, hi in (((-4.4, 10.8, -3.8), (0.6, 11.6, 1.2)), ((1.4, 10.8, 0.2), (4.8, 11.4, 4.2)), ((-6.6, 8.8, 1), (-3, 9.4, 5.6)),
                ((4, 8.8, -5.2), (6.6, 9.4, -1.6)), ((-8.4, 6.4, -1), (-6.8, 7, 3))):
@@ -196,8 +199,8 @@ shaken = merge(
      'worm_carry@': carry + keys(3.5, (0, 0, 0)),
      'worm_carry': keys(0, 0, 1.9, 0) + shakes + keys(3.2, 0, 3.3, (0, 90, 0), SHAKE, (0, 90, 0)),
      # (frightened, it draws itself in, all of it inside, while the rock is lifted and shaken: then it drops out)
-     'worm@': keys(0, (0, 0, 0), 1.3, (0, 0, 0), 1.9, (0, 0, 7), 3.1, (0, 0, 7), 3.5, (0, -3.4, -6)),
-     'worm#': keys(0, 1, 1.3, 1, 1.9, 0.3, 3.1, 0.3, 3.4, 1),
+     'worm@': keys(0, (0, 0, 0), 3.1, (0, 0, 0), 3.5, (0, -3.4, -6)),
+     'worm#': keys(0, 0, 3.1, 0, 3.12, 1),
      'jaw_top': keys(0, -32, 3.1, -32, 3.5, -4), 'jaw_bot': keys(0, 36, 3.1, 36, 3.5, 4),
      'prop_hunter#': shown((0, SHAKE), length=SHAKE),
      'prop_hunter@': keys(0, (0, 0, 0), 1.3, (0, 0, 13), 3.7, (0, 0, 13), 4.6, (-24, 0, 20), SHAKE, (-24, 0, 20)),
@@ -218,27 +221,33 @@ m.groups['worm_roll']['origin'] = [round(v, 3) for v in CENTRE]
 DOWN_ = 0.9 + R + 1.0 - CENTRE[1]                  # (how far the ring is let down to stand on the ground)
 FALL = (0, -3.4, -6)
 ROLL = 16.0                                         # (how far it rolls: back towards its rock)
-TUMBLE = 8.4
+TUMBLE = 9.0
 tumble = merge(
     segs_at([(0, REST), (1.3, REST), (1.9, STRAIGHT), (3.1, STRAIGHT), (3.5, fallen), (4.4, fallen), (4.9, CURL), (TUMBLE, CURL)]),
     {'rock_home@': carry + keys(3.6, LIFT, 4.1, (16, 0, 6)),
      'rock_home': keys(0, 0, 1.9, 0) + shakes + keys(3.2, 0, 3.6, 0, 4.1, (0, -30, 0), TUMBLE, (0, -30, 0)),
      'worm_carry@': carry + keys(3.5, (0, 0, 0)),
      'worm_carry': keys(0, 0, 1.9, 0) + shakes + keys(3.2, 0, 3.3, (0, 90, 0), TUMBLE, (0, 90, 0)),
-     'worm@': keys(0, (0, 0, 0), 1.3, (0, 0, 0), 1.9, (0, 0, 7), 3.1, (0, 0, 7), 3.5, (0, 0, 0)),
-     'worm#': keys(0, 1, 1.3, 1, 1.9, 0.3, 3.1, 0.3, 3.4, 1),
-     'worm_roll@': keys(0, (0, 0, 0), 3.1, (0, 0, 0), 3.5, FALL, 4.4, FALL, 4.9, (0, FALL[1] + DOWN_ + 3.4, FALL[2]),
-                        7.4, (0, FALL[1] + DOWN_ + 3.4, FALL[2] + ROLL), TUMBLE, (0, FALL[1] + DOWN_ + 3.4, FALL[2] + ROLL)),
-     'worm_roll': keys(0, 0, 4.9, 0, 7.4, (math.degrees(ROLL / R), 0, 0), TUMBLE, (math.degrees(ROLL / R), 0, 0)),
+     'worm#': keys(0, 0, 3.1, 0, 3.12, 1),
+     # (it wobbles, then off it goes as the blow falls: bouncing, faster and faster, tilting this way and that, out of sight)
+     'worm_roll@': keys(0, (0, 0, 0), 3.1, (0, 0, 0), 3.5, FALL, 4.4, FALL, 4.9, (0, FALL[1] + DOWN_ + 3.4, FALL[2]), 5.15, (0, FALL[1] + DOWN_ + 3.4, FALL[2]),
+                        5.45, (0, FALL[1] + DOWN_ + 3.4 + 2.0, FALL[2] - 3), 5.7, (0, FALL[1] + DOWN_ + 3.4, FALL[2] - 6), 6.0, (0, FALL[1] + DOWN_ + 3.4 + 3.5, FALL[2] - 11),
+                        6.3, (0, FALL[1] + DOWN_ + 3.4, FALL[2] - 17), 6.55, (0, FALL[1] + DOWN_ + 3.4 + 4.5, FALL[2] - 24), 6.8, (0, FALL[1] + DOWN_ + 3.4, FALL[2] - 31),
+                        7.0, (0, FALL[1] + DOWN_ + 3.4 + 5.5, FALL[2] - 39), 7.2, (0, FALL[1] + DOWN_ + 3.4, FALL[2] - 47), 7.4, (0, FALL[1] + DOWN_ + 3.4 + 4, FALL[2] - 56),
+                        7.6, (0, FALL[1] + DOWN_ + 3.4, FALL[2] - 65), TUMBLE, (0, FALL[1] + DOWN_ + 3.4, FALL[2] - 65)),
+     'worm_roll': keys(0, 0, 4.9, 0, 4.98, (0, 0, 14), 5.06, (0, 0, -14), 5.15, (0, 0, 0),
+                       5.7, (-math.degrees(6 / R), 0, 18), 6.3, (-math.degrees(17 / R), 0, -22), 6.8, (-math.degrees(31 / R), 0, 20),
+                       7.2, (-math.degrees(47 / R), 0, -24), 7.6, (-math.degrees(65 / R), 0, 16), TUMBLE, (-math.degrees(65 / R), 0, 16)),
      'jaw_top': keys(0, -32, 3.1, -32, 3.5, -4), 'jaw_bot': keys(0, 36, 3.1, 36, 3.5, 4),
      'prop_hunter#': shown((0, TUMBLE), length=TUMBLE), 'prop_blade#': shown((5.0, TUMBLE), length=TUMBLE),
-     # (they are slow: the rock thrown aside, they draw and come at it, and strike where it was, and run after it)
-     'prop_hunter@': keys(0, (0, 0, 0), 1.3, (0, 0, 13), 3.7, (0, 0, 13), 5.2, (-14, 0, 20), 5.6, (-14, 0, 20), 7.4, (8, 0, 20), TUMBLE, (8, 0, 20)),
-     'prop_hunter': keys(0, (0, 180, 0), 5.6, (0, 180, 0), 5.9, (0, 90, 0), 7.4, (0, 90, 0), 7.8, (0, 180, 0)),
-     'prop_hunter_leg_r': keys(0, 0, 0.3, 30, 0.65, -30, 1.0, 30, 1.3, 0, 3.7, 0, 4.1, 30, 4.5, -30, 4.9, 30, 5.2, 0, 5.6, 0, 5.9, 34, 6.2, -34, 6.5, 34, 6.8, -34, 7.1, 34, 7.4, 0),
-     'prop_hunter_leg_l': keys(0, 0, 0.3, -30, 0.65, 30, 1.0, -30, 1.3, 0, 3.7, 0, 4.1, -30, 4.5, 30, 4.9, -30, 5.2, 0, 5.6, 0, 5.9, -34, 6.2, 34, 6.5, -34, 6.8, 34, 7.1, -34, 7.4, 0),
-     'prop_hunter_arm_r': keys(0, 0, 1.3, 0, 1.9, 80, 3.6, 80, 4.1, 0, 5.0, 0, 5.3, 190, 5.6, 40, 6.0, 60, TUMBLE, 60),
-     'prop_hunter_arm_l': keys(0, 0, 1.3, 0, 1.9, 80, 3.6, 80, 4.1, 0)})
+     # (they are slow: the rock thrown aside, they draw and come at it, strike where it was, run after it, and give it up)
+     'prop_hunter@': keys(0, (0, 0, 0), 1.3, (0, 0, 13), 3.7, (0, 0, 13), 5.0, (-12, 0, 20), 5.6, (-12, 0, 20), 7.3, (-34, 0, 20), TUMBLE, (-34, 0, 20)),
+     'prop_hunter': keys(0, (0, 180, 0), 5.6, (0, 180, 0), 5.8, (0, 270, 0), TUMBLE, (0, 270, 0)),
+     'prop_hunter_leg_r': keys(0, 0, 0.3, 30, 0.65, -30, 1.0, 30, 1.3, 0, 3.7, 0, 4.0, 30, 4.35, -30, 4.7, 30, 5.0, 0, 5.6, 0, 5.85, 38, 6.1, -38, 6.35, 38, 6.6, -38, 6.85, 38, 7.1, -38, 7.3, 0),
+     'prop_hunter_leg_l': keys(0, 0, 0.3, -30, 0.65, 30, 1.0, -30, 1.3, 0, 3.7, 0, 4.0, -30, 4.35, 30, 4.7, -30, 5.0, 0, 5.6, 0, 5.85, -38, 6.1, 38, 6.35, -38, 6.6, 38, 6.85, -38, 7.1, 38, 7.3, 0),
+     'prop_hunter_arm_r': keys(0, 0, 1.3, 0, 1.9, 80, 3.6, 80, 4.1, 0, 4.9, 0, 5.15, 190, 5.4, 40, 5.6, 60, 7.3, 60, 7.6, 10, TUMBLE, 10),
+     'prop_hunter_arm_l': keys(0, 0, 1.3, 0, 1.9, 80, 3.6, 80, 4.1, 0, 7.3, 0, 7.55, (40, 0, -30), 7.9, (40, 0, -30), 8.2, 0),
+     'prop_hunter_head': keys(0, 0, 7.3, 0, 7.5, (0, 0, 14), 7.75, (0, 0, -14), 8.0, (0, 0, 14), 8.2, 0)})
 
 m.save({
     # out of its hole, it sways, tasting the air; its jaws work

@@ -46,13 +46,14 @@
           "animation": "tumble",
           "noClip": true,
           "focus": [
-            -4,
-            -6
+            -36,
+            8
           ],
-          "zoom": 1.7,
-          "yaw": 4.3,
+          "zoom": 2.2,
+          "yaw": 3.5,
           "pitch": 0.45,
-          "description": "Too slow, and it curls itself into a ring and rolls away like a tumbleweed."
+          "description": "Too slow, and it curls itself into a ring and rolls away like a tumbleweed.",
+          "lift": 1.4
         }
       ],
       "text": "Full grown at 10–15 cm. A thin cylindrical monster, no bones and thus very flexible. With its sharp teeth and ravishing strength, it creates holes and hollows out small to medium sized rocks where it calls home. It is dark red in color, and black eyed. It almost looks like a parasite in texture and form, hence its name parasitus (parasyte); followed by saxorum (rock).\n\nWatch your legs by rocks with a noticeable small hole, as you might get bitten. So you may think, but it focused its evolution mainly on survival. Granted, monsters have more of so called evolution points than regular creatures, but this one is of E rank, the lowest rank for a monster. And so it mainly focused on survival. It neither will come out at daylight since its skin is frail nor attack creatures of significant size like humans, nor babies (usually*).\n\nIts diet mainly consists of bugs of sorts. Compared to bugs which are of the type of fauna, monsters as described have an edge in evolution. This particular one with its thereby great but disgusting strength, is capable of defeating any bug. It is also resistant to various poisons since bugs have such offensive capabilities.\n\nWe humanoids can easily overwhelm it however. Pick up a rock with a hole in it, and shake it until the monster is stunned and falls out. Take advantage of the opportunity and slice its body in half. If you do not do it during the monsters' stunned-period, it might roll away like a tumbleweed. Eating it is not recommended, but if you boil it the taste is bearable.\n\nAs we all know, monsters all have a primary desire: to eliminate and eat humanoids. *You are fine regarding this monster as long as it does not creep out to you while you are sleeping at night on the wood’s grass. So remember to sleep in a tightly shut shelter. On the topic of shelter, this monster’s habitat is by mountainous forests, as there are plenty of rocks there and enough fauna to sustain their survival.",
@@ -73,7 +74,9 @@
           "animation": "tremor",
           "zoom": 1.35,
           "lift": 0.6,
-          "description": "In its cave it rears up and drives its helmet into the ground. The tremor's sound overwhelms the bats' hearing: they fall, and it eats them."
+          "description": "In its cave it rears up and drives its helmet into the ground. The tremor's sound overwhelms the bats' hearing: they fall, and it eats them.",
+          "yaw": 4.3,
+          "pitch": 0.3
         },
         {
           "name": "Walked past",
@@ -95,7 +98,15 @@
           ],
           "yaw": 4.5,
           "pitch": 0.4,
-          "description": "It rears up over anyone too near and falls on them, smothering them under its body; its goo is poisonous."
+          "description": "When one comes too near, its tremor throws them down; then it creeps over them as they lie there and smothers them under its body. Its goo is poisonous."
+        },
+        {
+          "name": "Hides",
+          "animation": "hide",
+          "zoom": 1.3,
+          "yaw": 3.9,
+          "pitch": 0.35,
+          "description": "Frightened, it draws all of itself into its shell. After a while it comes out again, and its eyes pop up on their stalks to look about."
         },
         {
           "name": "Shell broken",
@@ -110,7 +121,7 @@
           "description": "Struck, it folds into its shell. Keep striking until the shell breaks: then it can be cut."
         }
       ],
-      "text": "A medium paced large snail-like monster. Bright green shell, turquoise body and piercing yellow eyes. And on top of its body’s front: a dark green helmet. This double armored (biloricata) snail’s (cochlea) helmet is not only for show. Its evolutionary purpose is to when raging furiously shove its head into the ground to create tremors.\n\nTo dodge this monster’s tremors, people need to get out of its vicinity. On the contrary, to attack this monster, you need to continuously damage it; it will fold into its shell but that is the last sprint! Attack and attack until the shell breaks and you can, preferably, slice this amazing monster. Since its taste is scrumptious when boiled. It is a delicacy in The Island of Breeze, which is also where it mainly can be found.\n\nBut then how does this monster act like a monster? To devour humanoids it suffocates them with its big snail-like body. It neither has ravishing teeth, but its power like most monsters, and its poisonous gu makes sure the humanoid dies.\n\nCompared to other E rank monsters, it might seem to have an edge. But its vision is limited, and so it is easy to walk past them without them noticing you. It is rare that they even will notice you regardless of their visions, since they live in one little cave on the island. This scarcity has made them extra valuable for the humans, and they are thus only hunted for festivals\n\nBats are the monsters' favorite food. The logic follows as this: bats live in the cave, and the monster, when activating its tremor attack, creates a sound that overwhelms the bat’s echolocational power. The bats faint and the monster can eat them for sustenance. It is a mystery though, why do the bats keep flying into this cave?"
+      "text": "A medium paced large snail-like monster. Bright green shell, turquoise body and piercing yellow eyes. And on top of its body’s front: a dark green helmet. This double armored (biloricata) snail’s (cochlea) helmet is not only for show. Its evolutionary purpose is to when raging furiously shove its head into the ground to create tremors.\n\nTo dodge this monster’s tremors, people need to get out of its vicinity. On the contrary, to attack this monster, you need to continuously damage it; it will fold into its shell but that is the last sprint! Attack and attack until the shell breaks and you can, preferably, slice this amazing monster. Since its taste is scrumptious when boiled. It is a delicacy in The Island of Breeze, which is also where it mainly can be found.\n\nBut then how does this monster act like a monster? To devour humanoids it suffocates them with its big snail-like body after the human is prone due to the tremors. It neither has ravishing teeth, but its power like most monsters, and its poisonous gu makes sure the humanoid dies.\n\nCompared to other E rank monsters, it might seem to have an edge. But its vision is limited, and so it is easy to walk past them without them noticing you. It is rare that they even will notice you regardless of their visions, since they live in one little cave on the island. This scarcity has made them extra valuable for the humans, and they are thus only hunted for festivals\n\nBats are the monsters' favorite food. The logic follows as this: bats live in the cave, and the monster, when activating its tremor attack, creates a sound that overwhelms the bat’s echolocational power. The bats faint and the monster can eat them for sustenance. It is a mystery though, why do the bats keep flying into this cave?"
     },
     {
       "id": "placeholder_monster",
@@ -125,14 +136,14 @@
         {
           "name": "Feeds",
           "animation": "feed",
-          "zoom": 1.5,
+          "zoom": 1.9,
           "focus": [
             0,
-            -24
+            -14
           ],
-          "yaw": 4.2,
-          "pitch": 0.3,
-          "description": "It lunges, snaps your hands shut, and fastens its mouth on you. As it drinks, the bladder on its back swells, and you grow sick and slow."
+          "yaw": 4.5,
+          "pitch": 0.25,
+          "description": "It crouches and leaps at you with all it has, snaps your hands shut, and fastens its mouth on you. As it drinks, the bladder on its back swells, and you grow sick and slow."
         },
         {
           "name": "Monstrivore",

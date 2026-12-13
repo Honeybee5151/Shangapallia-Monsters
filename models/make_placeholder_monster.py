@@ -169,25 +169,35 @@ FASTEN = where(m, 'maw', LIPS, lunge_pose(C, NK))
 PREY_Z = FASTEN[2] - 3.2                                  # (its neck's front there)
 person(m, 'prey', (0, 0, PREY_Z - 26), yaw=180)
 FEED = 9.0
+JUMP = 18                                                 # (how far back it starts, and leaps)
 feed = merge({
     'prop_prey#': shown((0, FEED), length=FEED),
     'prop_prey@': keys(0, (0, 0, 0), 1.8, (0, 0, 26), 3.0, (0, 0, 26), 6.0, (0, -1.5, 26), 7.5, (0, -5, 26), FEED, (0, -5, 26)),
     'prop_prey_leg_r': keys(0, 0, 0.45, 28, 0.9, -28, 1.35, 28, 1.8, 0, 6.0, 0, 7.5, (60, 0, 0), FEED, (60, 0, 0)),
     'prop_prey_leg_l': keys(0, 0, 0.45, -28, 0.9, 28, 1.35, -28, 1.8, 0, 6.0, 0, 7.5, (30, 0, 0), FEED, (30, 0, 0)),
     # (they put up their hands; the snappers shut on them; then, weak from the blood lost, they sway and sink)
-    'prop_prey_arm_r': keys(0, 0, 1.8, 0, 2.3, (70, 0, 10), 3.0, (80, 0, 14), FEED, (60, 0, 20)),
-    'prop_prey_arm_l': keys(0, 0, 1.8, 0, 2.3, (70, 0, -10), 3.0, (80, 0, -14), FEED, (60, 0, -20)),
+    'prop_prey_arm_r': keys(0, 0, 2.5, 0, 2.85, (70, 0, 10), 3.0, (80, 0, 14), FEED, (60, 0, 20)),
+    'prop_prey_arm_l': keys(0, 0, 2.5, 0, 2.85, (70, 0, -10), 3.0, (80, 0, -14), FEED, (60, 0, -20)),
     'prop_prey_body': keys(0, 0, 3.0, 0, 4.0, (0, 0, 6), 5.0, (0, 0, -6), 6.0, (8, 0, 4), 7.5, (16, 0, 0), FEED, (16, 0, 0)),
     'prop_prey_head': keys(0, 0, 3.0, (-30, 0, 0), 5.0, (-20, 0, 10), 7.5, (10, 0, -10), FEED, (10, 0, -10)),
-    # it: still, seeking; the lunge (it fastens at 3.0s); it drinks, the bladder on its back swelling
-    'body@': keys(0, (0, 0, 0), 2.6, (0, 0, 0), 2.8, (0, -0.6, 1), 3.0, LUNGE_MOVE, 6.0, LUNGE_MOVE, 7.5, (0, -4.5, -4), FEED, (0, -4.5, -4)),
-    'chest': keys(0, (STOOP, 0, 0), 2.6, (STOOP, 0, 0), 2.8, (STOOP + 10, 0, 0), 3.0, (C, 0, 0), 6.0, (C, 0, 0), 7.5, (C - 6, 0, 0), FEED, (C - 6, 0, 0)),
-    'neck': keys(0, -8, 2.6, -8, 2.8, -20, 3.0, NK, FEED, NK),
+    # it: still, seeking, a leap away; it crouches, and springs with all it has, through the air, its snappers
+    # open before it, and lands on them (it fastens at 3.0s); it drinks, the bladder on its back swelling
+    'body@': keys(0, (0, 0, JUMP), 2.2, (0, 0, JUMP), 2.6, (0, -4, JUMP + 1.5), 2.68, (0, -4, JUMP + 1.5),
+                  2.84, (0, 5, JUMP * 0.45), 3.0, LUNGE_MOVE, 3.15, (0, -3, LUNGE_MOVE[2] - 0.5), 3.5, LUNGE_MOVE,
+                  6.0, LUNGE_MOVE, 7.5, (0, -4.5, -4), FEED, (0, -4.5, -4)),
+    'chest': keys(0, (STOOP, 0, 0), 2.2, (STOOP, 0, 0), 2.6, (STOOP - 12, 0, 0), 2.68, (STOOP - 12, 0, 0), 2.84, (STOOP + 14, 0, 0),
+                  3.0, (C, 0, 0), 6.0, (C, 0, 0), 7.5, (C - 6, 0, 0), FEED, (C - 6, 0, 0)),
+    'neck': keys(0, -8, 2.2, -8, 2.6, 6, 2.68, 6, 2.84, -24, 3.0, NK, FEED, NK),
     'head': keys(0, (-STOOP + 8, 0, 0), 1.0, (-STOOP + 8, 12, 0), 2.0, (-STOOP + 8, 0, 0)),
-    'arm_r': keys(0, ARMS_REST['arm_r'], 2.6, ARMS_REST['arm_r'], 2.8, (70, 0, 24), 3.0, (78, 0, 8), FEED, (72, 0, 8)),
-    'arm_l': keys(0, ARMS_REST['arm_l'], 2.6, ARMS_REST['arm_l'], 2.8, (70, 0, -24), 3.0, (78, 0, -8), FEED, (72, 0, -8)),
-    'snap_f_r': keys(0, 0, 2.7, 0, 2.85, -OPEN * 1.4, 3.0, 0), 'snap_b_r': keys(0, 0, 2.7, 0, 2.85, OPEN * 1.4, 3.0, 0),
-    'snap_f_l': keys(0, 0, 2.7, 0, 2.85, -OPEN * 1.4, 3.0, 0), 'snap_b_l': keys(0, 0, 2.7, 0, 2.85, OPEN * 1.4, 3.0, 0),
+    # (its legs: bent deep, then thrown out straight behind it as it springs, and bent again to take its landing)
+    'leg_r': keys(0, 12, 2.2, 12, 2.6, 56, 2.68, 56, 2.84, -34, 3.0, 30, 3.15, 44, 3.5, 22, FEED, 22),
+    'leg_l': keys(0, 12, 2.2, 12, 2.6, 50, 2.68, 50, 2.84, -40, 3.0, -6, 3.15, 10, 3.5, 2, FEED, 2),
+    'shin_r': keys(0, -22, 2.2, -22, 2.6, -80, 2.68, -80, 2.84, -4, 3.0, -40, 3.15, -64, 3.5, -38, FEED, -38),
+    'shin_l': keys(0, -22, 2.2, -22, 2.6, -74, 2.68, -74, 2.84, -8, 3.0, -30, 3.15, -50, 3.5, -26, FEED, -26),
+    'arm_r': keys(0, ARMS_REST['arm_r'], 2.2, ARMS_REST['arm_r'], 2.6, (-10, 0, 14), 2.68, (-10, 0, 14), 2.84, (96, 0, 24), 3.0, (78, 0, 8), FEED, (72, 0, 8)),
+    'arm_l': keys(0, ARMS_REST['arm_l'], 2.2, ARMS_REST['arm_l'], 2.6, (-10, 0, -14), 2.68, (-10, 0, -14), 2.84, (96, 0, -24), 3.0, (78, 0, -8), FEED, (72, 0, -8)),
+    'snap_f_r': keys(0, 0, 2.68, 0, 2.84, -OPEN * 1.4, 2.96, -OPEN * 1.4, 3.02, 0), 'snap_b_r': keys(0, 0, 2.68, 0, 2.84, OPEN * 1.4, 2.96, OPEN * 1.4, 3.02, 0),
+    'snap_f_l': keys(0, 0, 2.68, 0, 2.84, -OPEN * 1.4, 2.96, -OPEN * 1.4, 3.02, 0), 'snap_b_l': keys(0, 0, 2.68, 0, 2.84, OPEN * 1.4, 2.96, OPEN * 1.4, 3.02, 0),
     'bladder#': keys(0, 1, 3.2, 1, 7.5, 1.45, FEED, 1.45)}, pulse('maw', 3.2, 7.5, 0.6, (0, 0, -0.9)))
 
 # -- a monstrivore: it drinks a lesser monster dry ------------------------------------------------------------

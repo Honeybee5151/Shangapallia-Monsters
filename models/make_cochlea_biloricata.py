@@ -31,78 +31,87 @@ Y, YD, K = (250, 214, 40), (210, 160, 20), (10, 10, 10)
 face('face_eye', Y, 2, 2, [(0, 0, 3, 3, Y), (0, 3, 3, 3, YD), (1, 0, 2, 3, K), (0, 0, 0, 0, (255, 246, 180))])
 
 # its shell's side: a whorl, round and round from the middle, on 16 by 16 model pixels
-def whorl(name):
+def whorl(name, R):
     r = random.Random(name); ox, oy = patch(name)
-    n = 32; c = (n - 1) / 2
+    n = int(2 * R * D); c = (n - 1) / 2; k = n / 32
     for y in range(P):
         for x in range(P): px[ox + x, oy + y] = jit(SHELL_DK, 3, r)
     for y in range(n):
         for x in range(n):
             dx, dy = x - c, y - c; d = math.hypot(dx, dy)
-            if d > 15.6: continue
+            if d > 15.6 * k: continue
             a = math.atan2(dy, dx)
             # (the whorl: a line that goes out 5 pixels each time round)
-            t = (d - 5 * (a / (2 * math.pi))) % 5
-            col = SHELL_DK if t < 1.3 else shade(SHELL, int(18 - d * 1.2 - (dx + dy) * 0.6))
-            if d > 14.4: col = shade(SHELL_DK, -8)
+            t = (d - 5 * k * (a / (2 * math.pi))) % (5 * k)
+            col = SHELL_DK if t < 1.3 * k else shade(SHELL, int(18 - d / k * 1.2 - (dx + dy) / k * 0.6))
+            if d > 14.4 * k: col = shade(SHELL_DK, -8)
             px[ox + x, oy + y] = jit(col, 3, r)
-whorl('face_whorl')
+R = 11                              # (its shell's radius)
+whorl('face_whorl', R)
 
 # ---- the snail ------------------------------------------------------------------------------------
+# (lean, and its shell great: all of it goes into the shell)
 m = Model('cochlea_biloricata')
 m.bone('root', None, (0, 0, 0))
-m.bone('body', 'root', (0, 0, 0))
-# its foot: long, low, flared at the edge; its body on it
-m.cube('body', 'foot', (-4.6, 0, -12), (4.6, 1.6, 12), 'foot')
-for s in (1, -1):
-    m.cube('body', 'skirt', (s * 4.4, 0, -10), (s * 5.4, 1.0, 10), 'foot')
-m.cube('body', 'mantle', (-3.8, 1.5, -11), (3.8, 5.6, 9), 'body')
-m.cube('body', 'mantle_top', (-3.2, 5.4, -8), (3.2, 6.6, 6), 'body')
-m.bone('tail', 'body', (0, 0, 12))
-m.cube('tail', 'tail', (-3.4, 0, 12), (3.4, 2.4, 17), 'body')
-m.cube('tail', 'tail_tip', (-2.2, 0, 16.6), (2.2, 1.4, 21), 'foot')
-m.cube('tail', 'tail_end', (-1.1, 0, 20.6), (1.1, 0.8, 23.4), 'foot')
+m.bone('snail', 'root', (0, 0, 0))                   # (the whole of it, to move it about)
+# its body: the foot, long, low, flared at the edge, and on it the rest; its pivot at the shell's mouth, which it
+# folds into
+m.bone('body', 'snail', (0, 6, -5))
+m.cube('body', 'foot', (-3.0, 0, -11), (3.0, 1.4, 11), 'foot')
+for s_ in (1, -1):
+    m.cube('body', 'skirt', (s_ * 2.9, 0, -9), (s_ * 3.6, 0.9, 9), 'foot')
+m.cube('body', 'mantle', (-2.4, 1.3, -10), (2.4, 4.6, 8), 'body')
+m.cube('body', 'mantle_top', (-2.0, 4.4, -7), (2.0, 5.4, 5), 'body')
+m.bone('tail', 'body', (0, 0, 11))
+m.cube('tail', 'tail', (-2.2, 0, 11), (2.2, 2.0, 15.5), 'body')
+m.cube('tail', 'tail_tip', (-1.5, 0, 15.2), (1.5, 1.2, 19), 'foot')
+m.cube('tail', 'tail_end', (-0.8, 0, 18.6), (0.8, 0.7, 21), 'foot')
 
-# its shell: a great round whorl on its back, as wide as its body
-m.bone('shell', 'body', (0, 5, 4))
-SZ, SY, R = 4.5, 13.2, 8            # (the whorl's middle, along and up, and its radius)
-for half_z, half_y in ((8, 4.6), (7.2, 6.4), (6.2, 7.4), (4.4, 8)):
-    m.cube('shell', 'shell', (-3.6, SY - half_y, SZ - half_z), (3.6, SY + half_y, SZ + half_z), 'shell',
+# its shell: a great round whorl on its back, far wider than its body
+m.bone('shell', 'snail', (0, 5, 3))
+SZ, SY = 3, 15                       # (the whorl's middle, along and up)
+for half_z, half_y in ((11, 6.4), (10, 8.8), (8.6, 10.2), (6.2, 11)):
+    m.cube('shell', 'shell', (-4.6, SY - half_y, SZ - half_z), (4.6, SY + half_y, SZ + half_z), 'shell',
            sides='face_whorl', at=(R - half_z, R - half_y))
-m.cube('shell', 'shell_crown', (-2.6, SY + 7.6, SZ - 3.4), (2.6, SY + 8.6, SZ + 3.4), 'shell_rim')
-m.cube('shell', 'shell_lip', (-4.2, 5.2, SZ - 7.6), (4.2, 7.4, SZ - 3.0), 'shell_rim')
+m.cube('shell', 'shell_crown', (-3.4, SY + 10.6, SZ - 4.4), (3.4, SY + 11.6, SZ + 4.4), 'shell_rim')
+m.cube('shell', 'shell_lip', (-5.0, 4.0, SZ - 10.4), (5.0, 6.6, SZ - 5.0), 'shell_rim')
 
-# its neck rising at the front, and its head: low, wet, its feelers before it
-m.bone('neck', 'body', (0, 3, -9), (16, 0, 0))
-m.cube('neck', 'neck', (-3.3, 1.4, -16), (3.3, 7.0, -8.5), 'body')
-m.cube('body', 'neck_foot', (-4.0, 0, -17), (4.0, 1.6, -11), 'foot')
-m.bone('head', 'neck', (0, 5, -15.5), (-8, 0, 0))
-m.cube('head', 'head', (-3.6, 2.2, -21.5), (3.6, 9.0, -15), 'body')
-m.cube('head', 'snout', (-3.0, 1.6, -22.8), (3.0, 5.4, -21.2), 'body')
-m.cube('head', 'mouth', (-1.9, 2.0, -23.0), (1.9, 3.0, -22.6), 'mouth')
-m.cube('head', 'goo', (-1.2, 0.8, -23.0), (-0.4, 2.2, -22.4), 'goo')
-m.cube('head', 'goo', (0.7, 1.2, -22.9), (1.3, 2.2, -22.5), 'goo')
-for s in (1, -1):
-    m.bone('feeler_' + ('r' if s > 0 else 'l'), 'head', (s * 2.4, 2.6, -22.4), (20, s * -18, 0))
-    m.cube('feeler_' + ('r' if s > 0 else 'l'), 'feeler', (s * 2.4 - 0.45, 2.2, -25.6), (s * 2.4 + 0.45, 3.0, -22.2), 'foot')
+# its neck, long and lean, in two, so that it can rear up and bend its head right over; its head small and long,
+# its feelers before it
+m.bone('neck', 'body', (0, 2.6, -8.5), (16, 0, 0))
+m.cube('neck', 'neck', (-1.8, 1.2, -14), (1.8, 5.0, -8), 'body')
+m.cube('body', 'neck_foot', (-3.0, 0, -16), (3.0, 1.4, -10), 'foot')
+m.bone('neck2', 'neck', (0, 3.1, -14), (-8, 0, 0))
+m.cube('neck2', 'neck', (-1.6, 1.4, -19.6), (1.6, 4.8, -13.6), 'body')
+m.bone('head', 'neck2', (0, 3.1, -19.5), (-8, 0, 0))
+m.cube('head', 'head', (-2.0, 1.4, -25.5), (2.0, 6.0, -19.2), 'body')
+m.cube('head', 'snout', (-1.6, 1.2, -26.6), (1.6, 3.8, -25.3), 'body')
+m.cube('head', 'mouth', (-1.1, 1.6, -26.8), (1.1, 2.4, -26.5), 'mouth')
+m.cube('head', 'goo', (-0.9, 0.5, -26.8), (-0.4, 1.6, -26.4), 'goo')
+m.cube('head', 'goo', (0.4, 0.8, -26.7), (0.9, 1.6, -26.4), 'goo')
+FEELERS = {}
+for s_ in (1, -1):
+    f = 'feeler_' + ('r' if s_ > 0 else 'l'); FEELERS[f] = (20, s_ * -18, 0)
+    m.bone(f, 'head', (s_ * 1.3, 2.0, -26.4), FEELERS[f])
+    m.cube(f, 'feeler', (s_ * 1.3 - 0.3, 1.7, -29.4), (s_ * 1.3 + 0.3, 2.3, -26.2), 'foot')
 # its eyes, on short stalks out from under the helmet's brim
-for s in (1, -1):
-    side = 'r' if s > 0 else 'l'
-    m.bone('eye_' + side, 'head', (s * 2.0, 7.0, -21), (28, s * -22, 0))
-    m.cube('eye_' + side, 'stalk', (s * 2.0 - 0.5, 6.6, -25.6), (s * 2.0 + 0.5, 7.4, -20.8), 'body')
-    m.cube('eye_' + side, 'eye', (s * 2.0 - 1.0, 6.0, -27.4), (s * 2.0 + 1.0, 8.0, -25.4), 'body', front='face_eye')
+for s_ in (1, -1):
+    e = 'eye_' + ('r' if s_ > 0 else 'l')
+    m.bone(e, 'head', (s_ * 1.2, 4.6, -25), (28, s_ * -22, 0))
+    m.cube(e, 'stalk', (s_ * 1.2 - 0.35, 4.25, -28.6), (s_ * 1.2 + 0.35, 4.95, -24.8), 'body')
+    m.cube(e, 'eye', (s_ * 1.2 - 0.7, 3.9, -29.8), (s_ * 1.2 + 0.7, 5.3, -28.4), 'body', front='face_eye')
 
-# its helmet: a dome of dark green horn over the top of its head and the front of its neck, thick at the
-# front, where it strikes the ground
-m.bone('helmet', 'head', (0, 9, -18))
-m.cube('helmet', 'helm', (-4.6, 8.4, -22.6), (4.6, 10.6, -13.6), 'helmet')
-m.cube('helmet', 'helm_dome', (-3.8, 10.4, -21.6), (3.8, 12.0, -14.6), 'helmet')
-m.cube('helmet', 'helm_top', (-2.6, 11.8, -20.4), (2.6, 12.8, -15.6), 'helmet')
-m.cube('helmet', 'helm_ridge', (-0.7, 12.6, -21.2), (0.7, 13.4, -14.4), 'helmet_edge')
-m.cube('helmet', 'helm_brow', (-4.4, 7.6, -23.6), (4.4, 9.8, -22.0), 'helmet_edge')
-for s in (1, -1):
-    m.cube('helmet', 'helm_cheek', (s * 3.7, 5.2, -21.6), (s * 4.7, 9.0, -15.0), 'helmet')
-m.cube('helmet', 'helm_nape', (-4.0, 7.4, -14.2), (4.0, 9.6, -11.2), 'helmet')
+# its helmet: a long dome of dark green horn along the top of its head, thick at the brow; the top of it is what
+# it strikes the ground with
+m.bone('helmet', 'head', (0, 6, -22))
+m.cube('helmet', 'helm', (-2.6, 5.8, -26.4), (2.6, 7.4, -18.4), 'helmet')
+m.cube('helmet', 'helm_dome', (-2.1, 7.2, -25.6), (2.1, 8.6, -19.2), 'helmet')
+m.cube('helmet', 'helm_top', (-1.5, 8.4, -24.8), (1.5, 9.4, -20.0), 'helmet')
+m.cube('helmet', 'helm_ridge', (-0.4, 9.2, -25.2), (0.4, 9.9, -19.4), 'helmet_edge')
+m.cube('helmet', 'helm_brow', (-2.6, 5.2, -27.0), (2.6, 7.2, -25.8), 'helmet_edge')
+for s_ in (1, -1):
+    m.cube('helmet', 'helm_cheek', (s_ * 1.9, 3.8, -25.6), (s_ * 2.5, 6.6, -19.6), 'helmet')
+m.cube('helmet', 'helm_nape', (-2.2, 5.0, -19.2), (2.2, 6.8, -16.4), 'helmet')
 
 # ---- its scenes ---------------------------------------------------------------------------------------
 def merge(*dicts):
@@ -112,11 +121,38 @@ def merge(*dicts):
     for k in out: out[k].sort(key=lambda kv: kv[0])
     return out
 EYES_REST = {'eye_r': (28, -22, 0), 'eye_l': (28, 22, 0)}
-MOUTH = (0, 2.4, -23.0)                       # (the front of its mouth, on the head bone)
-# (its slam: the neck brought down until the helmet's brow is on the ground)
-SLAM_N = min(range(-40, 30), key=lambda n: abs(where(m, 'head', (0, 7.6, -23.6), {'neck': ((n, 0, 0), (0, 0, 0)), 'head': ((-34, 0, 0), (0, 0, 0))})[1]))
-SLAM = {'neck': ((SLAM_N, 0, 0), (0, 0, 0)), 'head': ((-34, 0, 0), (0, 0, 0))}
-SLAM_AT = where(m, 'head', MOUTH, SLAM)
+MOUTH = (0, 2.0, -26.8)                       # (the front of its mouth, on the head bone)
+# (its slam: its eyes and feelers drawn in, it rears and bends its long neck right over, so that the top of its
+# helmet strikes the ground, and nothing else of it)
+# (drawn back into its head, as a snail draws its stalks in)
+EYES_FOLD = {'eye_r': (180, 0, 0), 'eye_l': (180, 0, 0), 'feeler_r': (180, 0, 0), 'feeler_l': (180, 0, 0)}
+def corners(bones):
+    by = {e['uuid']: e for e in m.elements}
+    for b in bones:
+        for kind, u in m.children[b]:
+            if kind != 'cube': continue
+            e = by[u]; lo, hi = e['from'], e['to']
+            for c in range(8):
+                yield b, e['name'], (hi[0] if c & 1 else lo[0], hi[1] if c & 2 else lo[1], hi[2] if c & 4 else lo[2])
+HEAD_BITS = [c for c in corners(['head', 'eye_r', 'eye_l', 'feeler_r', 'feeler_l']) if c[1] != 'goo']     # (its drips of goo may touch)
+NECK_BITS = list(corners(['neck', 'neck2']))
+HELM_BITS = list(corners(['helmet']))
+def slam_pose(n, n2, h):
+    pose = {'neck': ((n, 0, 0), (0, 0, 0)), 'neck2': ((n2, 0, 0), (0, 0, 0)), 'head': ((h, 0, 0), (0, 0, 0))}
+    pose.update({b: (r, (0, 0, 0)) for b, r in EYES_FOLD.items()}); return pose
+def slam_score(nh):
+    pose = slam_pose(*nh)
+    helm = min((where(m, b, p, pose)[1], name) for b, name, p in HELM_BITS)
+    rest = min(where(m, b, p, pose)[1] for b, name, p in HEAD_BITS)
+    neck = min(where(m, b, p, pose)[1] for b, name, p in NECK_BITS)
+    # (the helmet's lowest point on the ground, and it on its dome; the rest of the head clear of it, the neck not
+    # in the ground)
+    return (abs(helm[0]) * 4 + max(0, 0.8 - rest) * 6 + max(0, -0.3 - neck) * 4
+            + (0 if helm[1] in ('helm_top', 'helm_ridge') else 3))
+SLAM_N, SLAM_N2, SLAM_H = min(((n, n2, h) for n in range(40, 101, 5) for n2 in range(-100, 1, 5) for h in range(-180, -99, 5)),
+                              key=lambda nh: slam_score(nh) + abs(nh[0]) * 0.002)    # (no higher than it need rear)
+SLAM = slam_pose(SLAM_N, SLAM_N2, SLAM_H)
+SLAM_AT = where(m, 'helmet', (0, 9.9, -22.3), SLAM)      # (where the top of its helmet strikes)
 material('dust', lambda: flat('dust', (150, 132, 104), [(126, 110, 86), (176, 160, 130)], 3, 100))
 material('goo_bit', lambda: flat('goo_bit', (190, 240, 120), [(170, 226, 100)], 2, 40))
 def fly(bits_, t0, t1, out=1.6, up=4, drop=None):
@@ -131,12 +167,12 @@ def shake(t0, n=6, amp=0.6, step=0.05):
 
 # -- creeps along ----------------------------------------------------------------------------------------
 CREEP = 4.8
-creep = {'body@': keys(0, (0, 0, 0), CREEP, (0, 0, -14)),
+creep = {'snail@': keys(0, (0, 0, 0), CREEP, (0, 0, -14)),
          'tail@': [(k * 0.4, (0, 0, -0.8 if k % 2 else 0)) for k in range(13)],
          'shell': [(k * 0.4, (2 if k % 2 else 0, 0, 0)) for k in range(13)],
          'neck': [(k * 0.8, (20 if k % 2 else 16, 0, 0)) for k in range(7)],
-         'eye_r': keys(0, EYES_REST['eye_r'], 1.6, (34, -36, 0), 3.2, (22, -8, 0), CREEP, EYES_REST['eye_r']),
-         'eye_l': keys(0, EYES_REST['eye_l'], 1.6, (22, 10, 0), 3.2, (34, 34, 0), CREEP, EYES_REST['eye_l'])}
+         'eye_r': keys(0, EYES_REST['eye_r'], 1.6, (34, -62, 0), 3.2, (20, -34, 0), CREEP, EYES_REST['eye_r']),
+         'eye_l': keys(0, EYES_REST['eye_l'], 1.6, (20, 34, 0), 3.2, (34, 62, 0), CREEP, EYES_REST['eye_l'])}
 
 # -- the tremor, and the bats of its cave ------------------------------------------------------------------
 BATS = [((-10, 30, -8), 0.0), ((9, 36, 2), 1.3), ((2, 26, -24), 2.6)]
@@ -155,11 +191,20 @@ for i, (at, ph) in enumerate(BATS):
         b + '_wing_r': [(k * 0.1, (0, 0, -40 if k % 2 else 30)) for k in range(23)] + keys(2.4, (0, 0, -10), TREMOR, (0, 0, -10)),
         b + '_wing_l': [(k * 0.1, (0, 0, 40 if k % 2 else -30)) for k in range(23)] + keys(2.4, (0, 0, 10), TREMOR, (0, 0, 10))})
 _, DUST = bits(m, 'dust', 'dust', (SLAM_AT[0], 0.6, SLAM_AT[2]), 10, 1.0, 4.0)
-tremor = merge(tremor, {
-    'neck': keys(0, (16, 0, 0), 1.0, (16, 0, 0), 1.8, (56, 0, 0), 2.15, (SLAM_N, 0, 0), 2.6, (SLAM_N, 0, 0), 3.2, (16, 0, 0),
-                 4.2, (16, 0, 0), 4.6, (SLAM_N, 0, 0), 5.0, (SLAM_N, 0, 0), 5.6, (16, 0, 0)),
-    'head': keys(0, (-8, 0, 0), 1.0, (-8, 0, 0), 1.8, (10, 0, 0), 2.15, (-34, 0, 0), 2.6, (-34, 0, 0), 3.2, (-8, 0, 0),
-                 4.2, (-8, 0, 0), 4.6, (-34, 0, 0), 5.0, (-34, 0, 0), 5.6, (-8, 0, 0)),
+def slam(t_up, t_hit, t_back, t_rest):
+    """Its rearing (from t_up), its slam (at t_hit), its head held to the ground until t_back, and up again by
+    t_rest: neck, head, and its eyes and feelers folded under the brim the while."""
+    out = {'neck': keys(t_up, (16, 0, 0), t_hit - 0.35, (56, 0, 0), t_hit, (SLAM_N, 0, 0), t_back, (SLAM_N, 0, 0), t_rest, (16, 0, 0)),
+           'neck2': keys(t_up, (-8, 0, 0), t_hit - 0.35, (10, 0, 0), t_hit, (SLAM_N2, 0, 0), t_back, (SLAM_N2, 0, 0), t_rest, (-8, 0, 0)),
+           'head': keys(t_up, (-8, 0, 0), t_hit - 0.35, (10, 0, 0), t_hit, (SLAM_H, 0, 0), t_back, (SLAM_H, 0, 0), t_rest, (-8, 0, 0))}
+    rest = dict(EYES_REST, **FEELERS)
+    for b, r in EYES_FOLD.items():
+        out[b] = keys(t_up, rest[b], t_hit - 0.35, r, t_back, r, t_rest, rest[b])
+    return out
+SLAMS = merge(slam(1.0, 2.15, 2.6, 3.2), slam(4.2, 4.6, 5.0, 5.6))
+for b in list(SLAMS):
+    SLAMS[b] = [(0, SLAMS[b][0][1])] + SLAMS[b]
+tremor = merge(tremor, SLAMS, {
     'shell': keys(0, (0, 0, 0), 1.8, (-6, 0, 0), 2.15, (4, 0, 0), 2.6, (0, 0, 0)),
     'root@': keys(0, (0, 0, 0), 2.14, (0, 0, 0)) + shake(2.15, 8, 0.8),
     'prop_dust#': shown((2.15, 3.4), length=TREMOR)}, fly(DUST, 2.15, 3.2, 2.2, 5))
@@ -174,38 +219,66 @@ unseen = {'prop_passer#': shown((0, UNSEEN), length=UNSEEN), 'prop_passer@': key
           'prop_passer_arm_l': [(k * 0.35, 20 if k % 2 else -20) for k in range(18)],
           'prop_passer_head': keys(0, 0, 2.4, 0, 2.8, (0, -50, 0), 3.6, (0, -50, 0), 4.0, 0),
           # (its eyes go the other way, and its head with them: it sees little)
-          'eye_r': keys(0, EYES_REST['eye_r'], 1.2, (30, 30, 0), 3.0, (22, 50, 0), 4.6, (34, 10, 0), UNSEEN, EYES_REST['eye_r']),
-          'eye_l': keys(0, EYES_REST['eye_l'], 1.2, (30, 60, 0), 3.0, (24, 70, 0), 4.6, (30, 40, 0), UNSEEN, EYES_REST['eye_l']),
+          'eye_r': keys(0, EYES_REST['eye_r'], 1.2, (30, -32, 0), 3.0, (22, -30, 0), 4.6, (34, -36, 0), UNSEEN, EYES_REST['eye_r']),
+          'eye_l': keys(0, EYES_REST['eye_l'], 1.2, (30, 70, 0), 3.0, (24, 80, 0), 4.6, (30, 62, 0), UNSEEN, EYES_REST['eye_l']),
           'neck': keys(0, (16, 0, 0), 1.5, (16, 24, 0), 4.5, (16, 30, 0), UNSEEN, (16, 0, 0))}
 
-# -- smothers: it rears up over one who comes too near, and falls on them --------------------------------------
-SMOTHER = 7.0
+# -- smothers: one comes too near; its tremor throws them down, and it creeps over them and smothers them ---------
+SMOTHER = 8.0
 person(m, 'victim', (0, 0, -60), yaw=180)
 _, GOO = bits(m, 'goo', 'goo_bit', (0, 1, -44), 8, 0.9, 3.0)
+_, DUST2 = bits(m, 'dust2', 'dust', (SLAM_AT[0], 0.6, SLAM_AT[2]), 8, 1.0, 4.0, seed=2)
 smother = merge({
     'prop_victim#': shown((0, SMOTHER), length=SMOTHER),
-    'prop_victim@': keys(0, (0, 0, 0), 1.6, (0, 0, 20), 2.9, (0, 0, 20)),
+    'prop_victim@': keys(0, (0, 0, 0), 1.6, (0, 0, 20)),
     'prop_victim_leg_r': keys(0, 0, 0.4, 28, 0.8, -28, 1.2, 28, 1.6, 0), 'prop_victim_leg_l': keys(0, 0, 0.4, -28, 0.8, 28, 1.2, -28, 1.6, 0),
-    'prop_victim': keys(0, (0, 180, 0), 2.9, (0, 180, 0), 3.3, (86, 180, 0), SMOTHER, (86, 180, 0)),
-    'prop_victim_arm_r': keys(0, 0, 2.6, 0, 2.9, 150, 3.6, 120, 4.0, 160, 4.4, 110, 5.2, 40, SMOTHER, 40),
-    'prop_victim_arm_l': keys(0, 0, 2.6, 0, 2.9, 150, 3.8, 110, 4.2, 150, 4.6, 120, 5.4, 30, SMOTHER, 30),
-    'prop_victim_head': keys(0, 0, 2.0, (-20, 0, 0), 2.9, (-30, 0, 0), 4.0, (0, 30, 0), 4.4, (0, -30, 0), 5.4, 0),
-    'body@': keys(0, (0, 0, 0), 2.0, (0, 0, 0), 3.1, (0, 0, -12), 3.6, (0, 0, -26), SMOTHER, (0, 0, -26)),
-    # (it rears up, all its front off the ground, high over them)
-    'neck': keys(0, (16, 0, 0), 1.6, (16, 0, 0), 2.6, (62, 0, 0), 3.1, (-6, 0, 0), 3.6, (-14, 0, 0), SMOTHER, (-14, 0, 0)),
-    'head': keys(0, (-8, 0, 0), 2.6, (34, 0, 0), 3.1, (-20, 0, 0), 3.6, (-24, 0, 0), SMOTHER, (-24, 0, 0)),
-    'body': keys(0, (0, 0, 0), 1.6, (0, 0, 0), 2.6, (24, 0, 0), 3.1, (0, 0, 0)),
-    'shell': keys(0, (0, 0, 0), 2.6, (-8, 0, 0), 3.4, (6, 0, 0), 4.0, (0, 0, 0)),
-    'tail@': [(4.0 + k * 0.5, (0, 0, -0.8 if k % 2 else 0)) for k in range(7)],
-    'prop_goo#': shown((3.6, SMOTHER), length=SMOTHER)}, fly(GOO, 3.6, 4.2, 1.2, 2))
+    # (the tremor: they stagger and fall, and lie there)
+    'prop_victim': keys(0, (0, 180, 0), 2.3, (0, 180, 0), 2.45, (-8, 180, 10), 2.6, (6, 180, -10), 2.95, (86, 180, 0), SMOTHER, (86, 180, 0)),
+    'prop_victim_arm_r': keys(0, 0, 2.3, 0, 2.5, 120, 2.95, 150, 3.8, 140, 5.4, 150, 5.8, 110, 6.2, 160, 6.6, 110, 7.2, 40, SMOTHER, 40),
+    'prop_victim_arm_l': keys(0, 0, 2.3, 0, 2.5, 120, 2.95, 150, 3.8, 140, 5.4, 150, 6.0, 110, 6.4, 150, 6.8, 120, 7.4, 30, SMOTHER, 30),
+    'prop_victim_head': keys(0, 0, 1.6, (-20, 0, 0), 2.95, (-30, 0, 0), 5.5, (-30, 0, 0), 6.0, (0, 30, 0), 6.4, (0, -30, 0), 7.4, 0),
+    'root@': keys(0, (0, 0, 0), 2.29, (0, 0, 0)) + shake(2.3, 8, 0.8),
+    'prop_dust2#': shown((2.3, 3.4), length=SMOTHER)},
+    slam(1.6, 2.3, 2.7, 3.2), fly(DUST2, 2.3, 3.2, 2.2, 5), {
+    # (it creeps up to them, rears up over them, and falls on them)
+    'snail@': keys(0, (0, 0, 0), 3.2, (0, 0, 0), 4.6, (0, 0, -12), 5.1, (0, 0, -20), 5.5, (0, 0, -26), SMOTHER, (0, 0, -26)),
+    'snail': keys(0, (0, 0, 0), 4.6, (0, 0, 0), 5.1, (22, 0, 0), 5.5, (0, 0, 0)),
+    'shell': keys(0, (0, 0, 0), 5.1, (-8, 0, 0), 5.8, (6, 0, 0), 6.4, (0, 0, 0)),
+    'tail@': [(5.6 + k * 0.5, (0, 0, -0.8 if k % 2 else 0)) for k in range(5)],
+    'prop_goo#': shown((5.5, SMOTHER), length=SMOTHER)}, fly(GOO, 5.5, 6.1, 1.2, 2))
+for b, k in (('neck', keys(3.2, (16, 0, 0), 4.6, (16, 0, 0), 5.1, (62, 0, 0), 5.5, (-14, 0, 0), SMOTHER, (-14, 0, 0))),
+             ('head', keys(3.2, (-8, 0, 0), 4.6, (-8, 0, 0), 5.1, (34, 0, 0), 5.5, (-24, 0, 0), SMOTHER, (-24, 0, 0)))):
+    smother[b] = sorted(smother[b] + k, key=lambda kv: kv[0])
+
+# -- hides: frightened, it folds all of itself into its shell, and after a while comes out again ----------------------
+INSIDE_AT, INSIDE = (0, 1, 7), 0.3        # (where its body goes, and how small, to be wholly in its shell; the shell
+SHELL_DOWN = (0, -4, 0)                   #  let down to the ground over it)
+def fold(t0, t1, t2=None, t3=None):
+    """Into its shell, from t0 to t1 (and out again, from t2 to t3)."""
+    out = {'body#': keys(t0, 1, t1, INSIDE), 'body@': keys(t0, (0, 0, 0), t1, INSIDE_AT),
+           'shell@': keys(t0, (0, 0, 0), t1, SHELL_DOWN)}
+    for b, r in EYES_FOLD.items():
+        out[b] = keys(t0 - 0.15, dict(EYES_REST, **FEELERS)[b], t0, r)
+    if t2 is not None:
+        out['body#'] += keys(t2, INSIDE, t3, 1); out['body@'] += keys(t2, INSIDE_AT, t3, (0, 0, 0))
+        out['shell@'] += keys(t2, SHELL_DOWN, t3, (0, 0, 0))
+        for b, r in EYES_FOLD.items():
+            out[b] += keys(t3, r, t3 + 0.25, dict(EYES_REST, **FEELERS)[b])
+    for b in out: out[b] = [(0, out[b][0][1])] + out[b]
+    return out
+HIDE = 6.4
+hide = merge(fold(0.8, 1.15, 3.8, 4.4), {
+    'shell': keys(0, (0, 0, 0), 1.2, (0, 0, 0), 1.3, (0, 0, -4), 1.45, (0, 0, 3), 1.6, (0, 0, 0), 3.0, (0, 0, 0), 3.15, (0, 0, 2), 3.3, (0, 0, 0)),
+    'eye_r': keys(4.65, EYES_REST['eye_r'], 5.1, (34, -64, 0), 5.6, (20, -34, 0), HIDE, EYES_REST['eye_r']),
+    'eye_l': keys(4.65, EYES_REST['eye_l'], 5.2, (20, 34, 0), 5.7, (34, 64, 0), HIDE, EYES_REST['eye_l'])})
 
 # -- its shell broken: it folds in when struck, but struck and struck again the shell breaks ------------------
 SHELL = 6.4
 person(m, 'fighter', (-30, 0, 4), yaw=-90)
 sword(m, 'sword', 'prop_fighter_arm_r', (-30, 12, 10))
-_, SHARDS = bits(m, 'shards', 'shell', (0, 15, 4.5), 10, 2.2, 6.0)
-_, CRACKS = bits(m, 'chips', 'shell_rim', (-3.6, 15, 4.5), 5, 0.8, 2.0)
-_, SPLAT = bits(m, 'splat', 'goo_bit', (0, 7, 4), 7, 0.9, 3.0)
+_, SHARDS = bits(m, 'shards', 'shell', (0, 11, 3), 12, 2.4, 7.0)
+_, CRACKS = bits(m, 'chips', 'shell_rim', (-4.6, 11, 3), 5, 0.8, 2.0)
+_, SPLAT = bits(m, 'splat', 'goo_bit', (0, 4, 0), 7, 0.9, 3.0)
 HITS = (1.0, 2.2, 2.9, 3.6, 4.3)
 arm = keys(0, 0, 0.6, 0)
 for h in HITS: arm += keys(h - 0.35, 190, h, 40, h + 0.2, 40)
@@ -217,25 +290,23 @@ shell_broken = merge({
     'prop_fighter@': keys(0, (0, 0, 0), 0.6, (8, 0, 0)),
     'prop_fighter_leg_r': keys(0, 0, 0.3, 26, 0.6, 0), 'prop_fighter_leg_l': keys(0, 0, 0.3, -26, 0.6, 0),
     'prop_fighter_arm_r': arm, 'prop_fighter_arm_l': keys(0, 0, 0.6, (30, 0, -20), SHELL, (30, 0, -20)),
-    # (struck once, it folds into its shell)
-    'neck@': keys(0, (0, 0, 0), 1.1, (0, 0, 0), 1.6, (0, -1, 6), 4.4, (0, -1, 6), 5.0, (0, -1, 4)),
-    'neck': keys(0, (16, 0, 0), 1.1, (16, 0, 0), 1.6, (-8, 0, 0), 4.4, (-8, 0, 0), 5.0, (24, 0, 0), 5.5, (-30, 0, 0), SHELL, (-30, 0, 0)),
-    'eye_r': keys(0, EYES_REST['eye_r'], 1.1, EYES_REST['eye_r'], 1.4, (-30, -22, 0), 4.4, (-30, -22, 0), 5.0, (40, -40, 0), 5.6, (-20, -22, 0)),
-    'eye_l': keys(0, EYES_REST['eye_l'], 1.1, EYES_REST['eye_l'], 1.4, (-30, 22, 0), 4.4, (-30, 22, 0), 5.0, (40, 40, 0), 5.6, (-20, 22, 0)),
+    # (struck once, it folds into its shell; the shell broken, there it is, bare, and it is cut)
+    'neck': keys(0, (16, 0, 0), 4.6, (16, 0, 0), 5.0, (30, 0, 0), 5.5, (-30, 0, 0), SHELL, (-30, 0, 0)),
     'shell': wob, 'shell#': shown((0, 4.3), length=SHELL),
     'prop_chips#': shown((2.9, 4.3), length=SHELL), 'prop_shards#': shown((4.3, SHELL), length=SHELL),
     'prop_splat#': shown((5.5, SHELL), length=SHELL),
-    'body@': keys(0, (0, 0, 0), 5.5, (0, 0, 0), 5.8, (0, -0.8, 0))},
+    'snail@': keys(0, (0, 0, 0), 5.5, (0, 0, 0), 5.8, (0, -0.8, 0))},
+    fold(1.1, 1.45, 4.3, 4.6),
     fly(CRACKS, 2.9, 3.3, 1.4, 2), fly(SHARDS, 4.3, 4.9, 1.8, 6), fly(SPLAT, 5.5, 5.9, 1.3, 2))
 
 m.save({
     # it breathes; its eyes look about, slowly, as it sees little
     'idle': ('loop', 3.0, {
         'neck': [(0, (16, 0, 0)), (1.5, (13, 0, 0)), (3.0, (16, 0, 0))],
-        'eye_r': [(0, (28, -22, 0)), (1.0, (34, -36, 0)), (2.0, (22, -10, 0)), (3.0, (28, -22, 0))],
-        'eye_l': [(0, (28, 22, 0)), (1.2, (22, 10, 0)), (2.2, (34, 34, 0)), (3.0, (28, 22, 0))],
+        'eye_r': [(0, (28, -22, 0)), (1.0, (34, -62, 0)), (2.0, (20, -34, 0)), (3.0, (28, -22, 0))],
+        'eye_l': [(0, (28, 22, 0)), (1.2, (20, 34, 0)), (2.2, (34, 62, 0)), (3.0, (28, 22, 0))],
         'shell@': [(0, (0, 0, 0)), (1.5, (0, 0.2, 0)), (3.0, (0, 0, 0))]}),
     'creep': ('loop', CREEP, creep), 'tremor': ('loop', TREMOR, tremor), 'unseen': ('loop', UNSEEN, unseen),
-    'smother': ('loop', SMOTHER, smother), 'shell_broken': ('loop', SHELL, shell_broken)})
-if os.environ.get('SHOW'): print('slam at', SLAM_AT, SLAM_N)
+    'smother': ('loop', SMOTHER, smother), 'hide': ('loop', HIDE, hide), 'shell_broken': ('loop', SHELL, shell_broken)})
+if os.environ.get('SHOW'): print('slam at', SLAM_AT, SLAM_N, SLAM_N2, SLAM_H, round(slam_score((SLAM_N, SLAM_N2, SLAM_H)), 2))
 print('Made', ['cochlea_biloricata'])
