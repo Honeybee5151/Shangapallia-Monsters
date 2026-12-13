@@ -7,6 +7,9 @@ Builds the Shangapallia Monsters retro pixel-art interactive 3D Bestiary book fr
 Usage:
   python build.py                     # rebuilds index.html in this repo
   python build.py --out <path.html>   # also writes a copy (e.g. side-pane artifact)
+  python build.py --book creatures --site <path.html>
+                                      # another book of the same kind, from creatures.json (its title and
+                                      # author in it): Creatures, by Sevgi
 """
 
 from __future__ import annotations
@@ -333,13 +336,13 @@ def bake_bbmodel(bb_path: Path, tex_pool: list[str], tex_index: dict[str, int]) 
     }
 
 
-def build_payload() -> dict[str, Any]:
-    raw = json.loads(DATA_FILE.read_text(encoding="utf-8"))
+def build_payload(data_file: Path = DATA_FILE) -> dict[str, Any]:
+    raw = json.loads(data_file.read_text(encoding="utf-8"))
     tex_pool: list[str] = []
     tex_index: dict[str, int] = {}
     out_monsters: list[dict[str, Any]] = []
 
-    for m in raw.get("monsters", []):
+    for m in raw.get("monsters", raw.get("creatures", [])):
         entry = dict(m)
         model_rel = entry.get("model", "")
         model_baked = None
@@ -354,6 +357,8 @@ def build_payload() -> dict[str, Any]:
 
     return {
         "title": raw.get("title", "Shangapallia Monsters"),
+        "book": raw.get("book", "Monsters"),
+        "author": raw.get("author", "Shangapallia"),
         "subtitle": raw.get("subtitle", "A Field Bestiary of the Realm"),
         "preface": raw.get("preface", ""),
         "textures": tex_pool,
@@ -366,7 +371,7 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Shangapallia Monsters</title>
+  <title>__PAGE_TITLE__</title>
   <style>
     *, *::before, *::after { box-sizing: border-box; }
     html, body { margin: 0; padding: 0; }
@@ -792,9 +797,9 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
     <section id="cover-view" class="cover-view">
       <div class="cover-frame">
         <p class="cover-kicker">Fantasy48</p>
-        <h1 class="cover-title">Monsters</h1>
+        <h1 class="cover-title">__BOOK_NAME__</h1>
         <hr class="cover-rule" />
-        <p class="cover-author">by Shangapallia</p>
+        <p class="cover-author">by __BOOK_AUTHOR__</p>
       </div>
     </section>
 
@@ -1367,7 +1372,7 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
       if (filtered.length === 0) {
         btnPrev.disabled = true;
         btnNext.disabled = true;
-        document.getElementById('m-name').textContent = BOOK.monsters.length === 0 ? 'Monsters' : 'No Match';
+        document.getElementById('m-name').textContent = BOOK.monsters.length === 0 ? BOOK.book : 'No Match';
         factsScroll.innerHTML = '<div class="blank-dash">—</div>';
         document.getElementById('page-num').textContent = '';
         document.getElementById('folio-num').textContent = '0 / 0';
@@ -1464,8 +1469,12 @@ def render_html(payload: dict[str, Any], artifact_mode: bool, home_href: str | N
     data_json = json.dumps(payload, separators=(",", ":")).replace("</", "<\\/")
     body_bg = "var(--background)" if artifact_mode else "#1c1916"
     home_html = f'<a class="home-link-tr" href="{home_href}">← Home</a>' if home_href else ""
+    esc = lambda t: str(t).replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")
     return (
         HTML_TEMPLATE
+        .replace("__PAGE_TITLE__", esc(payload["title"]))
+        .replace("__BOOK_NAME__", esc(payload["book"]))
+        .replace("__BOOK_AUTHOR__", esc(payload["author"]))
         .replace("__BODY_BG__", body_bg)
         .replace("__HOME_LINK__", home_html)
         .replace("__BOOK_DATA_JSON__", data_json)
@@ -1474,14 +1483,17 @@ def render_html(payload: dict[str, Any], artifact_mode: bool, home_href: str | N
 
 def main() -> None:
     MODELS_DIR.mkdir(parents=True, exist_ok=True)
-    payload = build_payload()
-
-    web_out = REPO_DIR / "index.html"
-    web_html = render_html(payload, artifact_mode=False)
-    web_out.write_text(web_html, encoding="utf-8")
-    print(f"Built {web_out} ({len(web_html) // 1024} KB) — {len(payload['monsters'])} monster(s)")
-
     args = sys.argv[1:]
+    # (another book of the same kind: its entries from <book>.json; this repo's own index.html is the monsters')
+    book = args[args.index("--book") + 1] if "--book" in args and args.index("--book") + 1 < len(args) else None
+    payload = build_payload(REPO_DIR / f"{book}.json" if book else DATA_FILE)
+
+    if not book:
+        web_out = REPO_DIR / "index.html"
+        web_html = render_html(payload, artifact_mode=False)
+        web_out.write_text(web_html, encoding="utf-8")
+        print(f"Built {web_out} ({len(web_html) // 1024} KB) — {len(payload['monsters'])} monster(s)")
+
     if "--out" in args:
         idx = args.index("--out")
         if idx + 1 < len(args):

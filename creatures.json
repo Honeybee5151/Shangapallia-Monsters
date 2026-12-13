@@ -1,0 +1,54 @@
+{
+  "title": "Creatures",
+  "book": "Creatures",
+  "author": "Sevgi",
+  "creatures": [
+    {
+      "id": "cave_bat",
+      "name": "Cave bat",
+      "model": "models/cave_bat.bbmodel",
+      "text": "It is a bat-like creature that lives in caves, especially large underground caverns and lush caves. It has dark grey fur, big ears, wide wings and small glowing blue markings on its body. It uses echolocation to navigate in the dark, find food and communicate with others of its kind.\n\nThey usually live in groups and hang upside down from cave ceilings during the day. They're peaceful creatures and won't attack players. They're actually quite curious, and might approach players just to investigate them.\n\nTheir diet mainly consists of insects, cave spiders, glow berries and other small fruits. They also help the underground ecosystem by pollinating plants and controlling insect populations.\n\nThey could be really useful to players. If you gain their trust by feeding them glow berries, they might follow you around caves. They could also help you find unexplored tunnels, underground lakes and certain rare structures, and if hostile mobs are nearby, they might make warning sounds to alert you.\n\nA baby would be smaller and fluffier, usually staying close to its mother until its wings develop.\n\nThey are interesting creatures that sometimes even help the player, and they would add a little more life to the underground world.",
+      "behaviors": [
+        {
+          "name": "Flies",
+          "animation": "idle",
+          "description": "It flies through the dark on its wide wings."
+        },
+        {
+          "name": "By day",
+          "animation": "hang",
+          "zoom": 1.1,
+          "lift": 0.15,
+          "description": "During the day it hangs upside down from the cave ceiling, its baby close to it.",
+          "yaw": 3.6,
+          "pitch": 0.0
+        },
+        {
+          "name": "Echolocation",
+          "animation": "echo",
+          "description": "It calls into the dark, and listens for the echo to find its way, its food and its kind.",
+          "zoom": 1.6,
+          "yaw": 4.2,
+          "pitch": 0.2,
+          "focus": [
+            0,
+            -8
+          ]
+        },
+        {
+          "name": "Glow berries",
+          "animation": "berries",
+          "zoom": 2.2,
+          "lift": 0.6,
+          "yaw": 4.0,
+          "pitch": 0.25,
+          "description": "Feed it glow berries to gain its trust, and it might follow you around the caves.",
+          "focus": [
+            0,
+            -20
+          ]
+        }
+      ]
+    }
+  ]
+}
