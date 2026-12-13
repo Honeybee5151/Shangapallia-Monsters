@@ -152,11 +152,13 @@ hunt = merge(
 
 # -- by day: it keeps to its rock -------------------------------------------------------------------------
 DAY = 5.0
+# (when it looks out, its mouth shut and its head bowed: only the round top of its head is seen in the hole)
+PEEK = dict(STRAIGHT); PEEK['head'] = (-85, 0, 0)
 day = merge(
-    segs_at([(0, REST), (0.5, STRAIGHT), (4.4, STRAIGHT), (DAY, REST)]),
-    {'worm@': keys(0, (0, 0, 0), 0.5, (0, 0, 0), 1.1, (0, 0, 24), 2.0, (0, 0, 24), 2.4, (0, 0, 20.5), 2.6, (0, 0, 20.8),
-                   2.8, (0, 0, 20.3), 3.0, (0, 0, 24), 4.2, (0, 0, 24), 4.8, (0, 0, 0)),
-     'jaw_top': keys(0, -32, 0.5, -10, 4.4, -10, DAY, -32), 'jaw_bot': keys(0, 36, 0.5, 10, 4.4, 10, DAY, 36),
+    segs_at([(0, REST), (0.5, PEEK), (4.4, PEEK), (DAY, REST)]),
+    {'worm@': keys(0, (0, 0, 0), 0.5, (0, 0, 0), 1.1, (0, 0, 24), 2.0, (0, 0, 24), 2.4, (0, 0, 18.6), 2.6, (0, 0, 19.0),
+                   2.8, (0, 0, 18.4), 3.0, (0, 0, 24), 4.2, (0, 0, 24), 4.8, (0, 0, 0)),
+     'jaw_top': keys(0, -32, 0.5, 0, 4.4, 0, DAY, -32), 'jaw_bot': keys(0, 36, 0.5, 0, 4.4, 0, DAY, 36),
      'eyes#': keys(0, 1, 0.4, 0, 4.6, 0, DAY, 1)})
 
 # -- by night: it creeps out to one asleep on the grass, and bites -----------------------------------------
