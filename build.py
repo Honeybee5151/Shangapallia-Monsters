@@ -469,12 +469,15 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
       border-bottom: 2px solid #44382a;
     }
 
-    /* ---- Mounted Field Photograph (Left Page Top) ---- */
+    /* ---- Mounted Field Photograph (Left Page Full Showcase) ---- */
     .photo-frame {
       position: relative;
       width: 100%;
-      margin: 0 0 18px;
-      padding: 9px 9px 12px;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      margin: 0;
+      padding: 10px 10px 14px;
       background: #faf6ec;
       border: 2px solid #aba089;
       box-shadow: 3px 4px 0 rgba(36, 28, 18, 0.22);
@@ -483,7 +486,8 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
     .photo-stage {
       position: relative;
       width: 100%;
-      height: 310px;
+      flex: 1;
+      min-height: 485px;
       background: #cfc6b2;
       border: 2px solid #8a7f6a;
       box-shadow: inset 0 0 28px rgba(42, 32, 20, 0.22);
@@ -512,14 +516,7 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
     }
     .hidden { display: none !important; }
 
-    /* ---- Behavior (Left Page Bottom) & Facts (Right Page Full Height) ---- */
-    .behavior-col {
-      display: flex;
-      flex-direction: column;
-      height: 215px;
-      min-width: 0;
-    }
-
+    /* ---- Facts (Right Page Full Height) ---- */
     .notes-col {
       display: flex;
       flex-direction: column;
@@ -754,8 +751,7 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
       .spread-pages::after { display: none; }
       .page-left, .page-right { padding: 20px 18px 14px; }
       .page-left { border-bottom: 1px solid #b5a78c; }
-      .photo-stage { height: 260px; }
-      .behavior-col { height: 150px; }
+      .photo-stage { min-height: 280px; height: 280px; }
       .notes-col { height: 320px; }
       .paper-footer { padding: 12px 18px 16px; }
     }
@@ -776,7 +772,7 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
     </section>
 
     <div id="spread-pages" class="spread-pages hidden">
-      <!-- LEFT PAGE: Name + Large 3D Specimen Photo + Attacks -->
+      <!-- LEFT PAGE: Name + Full Mounted 3D Specimen Photo -->
       <div class="page-left">
         <h1 id="m-name" class="page-title">Unwritten Page</h1>
 
@@ -786,18 +782,6 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
             <div id="photo-empty" class="photo-empty">No specimen yet.</div>
           </div>
         </figure>
-
-        <section class="behavior-col">
-          <h2 class="col-heading">Behavior</h2>
-          <div class="scroll-shell">
-            <div id="behavior-scroll" class="scroll-body"></div>
-            <div class="pixel-slider" data-for="behavior-scroll">
-              <button class="ps-arrow up" aria-label="Scroll behavior up">▲</button>
-              <div class="ps-track"><div class="ps-thumb"></div></div>
-              <button class="ps-arrow down" aria-label="Scroll behavior down">▼</button>
-            </div>
-          </div>
-        </section>
       </div>
 
       <!-- RIGHT PAGE: Full-Height Facts & Field Entry -->
@@ -1300,7 +1284,6 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
       const btnPrev = document.getElementById('btn-prev');
       const btnNext = document.getElementById('btn-next');
       const emptyEl = document.getElementById('photo-empty');
-      const behaviorScroll = document.getElementById('behavior-scroll');
       const factsScroll = document.getElementById('facts-scroll');
 
       // Front Page (Single-Page Cover)
@@ -1319,14 +1302,12 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
       coverEl.classList.add('hidden');
       spreadEl.classList.remove('hidden');
       stage.resize();
-      behaviorScroll.scrollTop = 0;
       factsScroll.scrollTop = 0;
 
       if (filtered.length === 0) {
         btnPrev.disabled = true;
         btnNext.disabled = true;
         document.getElementById('m-name').textContent = BOOK.monsters.length === 0 ? 'Monsters' : 'No Match';
-        behaviorScroll.innerHTML = '<div class="blank-dash">—</div>';
         factsScroll.innerHTML = '<div class="blank-dash">—</div>';
         document.getElementById('page-num').textContent = '';
         document.getElementById('folio-num').textContent = '0 / 0';
@@ -1351,21 +1332,6 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
       } else {
         emptyEl.classList.remove('hidden');
         stage.loadModel(null);
-      }
-
-      // Behavior (read-only while animations are paused)
-      const behaviors = m.behaviors || m.attacks || [];
-      if (behaviors.length === 0) {
-        behaviorScroll.innerHTML = '<div class="blank-dash">—</div>';
-      } else {
-        behaviorScroll.innerHTML = behaviors.map((b, idx) => {
-          const name = typeof b === 'string' ? b : (b.name || 'Behavior');
-          const desc = typeof b === 'string' ? '' : (b.description || '');
-          return `<div class="behavior-entry">
-            <span class="behavior-name">• ${esc(name)}</span>
-            ${desc ? `<span class="behavior-desc">${esc(desc)}</span>` : ''}
-          </div>`;
-        }).join('');
       }
 
       // Notes / Text
