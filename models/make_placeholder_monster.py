@@ -287,104 +287,105 @@ def build_bbmodel() -> dict:
     STRAND = uv_box(66, 98, 94, 126)
 
     g_root = add_group("root", [0, 0, 0])
-    g_body = add_group("body", [0, 21.5, 0.5])
-    g_hunch = add_group("hunch", [0, 32.0, 0.5])
-    g_head = add_group("head", [0, 34.5, -5.5])
-    g_leg_l = add_group("leg_l", [-2.2, 21.5, 0.5])
-    g_leg_r = add_group("leg_r", [2.2, 21.5, 0.5])
-    g_arm_l = add_group("arm_l", [-4.5, 34.8, -1.6])
-    g_arm_r = add_group("arm_r", [4.5, 34.8, -1.6])
+    g_body = add_group("body", [0, 20.5, 4.5])
+    g_hunch = add_group("hunch", [0, 30.0, 0.5])
+    g_head = add_group("head", [0, 29.0, -8.0])
+    g_leg_l = add_group("leg_l", [-2.2, 20.5, 4.5])
+    g_leg_r = add_group("leg_r", [2.2, 20.5, 4.5])
+    g_arm_l = add_group("arm_l", [-4.5, 29.2, -4.6])
+    g_arm_r = add_group("arm_r", [4.5, 29.2, -4.6])
 
-    # ---- 1. Long, Slender, Stringy-Tendon Legs (y = 0 .. 22) ----
+    # ---- 1. Long, Slender, Gaunt Stooped Legs (slightly bent knees counterbalancing the deep forward hunch!) ----
     def build_leg(side: str, sx: float) -> list[str]:
-        hip = (sx, 21.8, 0.8)
-        knee = (sx, 11.4, -0.3)
-        ankle = (sx, 1.1, 0.6)
+        hip = (sx, 20.6, 5.0)
+        knee = (sx, 11.0, 1.2)
+        ankle = (sx, 1.1, 3.0)
         sign = -1 if sx < 0 else 1
         return [
             add_limb(f"thigh_{side}", knee, hip, 1.1, 1.15, LIMB_STRINGY, pad=0.5),
-            # Taut stringy hamstring cord pulling down behind the knee!
-            add_limb(f"hamstring_{side}", (sx, 10.6, 1.1), (sx, 21.2, 2.0), 0.28, 0.28, TENDON, pad=0.2),
+            add_limb(f"hamstring_{side}", (sx, 10.4, 2.5), (sx, 20.0, 6.2), 0.28, 0.28, TENDON, pad=0.2),
             add_cube(f"knee_{side}", [knee[0] - 1.2, knee[1] - 1.0, knee[2] - 1.2], [knee[0] + 1.2, knee[1] + 1.0, knee[2] + 1.1], TENDON),
-            # Hanging frayed leathery strand off the knee
-            add_limb(f"knee_strand_{side}", (sx + sign * 1.1, 7.6, -0.6), (sx + sign * 1.0, 11.1, -0.4), 0.24, 0.24, STRAND, pad=0.1),
+            add_limb(f"knee_strand_{side}", (sx + sign * 1.1, 7.2, 0.9), (sx + sign * 1.0, 10.7, 1.1), 0.24, 0.24, STRAND, pad=0.1),
             add_limb(f"shin_{side}", ankle, knee, 0.9, 0.95, LIMB_STRINGY, pad=0.5),
-            # Taut Achilles tendon cord behind the gaunt ankle
-            add_limb(f"achilles_{side}", (sx, 1.2, 1.7), (sx, 10.6, 1.0), 0.25, 0.25, STRAND, pad=0.15),
-            add_cube(f"foot_{side}", [sx - 1.15, 0.0, -2.2], [sx + 1.15, 1.45, 2.0], LIMB_STRINGY),
-            add_cube(f"toe_{side}_1", [sx - 1.0, 0.0, -3.2], [sx - 0.2, 0.85, -2.0], TENDON),
-            add_cube(f"toe_{side}_2", [sx + 0.2, 0.0, -3.2], [sx + 1.0, 0.85, -2.0], TENDON),
+            add_limb(f"achilles_{side}", (sx, 1.2, 4.1), (sx, 10.2, 2.4), 0.25, 0.25, STRAND, pad=0.15),
+            add_cube(f"foot_{side}", [sx - 1.15, 0.0, 0.2], [sx + 1.15, 1.45, 4.4], LIMB_STRINGY),
+            add_cube(f"toe_{side}_1", [sx - 1.0, 0.0, -0.8], [sx - 0.2, 0.85, 0.4], TENDON),
+            add_cube(f"toe_{side}_2", [sx + 0.2, 0.0, -0.8], [sx + 1.0, 0.85, 0.4], TENDON),
         ]
 
     leg_l_children = build_leg("l", -2.2)
     leg_r_children = build_leg("r", 2.2)
 
-    # ---- 2. Slender, Long Leathery Torso with Stretched Sinew Cords & Dangling Tendrils ----
+    # ---- 2. Slender, Elongated Torso LEANING Heavily Forward in a Deep Hunched C-Curve ----
     body_children = [
-        add_cube("pelvis", [-3.2, 20.8, -0.8], [3.2, 23.8, 2.2], LIMB_STRINGY),
-        add_limb("waist_lower", (0.0, 23.2, 0.7), (0.0, 29.0, 0.0), 2.35, 1.65, LEATHER, pad=0.6),
-        add_limb("ribcage", (0.0, 28.4, 0.1), (0.0, 34.4, -0.8), 3.15, 2.15, LEATHER, pad=0.8),
-        add_limb("sternum_hollow", (0.0, 28.8, -1.6), (0.0, 33.4, -2.3), 1.5, 0.65, LIMB_STRINGY, pad=0.4),
-        # Stretched stringy sinew cords pulling from ribcage down to the narrow hips (both flanks!)
-        add_limb("rib_cord_l1", (-2.9, 22.6, -0.4), (-3.5, 31.6, -1.2), 0.28, 0.28, TENDON, pad=0.15),
-        add_limb("rib_cord_r1", (2.9, 22.6, -0.4), (3.5, 31.6, -1.2), 0.28, 0.28, TENDON, pad=0.15),
-        add_limb("rib_cord_l2", (-2.7, 23.4, 1.3), (-3.2, 32.8, 1.8), 0.26, 0.26, STRAND, pad=0.15),
-        add_limb("rib_cord_r2", (2.7, 23.4, 1.3), (3.2, 32.8, 1.8), 0.26, 0.26, STRAND, pad=0.15),
-        # Frayed stringy leather tatters hanging softly from beneath the gaunt ribcage
-        add_limb("rib_dangle_l", (-3.1, 23.8, -1.6), (-3.0, 28.6, -1.4), 0.24, 0.24, STRAND, pad=0.1),
-        add_limb("rib_dangle_r", (3.1, 24.4, -1.5), (3.0, 28.6, -1.4), 0.24, 0.24, STRAND, pad=0.1),
-        add_limb("belly_dangle_c", (0.4, 21.8, -1.8), (0.2, 27.6, -1.7), 0.24, 0.24, STRAND, pad=0.1),
+        add_cube("pelvis", [-3.2, 19.6, 3.2], [3.2, 22.8, 6.4], LIMB_STRINGY),
+        # Lower waist leaning forward (~30 deg forward lean!)
+        add_limb("waist_lower", (0.0, 21.8, 4.8), (0.0, 27.6, 1.6), 2.35, 1.65, LEATHER, pad=0.7),
+        # Mid-ribcage curving even further forward (~48 deg stooped lean!)
+        add_limb("ribcage", (0.0, 27.0, 1.8), (0.0, 31.6, -2.8), 3.15, 2.15, LEATHER, pad=0.9),
+        add_limb("sternum_hollow", (0.0, 26.2, 0.4), (0.0, 30.2, -3.4), 1.5, 0.65, LIMB_STRINGY, pad=0.4),
+        # Stretched stringy sinew cords pulling tautly across the bent belly & flanks
+        add_limb("rib_cord_l1", (-2.8, 21.6, 3.4), (-3.4, 29.4, -2.6), 0.28, 0.28, TENDON, pad=0.15),
+        add_limb("rib_cord_r1", (2.8, 21.6, 3.4), (3.4, 29.4, -2.6), 0.28, 0.28, TENDON, pad=0.15),
+        add_limb("rib_cord_l2", (-2.6, 22.6, 5.4), (-3.2, 31.4, 0.2), 0.26, 0.26, STRAND, pad=0.15),
+        add_limb("rib_cord_r2", (2.6, 22.6, 5.4), (3.2, 31.4, 0.2), 0.26, 0.26, STRAND, pad=0.15),
+        # Frayed stringy leather tatters hanging straight down beneath the forward-leaning ribcage!
+        add_limb("rib_dangle_l", (-3.0, 22.8, -1.6), (-3.0, 28.4, -1.5), 0.24, 0.24, STRAND, pad=0.1),
+        add_limb("rib_dangle_r", (3.0, 23.4, -1.5), (3.0, 28.4, -1.5), 0.24, 0.24, STRAND, pad=0.1),
+        add_limb("belly_dangle_c", (0.3, 21.2, 0.2), (0.2, 26.4, 0.3), 0.24, 0.24, STRAND, pad=0.1),
     ]
 
-    # Dramatic HUNCHED BACK wrapped in taut leathery sinew cords & drooping back-strings!
+    # True STOOPED HUNCHED BACK arching steeply forward over the hanging shoulders & low-slung head!
     hunch_children = [
-        add_limb("hunch_lower", (0.0, 32.8, 0.4), (0.0, 38.4, 0.8), 3.85, 3.15, LEATHER, pad=0.8),
-        add_limb("hunch_crest", (0.0, 38.2, 1.2), (0.0, 36.2, -3.8), 3.45, 2.65, LEATHER, pad=0.9),
-        add_cube("hunch_rear_slope", [-3.1, 31.8, 1.4], [3.1, 38.2, 4.4], LIMB_STRINGY, origin=[0, 35.0, 2.9], rot=[-14, 0, 0]),
-        add_cube("shoulder_l", [-5.0, 33.2, -3.4], [-3.2, 36.8, 0.4], LIMB_STRINGY),
-        add_cube("shoulder_r", [3.2, 33.2, -3.4], [5.0, 36.8, 0.4], LIMB_STRINGY),
-        # Protruding spine vertebrae ridges arching up over the hunched leather back
-        add_cube("spine_1", [-0.7, 29.4, 1.5], [0.7, 31.6, 3.1], TENDON, origin=[0, 30.5, 2.3], rot=[-12, 0, 0]),
-        add_cube("spine_2", [-0.8, 32.4, 2.6], [0.8, 34.8, 4.6], TENDON, origin=[0, 33.6, 3.6], rot=[-20, 0, 0]),
-        add_cube("spine_3", [-0.85, 35.4, 2.8], [0.85, 37.8, 4.8], TENDON, origin=[0, 36.6, 3.8], rot=[-32, 0, 0]),
-        add_cube("spine_4", [-0.75, 38.2, 1.2], [0.75, 40.4, 3.4], TENDON, origin=[0, 39.3, 2.3], rot=[-52, 0, 0]),
-        add_cube("spine_5", [-0.65, 38.8, -1.6], [0.65, 40.5, 0.6], TENDON, origin=[0, 39.65, -0.5], rot=[-72, 0, 0]),
-        # Taut stringy leathery back-cords strapping across the hunched shoulders & hanging off the rear hunch!
-        add_limb("hunch_cord_l", (-3.8, 34.6, -2.4), (-2.4, 39.0, 1.8), 0.30, 0.30, TENDON, pad=0.15),
-        add_limb("hunch_cord_r", (3.8, 34.6, -2.4), (2.4, 39.0, 1.8), 0.30, 0.30, TENDON, pad=0.15),
-        add_limb("hunch_hang_l", (-2.6, 26.2, 4.0), (-2.4, 33.4, 3.8), 0.26, 0.26, STRAND, pad=0.1),
-        add_limb("hunch_hang_r", (2.6, 27.0, 4.1), (2.4, 33.4, 3.8), 0.26, 0.26, STRAND, pad=0.1),
-        add_limb("hunch_hang_c", (-0.3, 24.8, 3.8), (0.0, 31.2, 3.5), 0.24, 0.24, STRAND, pad=0.1),
+        # Arched upper back sweeping forward-and-slightly-down into the slumped shoulders
+        add_limb("hunch_arch_rear", (0.0, 29.8, 0.8), (0.0, 33.4, -3.2), 3.65, 2.75, LEATHER, pad=0.9),
+        add_limb("hunch_arch_front", (0.0, 33.4, -2.8), (0.0, 30.8, -7.8), 3.45, 2.45, LEATHER, pad=0.9),
+        # Slumped forward hunched shoulders
+        add_cube("shoulder_l", [-5.0, 28.0, -6.6], [-3.1, 31.8, -2.8], LIMB_STRINGY),
+        add_cube("shoulder_r", [3.1, 28.0, -6.6], [5.0, 31.8, -2.8], LIMB_STRINGY),
+        # Protruding spine vertebrae tracing the entire dramatic leaning C-curve of the hunched back!
+        add_cube("spine_1", [-0.7, 25.0, 3.8], [0.7, 27.2, 5.4], TENDON, origin=[0, 26.1, 4.6], rot=[-28, 0, 0]),
+        add_cube("spine_2", [-0.8, 28.6, 1.6], [0.8, 30.8, 3.5], TENDON, origin=[0, 29.7, 2.55], rot=[-42, 0, 0]),
+        add_cube("spine_3", [-0.85, 31.8, -1.2], [0.85, 34.0, 0.8], TENDON, origin=[0, 32.9, -0.2], rot=[-58, 0, 0]),
+        add_cube("spine_4", [-0.80, 33.4, -4.4], [0.80, 35.4, -2.2], TENDON, origin=[0, 34.4, -3.3], rot=[-78, 0, 0]),
+        add_cube("spine_5", [-0.70, 32.2, -7.2], [0.70, 34.0, -5.0], TENDON, origin=[0, 33.1, -6.1], rot=[-102, 0, 0]),
+        # Stretched taut sinew cords pulling across the hunched back + dangling back-strings!
+        add_limb("hunch_cord_l", (-3.8, 30.0, -5.2), (-2.4, 34.0, -0.8), 0.28, 0.28, TENDON, pad=0.15),
+        add_limb("hunch_cord_r", (3.8, 30.0, -5.2), (2.4, 34.0, -0.8), 0.28, 0.28, TENDON, pad=0.15),
+        add_limb("hunch_hang_l", (-2.6, 23.8, 2.2), (-2.4, 29.8, 1.8), 0.26, 0.26, STRAND, pad=0.1),
+        add_limb("hunch_hang_r", (2.6, 24.4, 2.3), (2.4, 29.8, 1.8), 0.26, 0.26, STRAND, pad=0.1),
+        add_limb("hunch_hang_c", (-0.3, 21.8, 3.2), (0.0, 27.6, 3.0), 0.24, 0.24, STRAND, pad=0.1),
     ]
 
-    # ---- 3. Faceless Leathery Head & Round Ribbed SUCTION APPARATUS with Stringy Tendon Cords ----
+    # ---- 3. Low-Slung Faceless Leathery Head & Round Ribbed SUCTION APPARATUS ----
+    # Jutting forward & slightly low from the stooped hunched shoulders — truly looming & predatory!
     head_children = [
-        add_limb("neck_stalk", (0.0, 35.2, -1.5), (0.0, 34.5, -6.4), 1.7, 1.7, LIMB_STRINGY, pad=0.7),
+        add_limb("neck_stalk", (0.0, 30.6, -5.4), (0.0, 29.0, -10.4), 1.65, 1.65, LIMB_STRINGY, pad=0.7),
         # Stretched neck-sinew strings pulling tautly from chest/hunch forward into the head & throat!
-        add_limb("neck_cord_l", (-2.5, 33.0, -2.4), (-2.2, 33.2, -9.8), 0.28, 0.28, TENDON, pad=0.15),
-        add_limb("neck_cord_r", (2.5, 33.0, -2.4), (2.2, 33.2, -9.8), 0.28, 0.28, TENDON, pad=0.15),
-        add_limb("throat_cord_c", (0.0, 31.4, -2.6), (0.0, 31.8, -11.4), 0.28, 0.28, STRAND, pad=0.15),
+        add_limb("neck_cord_l", (-2.6, 28.6, -5.6), (-2.2, 27.8, -13.6), 0.28, 0.28, TENDON, pad=0.15),
+        add_limb("neck_cord_r", (2.6, 28.6, -5.6), (2.2, 27.8, -13.6), 0.28, 0.28, TENDON, pad=0.15),
+        add_limb("throat_cord_c", (0.0, 26.8, -5.8), (0.0, 26.5, -15.2), 0.28, 0.28, STRAND, pad=0.15),
         # Eyeless taut leathery cranium
-        add_cube("head_cranium", [-2.75, 31.8, -10.0], [2.75, 37.3, -5.0], HEAD),
-        add_cube("head_crown", [-2.25, 37.0, -9.4], [2.25, 38.4, -5.6], HEAD),
-        add_cube("head_back", [-2.35, 32.5, -5.4], [2.35, 36.8, -4.1], LIMB_STRINGY),
+        add_cube("head_cranium", [-2.75, 26.4, -14.0], [2.75, 31.9, -9.0], HEAD),
+        add_cube("head_crown", [-2.25, 31.6, -13.4], [2.25, 33.0, -9.6], HEAD),
+        add_cube("head_back", [-2.35, 27.1, -9.4], [2.35, 31.4, -8.1], LIMB_STRINGY),
 
         # Ribbed leathery bellows throat of the suction apparatus
-        add_cube("suction_bellows_1", [-2.2, 32.2, -11.6], [2.2, 36.6, -9.6], SUCTION_BELL),
-        add_cube("suction_bellows_2", [-2.6, 31.8, -12.8], [2.6, 37.0, -11.2], SUCTION_BELL),
+        add_cube("suction_bellows_1", [-2.2, 26.8, -15.6], [2.2, 31.2, -13.6], SUCTION_BELL),
+        add_cube("suction_bellows_2", [-2.6, 26.4, -16.8], [2.6, 31.6, -15.2], SUCTION_BELL),
         # Taut anchor strings connecting the flared suction rim back to the leathery cranium!
-        add_limb("suction_stay_tl", (-2.3, 37.1, -8.8), (-2.6, 37.3, -13.1), 0.24, 0.24, TENDON, pad=0.1),
-        add_limb("suction_stay_tr", (2.3, 37.1, -8.8), (2.6, 37.3, -13.1), 0.24, 0.24, TENDON, pad=0.1),
-        add_limb("suction_stay_bl", (-2.3, 32.0, -8.8), (-2.6, 31.6, -13.1), 0.24, 0.24, TENDON, pad=0.1),
-        add_limb("suction_stay_br", (2.3, 32.0, -8.8), (2.6, 31.6, -13.1), 0.24, 0.24, TENDON, pad=0.1),
+        add_limb("suction_stay_tl", (-2.3, 31.7, -12.8), (-2.6, 31.9, -17.1), 0.24, 0.24, TENDON, pad=0.1),
+        add_limb("suction_stay_tr", (2.3, 31.7, -12.8), (2.6, 31.9, -17.1), 0.24, 0.24, TENDON, pad=0.1),
+        add_limb("suction_stay_bl", (-2.3, 26.6, -12.8), (-2.6, 26.2, -17.1), 0.24, 0.24, TENDON, pad=0.1),
+        add_limb("suction_stay_br", (2.3, 26.6, -12.8), (2.6, 26.2, -17.1), 0.24, 0.24, TENDON, pad=0.1),
         # Creepy short stringy strands dripping/hanging beneath the suction apparatus chin!
-        add_limb("suction_drip_l", (-1.5, 28.0, -13.1), (-1.4, 31.4, -13.0), 0.22, 0.22, STRAND, pad=0.1),
-        add_limb("suction_drip_c", (0.1, 27.1, -13.3), (0.0, 31.2, -13.2), 0.22, 0.22, STRAND, pad=0.1),
-        add_limb("suction_drip_r", (1.6, 28.4, -13.0), (1.5, 31.4, -12.9), 0.22, 0.22, STRAND, pad=0.1),
+        add_limb("suction_drip_l", (-1.5, 22.6, -17.1), (-1.4, 26.0, -17.0), 0.22, 0.22, STRAND, pad=0.1),
+        add_limb("suction_drip_c", (0.1, 21.7, -17.3), (0.0, 25.8, -17.2), 0.22, 0.22, STRAND, pad=0.1),
+        add_limb("suction_drip_r", (1.6, 23.0, -17.0), (1.5, 26.0, -16.9), 0.22, 0.22, STRAND, pad=0.1),
     ]
 
-    # Smooth 8-sided circular leathery suction-cup bell centered at (0, 34.4, -13.6)
-    sc_y, sc_z = 34.4, -13.6
+    # Smooth 8-sided circular leathery suction-cup bell centered at (0, 29.0, -17.6)
+    sc_y, sc_z = 29.0, -17.6
     bell_r = 3.25
     for idx in range(8):
         ang = idx * 45.0
@@ -406,15 +407,15 @@ def build_bbmodel() -> dict:
         add_cube("suction_abyss_core", [-1.75, sc_y - 1.75, sc_z - 0.72], [1.75, sc_y + 1.75, sc_z + 0.4], VOID),
     ])
 
-    # ---- 4. Long Slender Stringy-Sinew Arms Ending in TWO SHORT SNAPPERS ----
+    # ---- 4. Long Slender Stringy-Sinew Arms Hanging Low & Forward from the Hunched Shoulders ----
     def build_arm(side: str, sign: int) -> list[str]:
-        shoulder = (sign * 4.5, 34.8, -1.6)
-        elbow = (sign * 4.7, 23.2, -3.2)
-        wrist = (sign * 4.5, 13.0, -7.8)
-        snap_out_mid = (wrist[0] + sign * 1.15, wrist[1] - 2.1, wrist[2] - 1.2)
-        snap_out_tip = (wrist[0] + sign * 0.45, wrist[1] - 3.9, wrist[2] - 2.1)
-        snap_in_mid = (wrist[0] - sign * 1.15, wrist[1] - 2.1, wrist[2] - 1.2)
-        snap_in_tip = (wrist[0] - sign * 0.45, wrist[1] - 3.9, wrist[2] - 2.1)
+        shoulder = (sign * 4.5, 29.4, -4.6)
+        elbow = (sign * 4.7, 18.2, -5.6)
+        wrist = (sign * 4.5, 8.6, -10.2)
+        snap_out_mid = (wrist[0] + sign * 1.15, wrist[1] - 2.0, wrist[2] - 1.2)
+        snap_out_tip = (wrist[0] + sign * 0.45, wrist[1] - 3.7, wrist[2] - 2.1)
+        snap_in_mid = (wrist[0] - sign * 1.15, wrist[1] - 2.0, wrist[2] - 1.2)
+        snap_in_tip = (wrist[0] - sign * 0.45, wrist[1] - 3.7, wrist[2] - 2.1)
 
         return [
             add_limb(f"arm_upper_{side}", elbow, shoulder, 0.9, 0.95, LIMB_STRINGY, pad=0.5),
