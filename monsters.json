@@ -14,6 +14,13 @@
       "model": "models/cochlea_biloricata.bbmodel",
       "behaviors": [],
       "text": "A medium paced large snail-like monster. Bright green shell, turquoise body and piercing yellow eyes. And on top of its body’s front: a dark green helmet. This double armored (biloricata) snail’s (cochlea) helmet is not only for show. Its evolutionary purpose is to when raging furiously shove its head into the ground to create tremors.\n\nTo dodge this monster’s tremors, people need to get out of its vicinity. On the contrary, to attack this monster, you need to continuously damage it; it will fold into its shell but that is the last sprint! Attack and attack until the shell breaks and you can, preferably, slice this amazing monster. Since its taste is scrumptious when boiled. It is a delicacy in The Island of Breeze, which is also where it mainly can be found.\n\nBut then how does this monster act like a monster? To devour humanoids it suffocates them with its big snail-like body. It neither has ravishing teeth, but its power like most monsters, and its poisonous gu makes sure the humanoid dies.\n\nCompared to other E rank monsters, it might seem to have an edge. But its vision is limited, and so it is easy to walk past them without them noticing you. It is rare that they even will notice you regardless of their visions, since they live in one little cave on the island. This scarcity has made them extra valuable for the humans, and they are thus only hunted for festivals\n\nBats are the monsters' favorite food. The logic follows as this: bats live in the cave, and the monster, when activating its tremor attack, creates a sound that overwhelms the bat’s echolocational power. The bats faint and the monster can eat them for sustenance. It is a mystery though, why do the bats keep flying into this cave?"
+    },
+    {
+      "id": "placeholder_monster",
+      "name": "Placeholder",
+      "model": "models/placeholder_monster.bbmodel",
+      "behaviors": [],
+      "text": "Slender and long body, hunched back and no face? It is a child's nightmare. Where there should be a face, there is a suction apparatus. And where there are usually five fingers, there are two short snappers. Its color scheme is monotone, and on the darker side."
     }
   ]
 }
