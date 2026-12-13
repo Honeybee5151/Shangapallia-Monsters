@@ -105,40 +105,45 @@ def build_texture() -> str:
         px[96, y] = mono(28, 2)
         px[127, y] = mono(28, 2)
 
-    # ---- (0, 64, 64, 64): LEATHERY ROUND SUCTION APPARATUS FACE — Wrinkled Funnel & Pitch-Black Abyss ----
+    # ---- (0, 64, 64, 64): ORGANIC FLESHY SUCTION ORGAN — Lamprey-like Puckered Sphincter & Deep Throat ----
     cx, cy = 16.0, 16.0
     for gy in range(32):
         for gx in range(32):
             dx = gx + 0.5 - cx
             dy = gy + 0.5 - cy
-            r = math.hypot(dx, dy)
             ang = math.atan2(dy, dx)
+            wobble = math.sin(ang * 5.0) * 0.55 + math.cos(ang * 3.0 + 0.7) * 0.45
+            r = math.hypot(dx, dy) + wobble
             noise = rng.randint(-3, 3)
 
-            if r < 6.4:
-                v = clamp(7 + int(r * 0.8) + noise)
-            elif r < 9.3:
-                # Radial stretched leathery puckers pulling inward toward the abyss
-                pucker = 10 if math.sin(ang * 14.0) > 0.15 else -7
-                v = clamp(44 + pucker + noise)
-            elif r < 11.2:
-                v = clamp(18 + noise)
-            elif r < 14.0:
-                pucker = 9 if math.sin(ang * 18.0) > 0.1 else -6
-                v = clamp(65 + pucker + noise)
+            if r < 5.6:
+                v = clamp(6 + int(r * 0.9) + noise)
+            elif r < 8.6:
+                folds = math.sin(ang * 11.0 + math.sin(r * 0.8)) * 10
+                papilla = 12 if ((int((ang + math.pi) * 6) % 2 == 0) and 6.2 < r < 7.6) else 0
+                v = clamp(34 + int(folds) + papilla + noise)
+            elif r < 10.8:
+                v = clamp(18 + int(math.sin(ang * 9.0) * 4) + noise)
+            elif r < 14.2:
+                wrinkle = math.sin(ang * 16.0 + r * 0.35) * 9
+                highlight = 10 if dy < 0 else -6
+                v = clamp(56 + int(wrinkle) + highlight + noise)
             else:
-                v = clamp(30 + noise)
+                v = clamp(36 + noise)
 
             col = mono(v, 3)
             for oy in range(2):
                 for ox in range(2):
                     px[gx * 2 + ox, 64 + gy * 2 + oy] = col
 
-    # ---- (64, 32, 32, 32): Wrinkled Leathery Bellows Outer Bell of Suction Apparatus ----
+    # ---- (64, 32, 32, 32): Fleshy Stretched Suction-Organ Muscle & Wrinkled Outer Lip Skin ----
     for y in range(32, 64):
         for x in range(64, 96):
-            fold = math.sin((y - 32) * 1.35) * 11 + math.sin((x - 64) * 0.9) * 4
-            v = 48 + int(fold) + rng.randint(-3, 3)
+            ly = y - 32
+            lx = x - 64
+            vein = math.sin(lx * 0.95 + math.sin(ly * 0.25) * 1.5) * 9
+            pucker = math.sin(ly * 0.45) * 6
+            v = 46 + int(vein + pucker) + rng.randint(-3, 3)
             px[x, y] = mono(v, 3)
 
     # ---- (96, 32, 32, 32): Short Snappers / Pincers (Hard dark leathery-chitin + worn pale edge) ----
@@ -357,54 +362,70 @@ def build_bbmodel() -> dict:
         add_limb("hunch_hang_c", (-0.3, 21.8, 3.2), (0.0, 27.6, 3.0), 0.24, 0.24, STRAND, pad=0.1),
     ]
 
-    # ---- 3. Low-Slung Faceless Leathery Head & Round Ribbed SUCTION APPARATUS ----
-    # Jutting forward & slightly low from the stooped hunched shoulders — truly looming & predatory!
+    # ---- 3. Organic Faceless Leathery Head Morphing Seamlessly into a Fleshy SUCTION ORGAN ----
+    # NO mechanical cylinder or camera-lens tube! Instead, a drooping eyeless organic skull
+    # tapering seamlessly into swollen, puckered, muscular lamprey-like suction lips & tendons!
     head_children = [
-        add_limb("neck_stalk", (0.0, 30.6, -5.4), (0.0, 29.0, -10.4), 1.65, 1.65, LIMB_STRINGY, pad=0.7),
-        # Stretched neck-sinew strings pulling tautly from chest/hunch forward into the head & throat!
-        add_limb("neck_cord_l", (-2.6, 28.6, -5.6), (-2.2, 27.8, -13.6), 0.28, 0.28, TENDON, pad=0.15),
-        add_limb("neck_cord_r", (2.6, 28.6, -5.6), (2.2, 27.8, -13.6), 0.28, 0.28, TENDON, pad=0.15),
-        add_limb("throat_cord_c", (0.0, 26.8, -5.8), (0.0, 26.5, -15.2), 0.28, 0.28, STRAND, pad=0.15),
-        # Eyeless taut leathery cranium
-        add_cube("head_cranium", [-2.75, 26.4, -14.0], [2.75, 31.9, -9.0], HEAD),
-        add_cube("head_crown", [-2.25, 31.6, -13.4], [2.25, 33.0, -9.6], HEAD),
-        add_cube("head_back", [-2.35, 27.1, -9.4], [2.35, 31.4, -8.1], LIMB_STRINGY),
+        # Curved drooping fleshy neck emerging naturally from the stooped hunch
+        add_limb("neck_stalk", (0.0, 30.8, -5.2), (0.0, 28.4, -10.2), 1.85, 1.75, LIMB_STRINGY, pad=0.8),
+        # Stretched throat & cheek-muscle sinew cords pulling from the hunched chest into the suction lips
+        add_limb("neck_cord_l", (-2.6, 28.8, -5.6), (-2.7, 26.8, -13.6), 0.30, 0.30, TENDON, pad=0.15),
+        add_limb("neck_cord_r", (2.6, 28.8, -5.6), (2.7, 26.8, -13.6), 0.30, 0.30, TENDON, pad=0.15),
+        add_limb("throat_cord_c", (0.0, 26.8, -5.8), (0.0, 25.0, -14.0), 0.28, 0.28, STRAND, pad=0.15),
 
-        # Ribbed leathery bellows throat of the suction apparatus
-        add_cube("suction_bellows_1", [-2.2, 26.8, -15.6], [2.2, 31.2, -13.6], SUCTION_BELL),
-        add_cube("suction_bellows_2", [-2.6, 26.4, -16.8], [2.6, 31.6, -15.2], SUCTION_BELL),
-        # Taut anchor strings connecting the flared suction rim back to the leathery cranium!
-        add_limb("suction_stay_tl", (-2.3, 31.7, -12.8), (-2.6, 31.9, -17.1), 0.24, 0.24, TENDON, pad=0.1),
-        add_limb("suction_stay_tr", (2.3, 31.7, -12.8), (2.6, 31.9, -17.1), 0.24, 0.24, TENDON, pad=0.1),
-        add_limb("suction_stay_bl", (-2.3, 26.6, -12.8), (-2.6, 26.2, -17.1), 0.24, 0.24, TENDON, pad=0.1),
-        add_limb("suction_stay_br", (2.3, 26.6, -12.8), (2.6, 26.2, -17.1), 0.24, 0.24, TENDON, pad=0.1),
-        # Creepy short stringy strands dripping/hanging beneath the suction apparatus chin!
-        add_limb("suction_drip_l", (-1.5, 22.6, -17.1), (-1.4, 26.0, -17.0), 0.22, 0.22, STRAND, pad=0.1),
-        add_limb("suction_drip_c", (0.1, 21.7, -17.3), (0.0, 25.8, -17.2), 0.22, 0.22, STRAND, pad=0.1),
-        add_limb("suction_drip_r", (1.6, 23.0, -17.0), (1.5, 26.0, -16.9), 0.22, 0.22, STRAND, pad=0.1),
+        # Drooping organic eyeless skull (tilted subtly forward-down like a heavy living head!)
+        add_cube("head_cranium", [-2.9, 25.8, -13.4], [2.9, 31.2, -8.2], HEAD, origin=[0, 28.5, -10.8], rot=[14, 0, 0]),
+        add_cube("head_crown", [-2.4, 30.4, -12.6], [2.4, 32.1, -8.6], HEAD, origin=[0, 31.2, -10.6], rot=[18, 0, 0]),
+        add_cube("head_occiput", [-2.3, 26.8, -9.2], [2.3, 31.0, -7.2], LIMB_STRINGY, origin=[0, 28.9, -8.2], rot=[10, 0, 0]),
+
+        # Tapered fleshy muscular cheek-funnel morphing seamlessly from the skull into the suction organ
+        add_cube("organ_collar_top", [-2.6, 28.8, -15.0], [2.6, 30.9, -11.6], SUCTION_BELL, origin=[0, 29.8, -13.3], rot=[22, 0, 0]),
+        add_cube("organ_collar_bot", [-2.5, 24.5, -14.8], [2.5, 26.8, -11.6], SUCTION_BELL, origin=[0, 25.6, -13.2], rot=[-8, 0, 0]),
+        add_cube("organ_collar_l", [-3.3, 25.4, -14.8], [-1.8, 30.1, -11.4], SUCTION_BELL, origin=[-2.5, 27.7, -13.1], rot=[12, 10, 0]),
+        add_cube("organ_collar_r", [1.8, 25.4, -14.8], [3.3, 30.1, -11.4], SUCTION_BELL, origin=[2.5, 27.7, -13.1], rot=[12, -10, 0]),
+
+        # Organic stretched muscle bands anchoring the swollen suction lips back onto the leathery temples
+        add_limb("organ_muscle_tl", (-2.4, 30.8, -9.4), (-2.3, 29.8, -15.0), 0.34, 0.34, TENDON, pad=0.15),
+        add_limb("organ_muscle_tr", (2.4, 30.8, -9.4), (2.3, 29.8, -15.0), 0.34, 0.34, TENDON, pad=0.15),
+        add_limb("organ_muscle_bl", (-2.4, 26.2, -9.8), (-2.3, 24.8, -14.8), 0.32, 0.32, TENDON, pad=0.15),
+        add_limb("organ_muscle_br", (2.4, 26.2, -9.8), (2.3, 24.8, -14.8), 0.32, 0.32, TENDON, pad=0.15),
+
+        # Stringy fleshy tendrils dripping softly from the swollen lower lip of the suction organ
+        add_limb("suction_drip_l", (-1.5, 20.8, -15.1), (-1.4, 24.4, -15.0), 0.22, 0.22, STRAND, pad=0.1),
+        add_limb("suction_drip_c", (0.1, 19.9, -15.4), (0.0, 24.2, -15.2), 0.24, 0.24, STRAND, pad=0.1),
+        add_limb("suction_drip_r", (1.6, 21.3, -15.0), (1.5, 24.4, -14.9), 0.22, 0.22, STRAND, pad=0.1),
     ]
 
-    # Smooth 8-sided circular leathery suction-cup bell centered at (0, 29.0, -17.6)
-    sc_y, sc_z = 29.0, -17.6
-    bell_r = 3.25
-    for idx in range(8):
-        ang = idx * 45.0
+    # Organic, slightly asymmetrical swollen fleshy lip-lobes puckering around the hollow suction orifice!
+    sc_y, sc_z = 27.4, -15.1
+    lobe_specs = [
+        (0,    2.65, 1.35, 0.85, 1.15),
+        (45,   2.75, 1.18, 0.78, 1.05),
+        (90,   2.85, 1.30, 0.85, 1.10),
+        (135,  2.72, 1.22, 0.80, 1.05),
+        (180,  2.70, 1.42, 0.90, 1.20),
+        (225,  2.72, 1.22, 0.80, 1.05),
+        (270,  2.85, 1.30, 0.85, 1.10),
+        (315,  2.75, 1.18, 0.78, 1.05),
+    ]
+    for idx, (ang, r_lobe, lw, lt, ld) in enumerate(lobe_specs):
         rad = math.radians(ang)
-        cx_b = math.sin(rad) * bell_r
-        cy_b = sc_y + math.cos(rad) * bell_r
+        cx_b = math.sin(rad) * r_lobe
+        cy_b = sc_y + math.cos(rad) * r_lobe
+        cz_b = sc_z - math.cos(rad) * 0.35
         head_children.append(
             add_cube(
-                f"suction_petal_{idx}",
-                [cx_b - 1.45, cy_b - 0.65, sc_z - 1.35],
-                [cx_b + 1.45, cy_b + 0.65, sc_z + 1.25],
-                SUCTION_BELL if idx % 2 == 0 else TENDON,
-                origin=[cx_b, cy_b, sc_z],
-                rot=[0, 0, -ang],
+                f"organ_lip_{idx}",
+                [cx_b - lw, cy_b - lt, cz_b - ld],
+                [cx_b + lw, cy_b + lt, cz_b + ld * 0.85],
+                SUCTION_BELL if idx % 2 == 0 else LEATHER,
+                origin=[cx_b, cy_b, cz_b],
+                rot=[12, 0, -ang],
             )
         )
     head_children.extend([
-        add_cube("suction_disc_a", [-2.65, sc_y - 2.65, sc_z - 0.65], [2.65, sc_y + 2.65, sc_z + 1.1], SUCTION_FACE),
-        add_cube("suction_abyss_core", [-1.75, sc_y - 1.75, sc_z - 0.72], [1.75, sc_y + 1.75, sc_z + 0.4], VOID),
+        add_cube("organ_orifice", [-2.45, sc_y - 2.45, sc_z - 0.55], [2.45, sc_y + 2.45, sc_z + 1.25], SUCTION_FACE, origin=[0, sc_y, sc_z], rot=[12, 0, 0]),
+        add_cube("organ_throat_void", [-1.45, sc_y - 1.45, sc_z - 0.62], [1.45, sc_y + 1.45, sc_z + 0.55], VOID, origin=[0, sc_y, sc_z], rot=[12, 0, 0]),
     ])
 
     # ---- 4. Long Slender Stringy-Sinew Arms Hanging Low & Forward from the Hunched Shoulders ----
