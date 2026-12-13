@@ -185,11 +185,11 @@ def _person_stuff():
     material('p_boots', lambda: flat('p_boots', (60, 40, 26), [(46, 30, 20), (76, 52, 34)], 3, 120))
     E, W_ = (40, 70, 120), (240, 240, 236)
     def draw_face():
-        # (8 by 8: the hood's edge round it, the hair under it, the eyes, a mouth)
-        face('face_person', SKIN, 8, 8, [(0, 0, 7, 0, (122, 92, 60)), (0, 0, 0, 7, (122, 92, 60)), (7, 0, 7, 7, (122, 92, 60)),
+        # (8 by 8 model pixels, each two of the texture's: the hood's edge round it, the hair under it, the eyes, a mouth)
+        face('face_person', SKIN, 16, 16, [(2 * x0, 2 * y0, 2 * x1 + 1, 2 * y1 + 1, c) for x0, y0, x1, y1, c in [(0, 0, 7, 0, (122, 92, 60)), (0, 0, 0, 7, (122, 92, 60)), (7, 0, 7, 7, (122, 92, 60)),
                                           (1, 1, 6, 1, HAIR), (1, 2, 1, 2, HAIR), (6, 2, 6, 2, HAIR),
                                           (1, 3, 2, 3, W_), (5, 3, 6, 3, W_), (2, 3, 2, 3, E), (5, 3, 5, 3, E),
-                                          (3, 5, 4, 5, shade(SKIN, -30)), (3, 4, 4, 4, shade(SKIN, -12))])
+                                          (3, 5, 4, 5, shade(SKIN, -30)), (3, 4, 4, 4, shade(SKIN, -12))]])
     material('face_person', draw_face)
 
 def person(m, name, at, yaw=0, parent='root'):

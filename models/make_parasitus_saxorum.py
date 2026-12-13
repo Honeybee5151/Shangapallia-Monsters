@@ -62,7 +62,9 @@ SEG_L = 1.9
 # (it is on bones of its own, not the rock's, so that the two can be parted: worm_carry, at the rock's pivot,
 # goes with the rock when the rock is lifted, and worm, at the hole, moves it in and out)
 m.bone('worm_carry', 'root', (0, 0, 0))
-m.bone('worm', 'worm_carry', (0, 4.2, -5.2))
+# (and worm_roll, at the middle of the ring it curls itself into, to roll away on)
+m.bone('worm_roll', 'worm_carry', (0, 4.2, -5.2))
+m.bone('worm', 'worm_roll', (0, 4.2, -5.2))
 z, parent = -5.2, 'worm'
 for i, (up, aside) in enumerate(SEGS):
     name = 'seg%d' % (i + 1)
@@ -123,11 +125,14 @@ def wiggle(phase, amp=14, up=0):
     t['head'] = (6, -amp * 0.5 * math.sin(phase - N * 0.9), 0); return t
 
 # -- the hunt: a beetle comes by; it strikes, takes it, and goes in with it -------------------------------
-def strike_pose(d):
-    t = {('seg%d' % (i + 1)): (SEGS[i][0] - (d if i >= 2 else d * 0.5), SEGS[i][1] * 0.4, 0) for i in range(N)}
+def strike_pose(a, b):
+    """Out along the ground from its hole (its first half turned a up), and down on the bug (the rest b down)."""
+    t = {('seg%d' % (i + 1)): ((a if i < 5 else -b), SEGS[i][1] * 0.3, 0) for i in range(N)}
     t['head'] = (-30, 0, 0); return t
-d = min(range(0, 60), key=lambda d: abs(where(m, 'head', LIPS, pose_of(strike_pose(d)))[1] - 1.2))
-STRIKE = strike_pose(d); BITE = where(m, 'head', LIPS, pose_of(STRIKE))
+# (the bite on the ground, 13 pixels out from the rock's face: clear of it)
+a, d = min(((a, b) for a in range(-10, 30, 2) for b in range(0, 40, 2)),
+           key=lambda ab: abs(where(m, 'head', LIPS, pose_of(strike_pose(*ab)))[1] - 1.2) + abs(where(m, 'head', LIPS, pose_of(strike_pose(*ab)))[2] + 19))
+STRIKE = strike_pose(a, d); BITE = where(m, 'head', LIPS, pose_of(STRIKE))
 beetle(m, 'bug', (BITE[0] + 13, 0, BITE[2] - 0.5), yaw=90)
 beetle(m, 'bug_caught', (0, 3.6, z - 3.2), yaw=0, parent='jaw_bot')
 REAR = {b: (v[0] + 10, v[1] * 0.6, 0) for b, v in REST.items()}; REAR['head'] = (20, 0, 0)
@@ -191,8 +196,8 @@ shaken = merge(
      'worm_carry@': carry + keys(3.5, (0, 0, 0)),
      'worm_carry': keys(0, 0, 1.9, 0) + shakes + keys(3.2, 0, 3.3, (0, 90, 0), SHAKE, (0, 90, 0)),
      # (frightened, it draws itself in, all of it inside, while the rock is lifted and shaken: then it drops out)
-     'worm@': keys(0, (0, 0, 0), 1.3, (0, 0, 0), 1.9, (0, 0, 11.5), 3.1, (0, 0, 11.5), 3.5, (0, -3.4, -6)),
-     'worm#': keys(0, 1, 1.3, 1, 1.9, 0.5, 3.1, 0.5, 3.4, 1),
+     'worm@': keys(0, (0, 0, 0), 1.3, (0, 0, 0), 1.9, (0, 0, 7), 3.1, (0, 0, 7), 3.5, (0, -3.4, -6)),
+     'worm#': keys(0, 1, 1.3, 1, 1.9, 0.3, 3.1, 0.3, 3.4, 1),
      'jaw_top': keys(0, -32, 3.1, -32, 3.5, -4), 'jaw_bot': keys(0, 36, 3.1, 36, 3.5, 4),
      'prop_hunter#': shown((0, SHAKE), length=SHAKE),
      'prop_hunter@': keys(0, (0, 0, 0), 1.3, (0, 0, 13), 3.7, (0, 0, 13), 4.6, (-24, 0, 20), SHAKE, (-24, 0, 20)),
@@ -204,13 +209,45 @@ shaken = merge(
      'prop_cut#': shown((5.75, SHAKE), length=SHAKE)},
     {b: keys(0, (0, 0, 0), 5.75, (0, 0, 0), 6.1, (d[0] * 1.5, 2.5, d[2] * 1.5), 6.5, (d[0] * 2, -d[1], d[2] * 2)) for b, d in [(b + '@', d) for b, d in CUT_BITS]})
 
+# -- rolls away: shaken out, stunned, and too slowly come for, it curls into a ring and rolls off like a tumbleweed --
+CURL = {('seg%d' % (i + 1)): (36, 0, 0) for i in range(N)}; CURL['head'] = (36, 0, 0)
+ring = [where(m, 'seg%d' % (i + 1), m.groups['seg%d' % (i + 1)]['origin'], pose_of(CURL)) for i in range(N)]
+CENTRE = tuple(sum(p[k] for p in ring) / N for k in range(3))
+R = sum(math.dist(p, CENTRE) for p in ring) / N
+m.groups['worm_roll']['origin'] = [round(v, 3) for v in CENTRE]
+DOWN_ = 0.9 + R + 1.0 - CENTRE[1]                  # (how far the ring is let down to stand on the ground)
+FALL = (0, -3.4, -6)
+ROLL = 16.0                                         # (how far it rolls: back towards its rock)
+TUMBLE = 8.4
+tumble = merge(
+    segs_at([(0, REST), (1.3, REST), (1.9, STRAIGHT), (3.1, STRAIGHT), (3.5, fallen), (4.4, fallen), (4.9, CURL), (TUMBLE, CURL)]),
+    {'rock_home@': carry + keys(3.6, LIFT, 4.1, (16, 0, 6)),
+     'rock_home': keys(0, 0, 1.9, 0) + shakes + keys(3.2, 0, 3.6, 0, 4.1, (0, -30, 0), TUMBLE, (0, -30, 0)),
+     'worm_carry@': carry + keys(3.5, (0, 0, 0)),
+     'worm_carry': keys(0, 0, 1.9, 0) + shakes + keys(3.2, 0, 3.3, (0, 90, 0), TUMBLE, (0, 90, 0)),
+     'worm@': keys(0, (0, 0, 0), 1.3, (0, 0, 0), 1.9, (0, 0, 7), 3.1, (0, 0, 7), 3.5, (0, 0, 0)),
+     'worm#': keys(0, 1, 1.3, 1, 1.9, 0.3, 3.1, 0.3, 3.4, 1),
+     'worm_roll@': keys(0, (0, 0, 0), 3.1, (0, 0, 0), 3.5, FALL, 4.4, FALL, 4.9, (0, FALL[1] + DOWN_ + 3.4, FALL[2]),
+                        7.4, (0, FALL[1] + DOWN_ + 3.4, FALL[2] + ROLL), TUMBLE, (0, FALL[1] + DOWN_ + 3.4, FALL[2] + ROLL)),
+     'worm_roll': keys(0, 0, 4.9, 0, 7.4, (math.degrees(ROLL / R), 0, 0), TUMBLE, (math.degrees(ROLL / R), 0, 0)),
+     'jaw_top': keys(0, -32, 3.1, -32, 3.5, -4), 'jaw_bot': keys(0, 36, 3.1, 36, 3.5, 4),
+     'prop_hunter#': shown((0, TUMBLE), length=TUMBLE), 'prop_blade#': shown((5.0, TUMBLE), length=TUMBLE),
+     # (they are slow: the rock thrown aside, they draw and come at it, and strike where it was, and run after it)
+     'prop_hunter@': keys(0, (0, 0, 0), 1.3, (0, 0, 13), 3.7, (0, 0, 13), 5.2, (-14, 0, 20), 5.6, (-14, 0, 20), 7.4, (8, 0, 20), TUMBLE, (8, 0, 20)),
+     'prop_hunter': keys(0, (0, 180, 0), 5.6, (0, 180, 0), 5.9, (0, 90, 0), 7.4, (0, 90, 0), 7.8, (0, 180, 0)),
+     'prop_hunter_leg_r': keys(0, 0, 0.3, 30, 0.65, -30, 1.0, 30, 1.3, 0, 3.7, 0, 4.1, 30, 4.5, -30, 4.9, 30, 5.2, 0, 5.6, 0, 5.9, 34, 6.2, -34, 6.5, 34, 6.8, -34, 7.1, 34, 7.4, 0),
+     'prop_hunter_leg_l': keys(0, 0, 0.3, -30, 0.65, 30, 1.0, -30, 1.3, 0, 3.7, 0, 4.1, -30, 4.5, 30, 4.9, -30, 5.2, 0, 5.6, 0, 5.9, -34, 6.2, 34, 6.5, -34, 6.8, 34, 7.1, -34, 7.4, 0),
+     'prop_hunter_arm_r': keys(0, 0, 1.3, 0, 1.9, 80, 3.6, 80, 4.1, 0, 5.0, 0, 5.3, 190, 5.6, 40, 6.0, 60, TUMBLE, 60),
+     'prop_hunter_arm_l': keys(0, 0, 1.3, 0, 1.9, 80, 3.6, 80, 4.1, 0)})
+
 m.save({
     # out of its hole, it sways, tasting the air; its jaws work
     'idle': ('loop', 3.0, merge(segs_at([(0, REST), (0.75, {b: (v[0] + 2, v[1] + 5 * (-1) ** k, 0) for k, (b, v) in enumerate(REST.items())}),
                                           (1.5, REST), (2.25, {b: (v[0] - 2, v[1] - 5 * (-1) ** k, 0) for k, (b, v) in enumerate(REST.items())}), (3.0, REST)]),
                                  {'jaw_top': keys(0, -32, 1.0, -32, 1.1, -44, 1.2, -18, 3.0, -32), 'jaw_bot': keys(0, 36, 1.0, 36, 1.1, 48, 1.2, 20, 3.0, 36)})),
-    'hunt': ('loop', HUNT, hunt), 'day': ('loop', DAY, day), 'night': ('loop', NIGHT, night), 'shaken': ('loop', SHAKE, shaken)})
+    'hunt': ('loop', HUNT, hunt), 'day': ('loop', DAY, day), 'night': ('loop', NIGHT, night), 'shaken': ('loop', SHAKE, shaken), 'tumble': ('loop', TUMBLE, tumble)})
 
 if os.environ.get('SHOW'):
+    print('ring', CENTRE, R, 'rolls to', where(m, 'worm_roll', CENTRE, {'worm_carry': ((0, 90, 0), (0, 0, 0)), 'worm_roll': ((0, 0, 0), (0, FALL[1] + DOWN_ + 3.4, FALL[2] + ROLL))}))
     print('bite at', BITE, 'strike drop', d, '| hand', HAND, 'tip', TIP0, 'creeps', OUT)
 print('Made', ['parasitus_saxorum'])

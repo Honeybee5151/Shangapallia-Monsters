@@ -502,7 +502,7 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
       user-select: none;
     }
 
-    /* The monster's ways, under its picture: one button for each; what it is doing written under them */
+    /* The monster's ways, under its picture: one button for each */
     .behavior-bar {
       display: flex;
       flex-wrap: wrap;
@@ -521,14 +521,6 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
     }
     .beh-btn:hover { background: rgba(80, 64, 42, 0.1); border-color: #3f3324; }
     .beh-btn.active { background: #3f3324; border-color: #3f3324; color: #faf6ec; }
-    .behavior-caption {
-      margin: 8px 2px 0;
-      min-height: 1.5em;
-      font-size: 12px;
-      line-height: 1.5;
-      color: #3a3125;
-    }
-    .behavior-caption:empty { display: none; }
 
     canvas#gl-canvas {
       width: 100%;
@@ -817,7 +809,6 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
             <div id="photo-empty" class="photo-empty">No specimen yet.</div>
           </div>
           <div id="behavior-bar" class="behavior-bar"></div>
-          <p id="behavior-caption" class="behavior-caption"></p>
         </figure>
       </div>
 
@@ -1421,12 +1412,11 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
       syncAllSliders();
     }
 
-    // the monster's ways: a button for each under its picture; the one playing is dark, and what it is doing is
-    // written under them; choosing it again goes back to the monster at rest
+    // the monster's ways: a button for each under its picture; the one playing is dark; choosing it again goes
+    // back to the monster at rest
     function renderBehaviors(m) {
       const bar = document.getElementById('behavior-bar');
-      const cap = document.getElementById('behavior-caption');
-      bar.innerHTML = ''; cap.textContent = '';
+      bar.innerHTML = '';
       const list = (m.behaviors || []).filter(b => b && typeof b === 'object' && b.animation);
       list.forEach(b => {
         const btn = document.createElement('button');
@@ -1434,8 +1424,8 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
         btn.addEventListener('click', () => {
           const on = btn.classList.contains('active');
           bar.querySelectorAll('.beh-btn').forEach(x => x.classList.remove('active'));
-          if (on) { stage.stop(); cap.textContent = ''; return; }
-          btn.classList.add('active'); stage.play(b); cap.textContent = b.description || '';
+          if (on) { stage.stop(); return; }
+          btn.classList.add('active'); stage.play(b);
         });
         bar.appendChild(btn);
       });
