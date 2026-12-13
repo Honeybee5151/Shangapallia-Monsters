@@ -177,6 +177,7 @@ def bake_bbmodel(bb_path: Path, tex_pool: list[str], tex_index: dict[str, int]) 
     # Compute rest-pose bounds across all cubes and store cube vertices in their owning bone's local space
     min_x = min_y = min_z = float("inf")
     max_x = max_y = max_z = float("-inf")
+    extent_pts: list[tuple[float, float, float]] = []
 
     for e in d.get("elements", []):
         if e.get("type", "cube") != "cube" or e.get("visibility", True) is False:
@@ -235,6 +236,7 @@ def bake_bbmodel(bb_path: Path, tex_pool: list[str], tex_index: dict[str, int]) 
                     if pt_w[0] > max_x: max_x = pt_w[0]
                     if pt_w[1] > max_y: max_y = pt_w[1]
                     if pt_w[2] > max_z: max_z = pt_w[2]
+                    extent_pts.append(pt_w)
                 bucket.append((pt_b, norm_b, uv_pt))
 
     if min_x == float("inf"):
@@ -250,6 +252,10 @@ def bake_bbmodel(bb_path: Path, tex_pool: list[str], tex_index: dict[str, int]) 
     height_b = (max_y - min_y) / 16.0
     depth_b = (max_z - min_z) / 16.0
     radius_b = math.sqrt(width_b * width_b + height_b * height_b + depth_b * depth_b) * 0.5
+    # The sphere round the point the camera looks at that holds all of the model: the viewer stands the camera back
+    # far enough for it whenever its usual distance would cut a part off (a head thrust out, a long tail)
+    look_y = min_y + height_b * 0.48 * 16.0
+    fit_b = max((math.dist(p, (cx, look_y, cz)) for p in extent_pts), default=0.0) / 16.0
 
     exported_bones = []
     for b in bones:
@@ -319,6 +325,7 @@ def bake_bbmodel(bb_path: Path, tex_pool: list[str], tex_index: dict[str, int]) 
         "widthBlocks": round(max(width_b, depth_b), 2),
         "radius": round(max(radius_b, 0.35), 3),
         "centerY": round(height_b * 0.48, 3),
+        "fit": round(fit_b, 3),
         "offset": [round(-cx / 16.0, 4), round(-cy / 16.0, 4), round(-cz / 16.0, 4)],
         "cubes": len(d.get("elements", [])),
         "bones": exported_bones,
@@ -1189,7 +1196,11 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
         const aspect = this.canvas.width / Math.max(1, this.canvas.height);
         const rad = this.model.radius || 1.2;
         const cy = (this.model.centerY || 0.9) + this.sceneLift;
-        const dist = (rad * 2.45) * this.zoom * this.sceneZoom;
+        // (stood back further when the model's whole sphere would not fit at the usual distance, at the narrower
+        // of the view's two angles)
+        const halfV = 20 * Math.PI / 180, halfH = Math.atan(Math.tan(halfV) * aspect);
+        const fitDist = (this.model.fit || 0) * 1.04 / Math.sin(Math.min(halfV, halfH));
+        const dist = Math.max(rad * 2.45, fitDist) * this.zoom * this.sceneZoom;
         const eye = [
           Math.sin(this.yaw) * Math.cos(this.pitch) * dist,
           cy + Math.sin(this.pitch) * dist,
