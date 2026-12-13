@@ -180,6 +180,43 @@
         }
       ],
       "text": "Incomes the first D rank monster, a dungeon dweller. Slender and long body, hunched back and no face? It is a child's nightmare. Where there should be a face, there is a suction organ. And where there are usually five fingers, there are two short snappers. Its color scheme is monotone, and on the darker side. The gist of it is leathery and stringy texture. On its back; I will return to this.\n\nIt lunges forward, snaps your hands shut, and starts sucking your blood. Once it has its grip, the humanoid starts feeling nauseous and moves slowly because of the loss of blood. The only way to get it off you is to eliminate it. Or salt, but well most adventurers do not carry salt with them. You can, however, jump into the ocean and it will disintegrate as if the water was deadly poison.\n\nThis monster can drop something valuable. Such is the way with all dungeon monsters, and the ranking of a monster usually correlates with how good the drop is. This one drops about a third of a time, potions of healing if the player uses glass bottles on the dead body.\n\nNow, on its back: is a bladder-like organ (sanguinis) that stores the blood (utriculus) of its prey. And it turns it into a healable fluid, which it uses for itself. One can see the blood flow through its veins. So even though the monster is in place when it starts sucking you—in other words even though it is an easy target, it will not be easy to kill.\n\nThis monster lives in dungeons on The Island of Breeze. And is quite an uncommon find in those dungeons. Dungeons have not a flicker or ounce of fauna. This monster is to say a monster-cannabal, sucks lesser monsters dry. From here on out, we call these types for monstrivores."
+    },
+    {
+      "id": "banana_legs",
+      "name": "Placeholder",
+      "model": "models/banana_legs.bbmodel",
+      "behaviors": [
+        {
+          "name": "Wanders",
+          "animation": "walk",
+          "description": "It totters about on its two long black stick legs."
+        },
+        {
+          "name": "Staggers away",
+          "animation": "flee",
+          "zoom": 1.9,
+          "focus": [
+            0,
+            -12
+          ],
+          "yaw": 4.3,
+          "pitch": 0.3,
+          "description": "Come near it, big enough to frighten it, and it staggers away on its stick legs."
+        },
+        {
+          "name": "Shot from afar",
+          "animation": "shot",
+          "zoom": 2.9,
+          "focus": [
+            0,
+            -24
+          ],
+          "yaw": 4.5,
+          "pitch": 0.3,
+          "description": "The only way to have it is from far off."
+        }
+      ],
+      "text": "Two long sprawly legs, and a—banana head? This E rank monster is as simple as that. Your only chance of eating this banana is via long range since if you enter its proximity and you are big enough to intimidate it, it will stagger away on its two black stick legs"
     }
   ]
 }
