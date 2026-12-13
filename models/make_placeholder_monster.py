@@ -101,11 +101,12 @@ m.cube('head', 'skull_back', (-1.4, 40.6, -0.6), (1.4, 43.4, 1.6), 'hide_dark')
 m.cube('head', 'brow', (-1.6, 43.7, -4.4), (1.6, 44.3, 0.4), 'hide_dark')
 for x0, l in ((-1.6, 2.6), (0.9, 1.8)):
     m.cube('head', 'strand', (x0, 40.1 - l, -3.0), (x0 + 0.3, 40.2, -2.7), 'sinew')
-# the lips round its mouth, standing out from it, and the teeth inside them leaning in (it sucks: it does not bite)
+# the lips round its mouth, standing out from it, and the teeth inside them leaning in (it sucks: it does not bite);
+# the lips go back into its head a way, so that it can thrust its mouth out, sucking, and no gap show
 m.bone('maw', 'head', (0, 42, -7))
-m.cube('maw', 'lip_top', (-2.7, 43.5, -8.6), (2.7, 44.7, -6.9), 'lip')
-m.cube('maw', 'lip_bottom', (-2.7, 39.3, -8.6), (2.7, 40.5, -6.9), 'lip')
-m.pair('maw', 'lip_side', (1.5, 40.5, -8.6), (2.7, 43.5, -6.9), 'lip')
+m.cube('maw', 'lip_top', (-2.7, 43.5, -8.6), (2.7, 44.7, -5.6), 'lip')
+m.cube('maw', 'lip_bottom', (-2.7, 39.3, -8.6), (2.7, 40.5, -5.6), 'lip')
+m.pair('maw', 'lip_side', (1.5, 40.5, -8.6), (2.7, 43.5, -5.6), 'lip')
 for x in (-1.0, 0.0, 1.0):
     m.cube('maw', 'tooth', (x - 0.2, 42.9, -8.4), (x + 0.2, 43.6, -8.0), 'tooth')
     m.cube('maw', 'tooth', (x - 0.2, 40.4, -8.4), (x + 0.2, 41.1, -8.0), 'tooth')
