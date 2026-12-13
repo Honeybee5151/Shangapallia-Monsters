@@ -9,163 +9,9 @@ larger than it is (10 to 15 cm full grown), so that it can be seen.
 Animations: idle (it sways, its jaws working now and then), attack (it strikes, its mouth wide: at 0.35s).
 Front is -z. The texture has two pixels to a model pixel, and is in the model.
 """
-import base64, copy, io, json, math, random, uuid, os
-from PIL import Image
-
-HERE = os.path.dirname(os.path.abspath(__file__))
-# a Blockbench model's bare bones: the fields of a file, of a bone, a cube, a texture and an animation
-TEMPLATE = json.loads('{"meta": {"format_version": "5.0", "model_format": "free", "box_uv": false}, "name": "hound_sphinx", "model_identifier": "", "visible_box": [1, 1, 0], "variable_placeholders": "", "variable_placeholder_buttons": [], "timeline_setups": [], "unhandled_root_fields": {}, "ai_used": true, "ai_agents": "claude-code", "resolution": {"width": 256, "height": 128}, "elements": [{"name": "chest", "box_uv": false, "render_order": "default", "locked": false, "allow_mirror_modeling": true, "from": [-8, 3, -14], "to": [8, 18, 2], "autouv": 0, "color": 4, "origin": [0, 10, 6], "faces": {"north": {"uv": [0, 15, 16, 30], "texture": 0}, "east": {"uv": [11, 9, 27, 24], "texture": 0}, "south": {"uv": [4, 3, 20, 18], "texture": 0}, "west": {"uv": [5, 12, 21, 27], "texture": 0}, "up": {"uv": [12, 8, 28, 24], "texture": 0}, "down": {"uv": [10, 10, 26, 26], "texture": 0}}, "type": "cube", "uuid": "cda9e01f-9d4d-7c49-ca0b-41d972bee60c"}], "groups": [{"uuid": "15d3d8a2-fa36-5975-7a00-f11f94c8dc67", "export": true, "locked": false, "origin": [0, 0, 0], "rotation": [0, 0, 0], "color": 0, "name": "root", "children": [], "reset": false, "shade": true, "mirror_uv": false, "selected": false, "visibility": true, "autouv": 0, "isOpen": true, "primary_selected": false}], "textures": [{"name": "hound_sphinx.png", "relative_path": "hound_sphinx.png", "folder": "", "namespace": "", "id": "0", "group": "", "width": 256, "height": 128, "uv_width": 256, "uv_height": 128, "particle": false, "use_as_default": false, "layers_enabled": false, "sync_to_project": "", "render_mode": "default", "render_sides": "auto", "pbr_channel": "color", "frame_time": 1, "frame_order_type": "loop", "frame_order": "", "frame_interpolate": false, "visible": true, "internal": true, "saved": true, "uuid": "8ccb23f6-689b-1572-515c-5eea7c4f38fc", "source": ""}], "animations": [{"uuid": "79a966c1-2d7f-6026-b668-6699f80ef7d8", "name": "idle", "loop": "loop", "override": false, "length": 4, "snapping": 24, "selected": true, "group_name": "", "anim_time_update": "", "blend_weight": "", "start_delay": "", "loop_delay": ""}]}')
-D = 2                     # texture pixels to a model pixel
-P = 64                    # a material's patch
-W, H = 512, 256
-
-# ---- the texture ----------------------------------------------------------------------------------
-img = Image.new('RGBA', (W, H), (0, 0, 0, 0)); px = img.load()
-ORIGIN = {}
-def patch(name):
-    i = len(ORIGIN); ORIGIN[name] = ((i % 8) * P, (i // 8) * P); return ORIGIN[name]
-def jit(c, k, r):
-    d = r.randint(-k, k); return tuple(max(0, min(255, v + d)) for v in c[:3]) + (255,)
-def shade(c, by): return tuple(max(0, min(255, v + by)) for v in c[:3])
-def flat(name, base, spots=(), k=4, n=140):
-    r = random.Random(name); ox, oy = patch(name)
-    for y in range(P):
-        for x in range(P): px[ox + x, oy + y] = jit(base, k, r)
-    for _ in range(n if spots else 0):
-        x, y = r.randrange(P - 1), r.randrange(P - 1); c = jit(r.choice(spots), 3, r)
-        px[ox + x, oy + y] = c; px[ox + x + 1, oy + y] = c
-def blotched(name, base, blots, k=3, n=14, rad=(1.5, 4)):
-    """Skin mottled in soft patches (bruise, liver spot, a flush)."""
-    flat(name, base, [shade(base, -10), shade(base, 8)], k, 200)
-    r = random.Random(name + 'blots'); ox, oy = ORIGIN[name]
-    for _ in range(n):
-        cx, cy, rr = r.randrange(P), r.randrange(P), r.uniform(*rad); c = r.choice(blots)
-        for y in range(int(cy - rr), int(cy + rr) + 1):
-            for x in range(int(cx - rr), int(cx + rr) + 1):
-                if 0 <= x < P and 0 <= y < P and (x - cx) ** 2 + (y - cy) ** 2 <= rr * rr * r.uniform(0.4, 1.0):
-                    px[ox + x, oy + y] = jit(c, 3, r)
-def veins(name, colour, n=6, steps=40):
-    """Veins over what is drawn there already: thin lines wandering down it, branching now and then."""
-    r = random.Random(name + 'veins'); ox, oy = ORIGIN[name]
-    for _ in range(n):
-        x, y = r.uniform(0, P), r.uniform(0, P); a = r.uniform(0, math.tau)
-        for _ in range(steps):
-            a += r.uniform(-0.5, 0.5); x += math.cos(a); y += math.sin(a) * 0.8 + 0.3
-            if 0 <= int(x) < P and 0 <= int(y) < P: px[ox + int(x), oy + int(y)] = jit(colour, 4, r)
-def streaks(name, colour, n=12):
-    """Stretch marks: short pale streaks, all one way."""
-    r = random.Random(name + 'streaks'); ox, oy = ORIGIN[name]
-    for _ in range(n):
-        x, y, l = r.randrange(P), r.randrange(P), r.randint(4, 9)
-        for i in range(l):
-            if 0 <= x + i < P and 0 <= y + i // 4 < P: px[ox + x + i, oy + y + i // 4] = jit(colour, 3, r)
-def striped(name, base, line, every, across=False, k=3):
-    r = random.Random(name); ox, oy = patch(name)
-    for y in range(P):
-        for x in range(P):
-            on = (y if across else x) % every == 0 or (not across and r.random() < 0.06)
-            px[ox + x, oy + y] = jit(line if on else base, k, r)
-def wool(name, base, k=5):
-    """Heavy wool: the weave's fibres, long and dark and light, running down it."""
-    flat(name, base, [shade(base, -8), shade(base, 8)], k, 300)
-    r = random.Random(name + 'wool'); ox, oy = ORIGIN[name]
-    for _ in range(90):
-        x, y, l = r.randrange(P), r.randrange(P), r.randint(3, 10); c = shade(base, r.choice((-12, -8, 10, 14)))
-        for i in range(l):
-            if y + i < P: px[ox + x, oy + y + i] = jit(c, 2, r)
-def dusted(name, dust, n=26):
-    """Dust and earth on the lower part of it (the bottom of the patch), thicker the lower."""
-    r = random.Random(name + 'dust'); ox, oy = ORIGIN[name]
-    for y in range(P):
-        for x in range(P):
-            if r.random() < (y / P) ** 2 * 0.55: px[ox + x, oy + y] = jit(r.choice(dust), 4, r)
-
-
-def face(name, skin, w, h, marks):
-    """A face drawn by hand, w by h, at the top left of its patch: (x0, y0, x1, y1, colour), both ends included.
-    (Column 0 is the model's right side: the face is drawn as one looks at it.)"""
-    r = random.Random(name); ox, oy = patch(name)
-    for y in range(P):
-        for x in range(P): px[ox + x, oy + y] = jit(skin, 3, r)
-    for x0, y0, x1, y1, c in marks:
-        for y in range(y0, y1 + 1):
-            for x in range(x0, x1 + 1): px[ox + x, oy + y] = c if len(c) == 4 else jit(c, 2, r)
-
-
-# ---- the model ------------------------------------------------------------------------------------
-class Model:
-    def __init__(self, name):
-        self.name = name; self.rng = random.Random(name)
-        self.elements = []; self.groups = {}; self.children = {}; self.order = []
-    def uid(self): return str(uuid.UUID(int=self.rng.getrandbits(128)))
-    def bone(self, name, parent, pivot, rotation=(0, 0, 0)):
-        g = copy.deepcopy(TEMPLATE['groups'][0])
-        g.update(uuid=self.uid(), name=name, origin=list(pivot), rotation=list(rotation), children=[])
-        self.groups[name] = g; self.children[name] = []
-        if parent: self.children[parent].append(('bone', name))
-        else: self.order.append(name)
-    def cube(self, bone, name, lo, hi, material, front=None, sides=None, at=(0, 0)):
-        """(front: a drawn face for its north face; sides: one for its east and west faces; at: where on a drawn
-        face, in model pixels from its top left, this cube's face begins)"""
-        lo, hi = [min(a, b) for a, b in zip(lo, hi)], [max(a, b) for a, b in zip(lo, hi)]
-        e = copy.deepcopy(TEMPLATE['elements'][0])
-        e.update(name=name, uuid=self.uid(), origin=list(self.groups[bone]['origin']))
-        e['from'], e['to'] = lo, hi
-        # (each a hair larger than its neighbours, so that no two faces lie in one plane, which flickers)
-        e['inflate'] = round(0.004 * (len(self.elements) % 16), 3)
-        dx, dy, dz = (hi[i] - lo[i] for i in range(3))
-        for f, (w, h) in {'north': (dx, dy), 'south': (dx, dy), 'east': (dz, dy), 'west': (dz, dy), 'up': (dx, dz), 'down': (dx, dz)}.items():
-            m = front if f == 'north' and front else sides if f in ('east', 'west') and sides else material
-            ox, oy = ORIGIN[m]
-            w, h = min(P, w * D), min(P, h * D)
-            drawn = m.startswith('face')
-            u = at[0] * D if drawn else self.rng.randint(0, int(P - w))
-            v = at[1] * D if drawn else self.rng.randint(0, int(P - h))
-            e['faces'][f] = {'uv': [ox + u, oy + v, ox + u + w, oy + v + h], 'texture': 0}
-        self.elements.append(e); self.children[bone].append(('cube', e['uuid']))
-    def pair(self, bone, name, lo, hi, material):
-        """The same cube on both sides: bone and name end in _r and _l (or no bone of a side: one bone, both)."""
-        b_r, b_l = (bone + '_r', bone + '_l') if bone + '_r' in self.groups else (bone, bone)
-        self.cube(b_r, name, lo, hi, material)
-        self.cube(b_l, name, (-lo[0], lo[1], lo[2]), (-hi[0], hi[1], hi[2]), material)
-    def outline(self, name):
-        return {'uuid': self.groups[name]['uuid'], 'isOpen': True,
-                'children': [self.outline(c) if kind == 'bone' else c for kind, c in self.children[name]]}
-    def save(self, animations):
-        m = {k: copy.deepcopy(v) for k, v in TEMPLATE.items() if k not in ('elements', 'groups', 'outliner', 'textures', 'animations')}
-        m['name'] = self.name
-        m['resolution'] = {'width': W, 'height': H}
-        m['elements'] = self.elements
-        m['groups'] = list(self.groups.values())
-        m['outliner'] = [self.outline(n) for n in self.order]
-        buf = io.BytesIO(); img.save(buf, 'PNG')
-        t = copy.deepcopy(TEMPLATE['textures'][0])
-        t.update(name=SHEET, relative_path=SHEET, width=W, height=H, uv_width=W, uv_height=H, uuid=self.uid(),
-                 source='data:image/png;base64,' + base64.b64encode(buf.getvalue()).decode())
-        m['textures'] = [t]
-        m['animations'] = []
-        for name, (loop, length, tracks) in animations.items():
-            a = {k: v for k, v in TEMPLATE['animations'][0].items() if k != 'animators'}
-            a.update(uuid=self.uid(), name=name, loop=loop, length=length, animators={})
-            for bone, keys in tracks.items():
-                channel = 'rotation'
-                if bone.endswith('@'): bone, channel = bone[:-1], 'position'
-                an = a['animators'].setdefault(self.groups[bone]['uuid'], {'name': bone, 'type': 'bone', 'rotation_global': False,
-                                                                         'quaternion_interpolation': False, 'keyframes': []})
-                for time, value in keys:
-                    x, y, z = value if isinstance(value, tuple) else (value, 0, 0)
-                    an['keyframes'].append({'channel': channel, 'data_points': [{'x': str(x), 'y': str(y), 'z': str(z)}],
-                                            'uuid': self.uid(), 'time': time, 'color': -1, 'interpolation': 'linear'})
-            m['animations'].append(a)
-        json.dump(m, open(os.path.join(HERE, self.name + '.bbmodel'), 'w'))
-
-def turned(p, about, rx):
-    """Where a point goes when turned rx degrees about x round a pivot (as Blockbench turns a bone)."""
-    a = math.radians(rx); y, z = p[1] - about[1], p[2] - about[2]
-    return (p[0], about[1] + y * math.cos(a) - z * math.sin(a), about[2] + y * math.sin(a) + z * math.cos(a))
-
-
-SHEET = 'parasitus_saxorum.png'
+import os, sys
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from bestiary import *
 
 def rings(name, base, line, every=4, gloss=None):
     """A worm's skin: rings round it, and a wet shine along it."""
@@ -213,7 +59,11 @@ for lo, hi in (((-2.2, 5.8, -6.4), (2.2, 6.4, -6.0)), ((-2.2, 2.0, -6.4), (2.2, 
 # (each segment's turn up and its turn aside, from the one in the hole outward; they add up along it)
 SEGS = ((4, 10), (14, 18), (16, 8), (10, -14), (2, -26), (-6, -24), (-12, -6), (-10, 18), (-8, 26), (-6, 18))
 SEG_L = 1.9
-z, parent = -5.2, 'rock_home'
+# (it is on bones of its own, not the rock's, so that the two can be parted: worm_carry, at the rock's pivot,
+# goes with the rock when the rock is lifted, and worm, at the hole, moves it in and out)
+m.bone('worm_carry', 'root', (0, 0, 0))
+m.bone('worm', 'worm_carry', (0, 4.2, -5.2))
+z, parent = -5.2, 'worm'
 for i, (up, aside) in enumerate(SEGS):
     name = 'seg%d' % (i + 1)
     w = 0.62 + 0.36 * i / (len(SEGS) - 1)            # (thin where it goes into the rock, thicker towards the head)
@@ -239,15 +89,128 @@ for s in (1, -1):
     for y in (3.9, 4.5):
         m.cube('jaw_top' if y > 4.2 else 'jaw_bot', 'tooth', (s * 1.0 - 0.13, y - 0.14, z - 2.75), (s * 1.0 + 0.13, y + 0.14, z - 2.3), 'tooth')
 
-def segs(keys):
-    """Every segment's turns: its own at rest, and the change from it at each time keys(i) gives."""
-    return {('seg%d' % (i + 1)): [(t, (SEGS[i][0] + v[0], SEGS[i][1] + v[1], v[2])) for t, v in keys(i)] for i in range(len(SEGS))}
+# ---- what its scenes need besides it --------------------------------------------------------------------
+N = len(SEGS)
+LIPS = (0, 4.2, z - 2.9)                       # (the front of its mouth, on the head bone)
+REST = {('seg%d' % (i + 1)): (SEGS[i][0], SEGS[i][1], 0) for i in range(N)}
+REST['head'] = (10, 8, 0)
+
+def pose_of(turns, moves=None):
+    """A pose for where(): the segments' and head's turns (whole), and bones moved."""
+    out = {b: (t, (0, 0, 0)) for b, t in turns.items()}
+    for b, mv in (moves or {}).items():
+        out[b] = (out.get(b, (tuple(m.groups[b]['rotation']), None))[0], mv)
+    return out
+
+def segs_at(t_turns):
+    """Tracks for the segments and head from [(t, {bone: turn})]: each bone keyed at every time given."""
+    out = {}
+    for t, turns in t_turns:
+        for b, v in turns.items(): out.setdefault(b, []).append((t, v))
+    return out
+
+def merge(*dicts):
+    out = {}
+    for d in dicts:
+        for k, v in d.items(): out.setdefault(k, []).extend(v)
+    for k in out: out[k].sort(key=lambda kv: kv[0])
+    return out
+
+STRAIGHT = {b: (0, 0, 0) for b in REST}
+def wiggle(phase, amp=14, up=0):
+    """The worm flat, a wave of turns aside going down it."""
+    t = {('seg%d' % (i + 1)): (up if i < 2 else 0, amp * math.sin(phase - i * 0.9), 0) for i in range(N)}
+    t['head'] = (6, -amp * 0.5 * math.sin(phase - N * 0.9), 0); return t
+
+# -- the hunt: a beetle comes by; it strikes, takes it, and goes in with it -------------------------------
+def strike_pose(d):
+    t = {('seg%d' % (i + 1)): (SEGS[i][0] - (d if i >= 2 else d * 0.5), SEGS[i][1] * 0.4, 0) for i in range(N)}
+    t['head'] = (-30, 0, 0); return t
+d = min(range(0, 60), key=lambda d: abs(where(m, 'head', LIPS, pose_of(strike_pose(d)))[1] - 1.2))
+STRIKE = strike_pose(d); BITE = where(m, 'head', LIPS, pose_of(STRIKE))
+beetle(m, 'bug', (BITE[0] + 13, 0, BITE[2] - 0.5), yaw=90)
+beetle(m, 'bug_caught', (0, 3.6, z - 3.2), yaw=0, parent='jaw_bot')
+REAR = {b: (v[0] + 10, v[1] * 0.6, 0) for b, v in REST.items()}; REAR['head'] = (20, 0, 0)
+HUNT = 6.4
+hunt = merge(
+    segs_at([(0, REST), (1.2, {b: (v[0], v[1] * 0.7, 0) for b, v in REST.items()}), (2.4, REAR), (2.75, STRIKE), (2.95, STRIKE),
+             (3.6, REST), (4.0, STRAIGHT), (5.2, STRAIGHT), (6.0, REST), (HUNT, REST)]),
+    {'jaw_top': keys(0, -10, 2.4, -50, 2.75, -50, 2.85, -12, 4.4, -12, 6.0, -32), 'jaw_bot': keys(0, 10, 2.4, 54, 2.75, 54, 2.85, 14, 4.4, 14, 6.0, 36),
+     'worm@': keys(0, (0, 0, 0), 4.0, (0, 0, 0), 4.6, (0, 0, 24), 5.2, (0, 0, 24), 5.8, (0, 0, 0)),
+     'prop_bug#': shown((0, 2.85), length=HUNT), 'prop_bug@': keys(0, (0, 0, 0), 2.6, (-12.5, 0, 0)),
+     'prop_bug_legs': [(t / 10, (0, 18 if i % 2 else -18, 0)) for i, t in enumerate(range(0, 27, 1))],
+     'prop_bug_caught#': shown((2.85, 4.5), length=HUNT)})
+
+# -- by day: it keeps to its rock -------------------------------------------------------------------------
+DAY = 5.0
+day = merge(
+    segs_at([(0, REST), (0.5, STRAIGHT), (4.4, STRAIGHT), (DAY, REST)]),
+    {'worm@': keys(0, (0, 0, 0), 0.5, (0, 0, 0), 1.1, (0, 0, 24), 2.0, (0, 0, 24), 2.4, (0, 0, 20.5), 2.6, (0, 0, 20.8),
+                   2.8, (0, 0, 20.3), 3.0, (0, 0, 24), 4.2, (0, 0, 24), 4.8, (0, 0, 0)),
+     'jaw_top': keys(0, -32, 0.5, -10, 4.4, -10, DAY, -32), 'jaw_bot': keys(0, 36, 0.5, 10, 4.4, 10, DAY, 36)})
+
+# -- by night: it creeps out to one asleep on the grass, and bites -----------------------------------------
+FEET = (-18, 2, -46)
+person(m, 'sleeper', FEET, yaw=90)
+m.groups['prop_sleeper']['rotation'] = [90, 90, 0]          # (on its back, its head to +x)
+HAND = where(m, 'prop_sleeper_arm_l', (FEET[0] - 6, FEET[1] + 13, FEET[2]))
+FLAT0 = wiggle(0)
+TIP0 = where(m, 'head', LIPS, pose_of(FLAT0, {'worm': (0, -3.4, 0)}))
+OUT = (HAND[0] - TIP0[0], -3.4, HAND[2] - TIP0[2] + 1.5)      # (how far it creeps: to just short of the hand)
+NIGHT = 8.0
+creep = [(0.6 + k * 0.25, wiggle(k * 1.1)) for k in range(int((4.2 - 0.6) / 0.25) + 1)]
+flee = [(4.9 + k * 0.2, wiggle(-k * 1.3, 18)) for k in range(int((6.5 - 4.9) / 0.2) + 1)]
+BITE_UP = dict(creep[-1][1]); BITE_UP.update({'seg9': (24, 0, 0), 'seg10': (20, 0, 0), 'head': (30, 0, 0)})
+BITE_DN = dict(creep[-1][1]); BITE_DN.update({'seg9': (-10, 0, 0), 'seg10': (-14, 0, 0), 'head': (-30, 0, 0)})
+night = merge(
+    segs_at([(0, REST), (0.6, wiggle(0))] + creep + [(4.4, BITE_UP), (4.6, BITE_DN), (4.75, BITE_DN)] + flee + [(7.2, REST), (NIGHT, REST)]),
+    {'worm@': keys(0, (0, 0, 0), 0.6, (0, -3.4, 0), 4.2, OUT, 4.75, OUT, 6.5, (0, -3.4, 0), 7.2, (0, 0, 0)),
+     'jaw_top': keys(0, -32, 0.6, -14, 4.4, -50, 4.6, -6, 4.75, -6, 7.2, -32), 'jaw_bot': keys(0, 36, 0.6, 16, 4.4, 54, 4.6, 8, 4.75, 8, 7.2, 36),
+     'prop_sleeper#': shown((0, NIGHT), length=NIGHT),
+     # (it breathes, asleep; bitten, it sits up, bending at the hips)
+     'prop_sleeper_body': keys(0, 0, 1.0, (2, 0, 0), 2.0, 0, 3.0, (2, 0, 0), 4.0, 0, 4.7, 0, 5.1, (-70, 0, 0), NIGHT, (-70, 0, 0)),
+     'prop_sleeper_arm_l': keys(0, 0, 4.7, 0, 4.9, (150, 0, -30), 5.4, (60, 0, 40), NIGHT, (60, 0, 40)),
+     'prop_sleeper_arm_r': keys(0, 0, 5.1, 0, 5.5, (50, 0, -30), NIGHT, (50, 0, -30)),
+     'prop_sleeper_head': keys(0, 0, 4.7, 0, 5.0, (-20, 0, 0), 5.6, (10, -30, 0), NIGHT, (10, -30, 0))})
+
+# -- shaken out: one lifts its rock and shakes it till it falls out, stunned, and cuts it in two --------------
+person(m, 'hunter', (0, 0, -30), yaw=180)
+sword(m, 'blade', 'prop_hunter_arm_r', (6, 12, -30))
+material('blood', lambda: flat('blood', (120, 14, 24), [(90, 8, 16), (150, 30, 40)], 3, 80))
+_, CUT_BITS = bits(m, 'cut', 'blood', (-24, 1, 0), 6, 0.8, 2.0)
+SHAKE = 8.2
+LIFT = (0, 14, -5)
+shakes = [(1.9 + k * 0.12, (0, 0, 18 if k % 2 else -18)) for k in range(10)]
+carry = keys(0, (0, 0, 0), 1.3, (0, 0, 0), 1.9, LIFT, 3.1, LIFT)
+fallen = {('seg%d' % (i + 1)): (0, 0, 0) for i in range(N)}; fallen['head'] = (0, 0, 0)
+cut = dict(fallen); cut.update({'seg6': (0, 40, 0), 'seg8': (0, -20, 0), 'head': (0, 30, 0)})
+shaken = merge(
+    segs_at([(0, REST), (1.3, REST), (1.9, STRAIGHT), (3.1, STRAIGHT), (3.5, fallen), (5.75, fallen), (5.85, cut), (SHAKE, cut)]),
+    {'rock_home@': carry + keys(3.6, LIFT, 4.1, (16, 0, 6)),
+     'rock_home': keys(0, 0, 1.9, 0) + shakes + keys(3.2, 0, 3.6, 0, 4.1, (0, -30, 0), SHAKE, (0, -30, 0)),
+     'worm_carry@': carry + keys(3.5, (0, 0, 0)),
+     'worm_carry': keys(0, 0, 1.9, 0) + shakes + keys(3.2, 0, 3.3, (0, 90, 0), SHAKE, (0, 90, 0)),
+     # (frightened, it draws itself in, all of it inside, while the rock is lifted and shaken: then it drops out)
+     'worm@': keys(0, (0, 0, 0), 1.3, (0, 0, 0), 1.9, (0, 0, 11.5), 3.1, (0, 0, 11.5), 3.5, (0, -3.4, -6)),
+     'worm#': keys(0, 1, 1.3, 1, 1.9, 0.5, 3.1, 0.5, 3.4, 1),
+     'jaw_top': keys(0, -32, 3.1, -32, 3.5, -4), 'jaw_bot': keys(0, 36, 3.1, 36, 3.5, 4),
+     'prop_hunter#': shown((0, SHAKE), length=SHAKE),
+     'prop_hunter@': keys(0, (0, 0, 0), 1.3, (0, 0, 13), 3.7, (0, 0, 13), 4.6, (-24, 0, 20), SHAKE, (-24, 0, 20)),
+     'prop_hunter_leg_r': keys(0, 0, 0.3, 30, 0.65, -30, 1.0, 30, 1.3, 0, 3.7, 0, 3.95, 30, 4.3, -30, 4.6, 0),
+     'prop_hunter_leg_l': keys(0, 0, 0.3, -30, 0.65, 30, 1.0, -30, 1.3, 0, 3.7, 0, 3.95, -30, 4.3, 30, 4.6, 0),
+     'prop_hunter_arm_r': keys(0, 0, 1.3, 0, 1.9, 80, 3.6, 80, 4.1, 0, 4.8, 0, 5.4, 190, 5.75, 40, SHAKE, 40),
+     'prop_hunter_arm_l': keys(0, 0, 1.3, 0, 1.9, 80, 3.6, 80, 4.1, 0),
+     'prop_blade#': shown((4.8, SHAKE), length=SHAKE),
+     'prop_cut#': shown((5.75, SHAKE), length=SHAKE)},
+    {b: keys(0, (0, 0, 0), 5.75, (0, 0, 0), 6.1, (d[0] * 1.5, 2.5, d[2] * 1.5), 6.5, (d[0] * 2, -d[1], d[2] * 2)) for b, d in [(b + '@', d) for b, d in CUT_BITS]})
+
 m.save({
     # out of its hole, it sways, tasting the air; its jaws work
-    'idle': ('loop', 3.0, dict(segs(lambda i: [(0, (0, 0, 0)), (0.75, (2, 5 * (-1) ** i, 0)), (1.5, (0, 0, 0)), (2.25, (-2, -5 * (-1) ** i, 0)), (3.0, (0, 0, 0))]), **{
-        'jaw_top': [(0, -32), (1.0, -32), (1.1, -44), (1.2, -18), (3.0, -32)], 'jaw_bot': [(0, 36), (1.0, 36), (1.1, 48), (1.2, 20), (3.0, 36)]})),
-    # it strikes at whatever is before it, its mouth wide (it bites at 0.35s)
-    'attack': ('once', 0.8, dict(segs(lambda i: [(0, (0, 0, 0)), (0.2, (8, 0, 0)), (0.35, (-SEGS[i][0] * 0.7, -SEGS[i][1] * 0.7, 0)), (0.5, (-SEGS[i][0] * 0.7, -SEGS[i][1] * 0.7, 0)), (0.8, (0, 0, 0))]), **{
-        'jaw_top': [(0, 0), (0.2, -40), (0.35, 0), (0.8, 0)], 'jaw_bot': [(0, 0), (0.2, 40), (0.35, 0), (0.8, 0)]}))})
+    'idle': ('loop', 3.0, merge(segs_at([(0, REST), (0.75, {b: (v[0] + 2, v[1] + 5 * (-1) ** k, 0) for k, (b, v) in enumerate(REST.items())}),
+                                          (1.5, REST), (2.25, {b: (v[0] - 2, v[1] - 5 * (-1) ** k, 0) for k, (b, v) in enumerate(REST.items())}), (3.0, REST)]),
+                                 {'jaw_top': keys(0, -32, 1.0, -32, 1.1, -44, 1.2, -18, 3.0, -32), 'jaw_bot': keys(0, 36, 1.0, 36, 1.1, 48, 1.2, 20, 3.0, 36)})),
+    'hunt': ('loop', HUNT, hunt), 'day': ('loop', DAY, day), 'night': ('loop', NIGHT, night), 'shaken': ('loop', SHAKE, shaken)})
 
+if os.environ.get('SHOW'):
+    print('bite at', BITE, 'strike drop', d, '| hand', HAND, 'tip', TIP0, 'creeps', OUT)
 print('Made', ['parasitus_saxorum'])

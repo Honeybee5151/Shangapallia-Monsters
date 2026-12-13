@@ -502,6 +502,34 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
       user-select: none;
     }
 
+    /* The monster's ways, under its picture: one button for each; what it is doing written under them */
+    .behavior-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 10px;
+    }
+    .behavior-bar:empty { display: none; }
+    .beh-btn {
+      font-family: inherit;
+      font-size: 12px;
+      padding: 4px 10px;
+      background: transparent;
+      border: 1px solid #8a7c63;
+      color: #2c2319;
+      cursor: pointer;
+    }
+    .beh-btn:hover { background: rgba(80, 64, 42, 0.1); border-color: #3f3324; }
+    .beh-btn.active { background: #3f3324; border-color: #3f3324; color: #faf6ec; }
+    .behavior-caption {
+      margin: 8px 2px 0;
+      min-height: 1.5em;
+      font-size: 12px;
+      line-height: 1.5;
+      color: #3a3125;
+    }
+    .behavior-caption:empty { display: none; }
+
     canvas#gl-canvas {
       width: 100%;
       height: 100%;
@@ -788,6 +816,8 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
             <canvas id="gl-canvas"></canvas>
             <div id="photo-empty" class="photo-empty">No specimen yet.</div>
           </div>
+          <div id="behavior-bar" class="behavior-bar"></div>
+          <p id="behavior-caption" class="behavior-caption"></p>
         </figure>
       </div>
 
@@ -939,6 +969,7 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
         this.activeAttack = null;
         this.sceneZoom = 1.0;
         this.sceneLift = 0.0;
+        this.sceneFocus = [0, 0];
 
         if (this.gl) {
           this.initGL();
@@ -1078,6 +1109,19 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
 
       resetCamera() { this.yaw = Math.PI + 0.55; this.pitch = 0.22; this.zoom = 1.0; }
 
+      // A behaviour: {name, animation, zoom?, lift?, noClip?}. Its clip plays over and over (with a breath
+      // between) until another is chosen or stop() is called; without one, the model's idle clip plays.
+      play(entry) {
+        const anims = (this.model && this.model.animations) || {};
+        const clipName = entry && anims[(entry.animation || '').toLowerCase()] ? entry.animation.toLowerCase() : null;
+        if (!clipName) { this.stop(); return; }
+        this.activeAttack = { clipName, entry, t: 0, duration: anims[clipName].length + 0.8, repeat: true };
+        // (a behaviour may say where to look from: yaw and pitch, as the camera's own)
+        if (entry.yaw != null) this.yaw = entry.yaw;
+        if (entry.pitch != null) this.pitch = entry.pitch;
+      }
+      stop() { this.activeAttack = null; this.idleTime = 0; }
+
       triggerBehavior(entryObj, onDone) {
         const name = typeof entryObj === 'string' ? entryObj : (entryObj.name || 'Behavior');
         const wantedAnim = (typeof entryObj === 'object' && entryObj.animation) ? entryObj.animation.toLowerCase() : '';
@@ -1166,13 +1210,14 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
         if (this.keys.has('q') || this.keys.has('-') || this.keys.has('_')) this.zoom = Math.min(2.8, this.zoom * (1 + 1.3 * dt));
 
         this.idleTime += dt;
-        let targetSceneZoom = 1.0, targetSceneLift = 0.0;
+        let targetSceneZoom = 1.0, targetSceneLift = 0.0, targetFocus = [0, 0];
         if (this.activeAttack) {
           this.activeAttack.t += dt;
-          const cn = this.activeAttack.clipName || '';
-          if (cn === 'hide_day') { targetSceneZoom = 2.05; targetSceneLift = 0.75; }
-          else if (cn === 'night_creep') { targetSceneZoom = 1.85; targetSceneLift = 0.15; }
-          else if (cn === 'shake_and_slash' || cn === 'shake_and_tumbleweed') { targetSceneZoom = 1.55; targetSceneLift = 0.35; }
+          const en = this.activeAttack.entry || {};
+          if (en.zoom) targetSceneZoom = en.zoom;
+          if (en.lift) targetSceneLift = en.lift;
+          if (en.focus) targetFocus = [en.focus[0] / 16.0, en.focus[1] / 16.0];   // (where it looks: x, z in model pixels)
+          if (this.activeAttack.repeat && this.activeAttack.t >= this.activeAttack.duration) this.activeAttack.t = 0;
           if (this.activeAttack.t >= this.activeAttack.duration) {
             const done = this.activeAttack.onDone;
             this.activeAttack = null;
@@ -1182,6 +1227,7 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
         const blend = Math.min(1, dt * 6.5);
         this.sceneZoom += (targetSceneZoom - this.sceneZoom) * blend;
         this.sceneLift += (targetSceneLift - this.sceneLift) * blend;
+        this.sceneFocus = this.sceneFocus.map((v, k) => v + (targetFocus[k] - v) * blend);
         this.render();
         requestAnimationFrame(t => this.loop(t));
       }
@@ -1201,15 +1247,23 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
         const halfV = 20 * Math.PI / 180, halfH = Math.atan(Math.tan(halfV) * aspect);
         const fitDist = (this.model.fit || 0) * 1.04 / Math.sin(Math.min(halfV, halfH));
         const dist = Math.max(rad * 2.45, fitDist) * this.zoom * this.sceneZoom;
+        const fx = this.sceneFocus[0], fz = this.sceneFocus[1];
         const eye = [
-          Math.sin(this.yaw) * Math.cos(this.pitch) * dist,
+          fx + Math.sin(this.yaw) * Math.cos(this.pitch) * dist,
           cy + Math.sin(this.pitch) * dist,
-          Math.cos(this.yaw) * Math.cos(this.pitch) * dist,
+          fz + Math.cos(this.yaw) * Math.cos(this.pitch) * dist,
         ];
-        const vp = m4Mul(m4Perspective(40 * Math.PI / 180, aspect, 0.05, Math.max(60, dist * 8)), m4LookAt(eye, [0, cy, 0], [0, 1, 0]));
+        const vp = m4Mul(m4Perspective(40 * Math.PI / 180, aspect, 0.05, Math.max(60, dist * 8)), m4LookAt(eye, [fx, cy, fz], [0, 1, 0]));
 
-        // Animations paused for now: render crisp static rest pose
-        const clip = null, clipTime = 0;
+        // the behaviour's clip, if one is playing; else the model's idle, over and over; else its rest
+        const anims = this.model.animations || {};
+        let clip = null, clipTime = 0;
+        if (this.activeAttack && this.activeAttack.clipName && anims[this.activeAttack.clipName]) {
+          clip = anims[this.activeAttack.clipName]; clipTime = Math.min(this.activeAttack.t, clip.length);
+        } else if (anims.idle) {
+          clip = anims.idle; clipTime = this.idleTime % Math.max(0.1, clip.length);
+        }
+        if (this.freezeAt != null && clip) clipTime = this.freezeAt;   // (to look at one moment of it)
 
         const off = this.model.offset || [0, 0, 0];
         let rootBase = m4Translate(off[0], off[1], off[2]);
@@ -1226,7 +1280,9 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
           const parentM = b.parent < 0 ? rootBase : worldMats[b.parent];
           const parentVis = b.parent < 0 ? true : visible[b.parent];
           const tr = clip && clip.tracks ? clip.tracks[String(i)] : null;
-          const isProp = (b.name || '').startsWith('prop_');
+          // (a prop is hidden till its clip gives it a size; the parts on it go with it)
+          const parentName = b.parent < 0 ? '' : (this.model.bones[b.parent].name || '');
+          const isProp = (b.name || '').startsWith('prop_') && !parentName.startsWith('prop_');
           const defaultScale = isProp ? [0, 0, 0] : [1, 1, 1];
           const ap = tr && tr.p ? this.sampleChannel(tr.p, clipTime, [0, 0, 0]) : [0, 0, 0];
           const ar = tr && tr.r ? this.sampleChannel(tr.r, clipTime, [0, 0, 0]) : [0, 0, 0];
@@ -1243,16 +1299,18 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
           worldMats[i] = m4Mul(parentM, local);
         }
 
+        this.lastWorld = worldMats;   // (kept, to look at)
         gl.useProgram(this.prog);
         gl.uniformMatrix4fv(this.loc.uVP, false, vp);
         gl.activeTexture(gl.TEXTURE0);
         gl.uniform1i(this.loc.uTex, 0);
 
-        const hasRock = this.model.bones.some(b => b.name === 'rock_home');
-        const cnActive = this.activeAttack ? (this.activeAttack.clipName || '') : '';
-        const rockGrounded = hasRock && cnActive !== 'shake_and_slash' && cnActive !== 'shake_and_tumbleweed';
-        // Rock interior clip plane in centered world Z (just inside the rock bore-hole, z = 12.2 in BB units)
-        const rockClipZ = (12.2 / 16.0) + off[2];
+        // (a monster that lives in something, as in a rock, is not drawn behind the plane clipBehind, in model
+        // pixels along z: what of it is inside is not seen through the back; the home's own bones, rock_..., and
+        // the props are drawn whole; a behaviour with noClip draws it all)
+        const en = this.activeAttack ? (this.activeAttack.entry || {}) : {};
+        const clipOn = this.model.clipBehind != null && !en.noClip;
+        const clipZ = clipOn ? this.model.clipBehind / 16.0 + off[2] : 9999.0;
 
         const stride = 32;
         for (let i = 0; i < this.boneMeshes.length; i++) {
@@ -1260,8 +1318,8 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
           const list = this.boneMeshes[i];
           if (!list.length) continue;
           const bName = this.model.bones[i].name || '';
-          const shouldClip = rockGrounded && bName !== 'rock_home' && !bName.startsWith('prop_');
-          gl.uniform1f(this.loc.uClipZ, shouldClip ? rockClipZ : 9999.0);
+          const shouldClip = clipOn && !bName.startsWith('rock') && !bName.startsWith('prop_');
+          gl.uniform1f(this.loc.uClipZ, shouldClip ? clipZ : 9999.0);
           const wm = worldMats[i];
           gl.uniformMatrix4fv(this.loc.uModel, false, wm);
           gl.uniformMatrix3fv(this.loc.uNormMat, false, m4ToNormalMat3(wm));
@@ -1339,11 +1397,12 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
 
       if (m.modelData && m.modelData.bones && m.modelData.bones.length > 0) {
         emptyEl.classList.add('hidden');
-        stage.loadModel(m.modelData);
+        stage.loadModel(Object.assign({}, m.modelData, { clipBehind: m.clipBehind }));
       } else {
         emptyEl.classList.remove('hidden');
         stage.loadModel(null);
       }
+      renderBehaviors(m);
 
       // Notes / Text
       const parts = [];
@@ -1361,6 +1420,27 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
       document.getElementById('folio-num').textContent = `${origNum} / ${BOOK.monsters.length}`;
       syncAllSliders();
     }
+
+    // the monster's ways: a button for each under its picture; the one playing is dark, and what it is doing is
+    // written under them; choosing it again goes back to the monster at rest
+    function renderBehaviors(m) {
+      const bar = document.getElementById('behavior-bar');
+      const cap = document.getElementById('behavior-caption');
+      bar.innerHTML = ''; cap.textContent = '';
+      const list = (m.behaviors || []).filter(b => b && typeof b === 'object' && b.animation);
+      list.forEach(b => {
+        const btn = document.createElement('button');
+        btn.className = 'beh-btn'; btn.type = 'button'; btn.textContent = b.name;
+        btn.addEventListener('click', () => {
+          const on = btn.classList.contains('active');
+          bar.querySelectorAll('.beh-btn').forEach(x => x.classList.remove('active'));
+          if (on) { stage.stop(); cap.textContent = ''; return; }
+          btn.classList.add('active'); stage.play(b); cap.textContent = b.description || '';
+        });
+        bar.appendChild(btn);
+      });
+    }
+    window.__stage = stage;
 
     document.getElementById('search-input').addEventListener('input', e => {
       const q = e.target.value.trim().toLowerCase();

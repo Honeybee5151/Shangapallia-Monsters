@@ -5,21 +5,154 @@
       "id": "parasitus_saxorum",
       "name": "Parasitus saxorum",
       "model": "models/parasitus_saxorum.bbmodel",
-      "behaviors": [],
-      "text": "Full grown at 10–15 cm. A thin cylindrical monster, no bones and thus very flexible. With its sharp teeth and ravishing strength, it creates holes and hollows out small to medium sized rocks where it calls home. It is dark red in color, and black eyed. It almost looks like a parasite in texture and form, hence its name parasitus (parasyte); followed by saxorum (rock).\n\nWatch your legs by rocks with a noticeable small hole, as you might get bitten. So you may think, but it focused its evolution mainly on survival. Granted, monsters have more of so called evolution points than regular creatures, but this one is of E rank, the lowest rank for a monster. And so it mainly focused on survival. It neither will come out at daylight since its skin is frail nor attack creatures of significant size like humans, nor babies (usually*).\n\nIts diet mainly consists of bugs of sorts. Compared to bugs which are of the type of fauna, monsters as described have an edge in evolution. This particular one with its thereby great but disgusting strength, is capable of defeating any bug. It is also resistant to various poisons since bugs have such offensive capabilities.\n\nWe humanoids can easily overwhelm it however. Pick up a rock with a hole in it, and shake it until the monster is stunned and falls out. Take advantage of the opportunity and slice its body in half. If you do not do it during the monsters' stunned-period, it might roll away like a tumbleweed. Eating it is not recommended, but if you boil it the taste is bearable.\n\nAs we all know, monsters all have a primary desire: to eliminate and eat humanoids. *You are fine regarding this monster as long as it does not creep out to you while you are sleeping at night on the wood’s grass. So remember to sleep in a tightly shut shelter. On the topic of shelter, this monster’s habitat is by mountainous forests, as there are plenty of rocks there and enough fauna to sustain their survival."
+      "behaviors": [
+        {
+          "name": "Hunts a bug",
+          "animation": "hunt",
+          "description": "A beetle wanders past its rock. It strikes, takes it in its teeth, and pulls it into its hole."
+        },
+        {
+          "name": "By day",
+          "animation": "day",
+          "description": "Its skin is frail, so by day it keeps to its rock, and barely looks out."
+        },
+        {
+          "name": "By night",
+          "animation": "night",
+          "focus": [
+            -4,
+            -26
+          ],
+          "zoom": 1.7,
+          "description": "At night it may creep out to someone asleep on the grass, and bite.",
+          "yaw": 2.3,
+          "pitch": 0.6
+        },
+        {
+          "name": "Shaken out",
+          "animation": "shaken",
+          "noClip": true,
+          "focus": [
+            -8,
+            -10
+          ],
+          "zoom": 1.7,
+          "description": "Lift its rock and shake it until it falls out, stunned, then cut it in two before it can roll away.",
+          "yaw": 4.3,
+          "pitch": 0.45
+        }
+      ],
+      "text": "Full grown at 10–15 cm. A thin cylindrical monster, no bones and thus very flexible. With its sharp teeth and ravishing strength, it creates holes and hollows out small to medium sized rocks where it calls home. It is dark red in color, and black eyed. It almost looks like a parasite in texture and form, hence its name parasitus (parasyte); followed by saxorum (rock).\n\nWatch your legs by rocks with a noticeable small hole, as you might get bitten. So you may think, but it focused its evolution mainly on survival. Granted, monsters have more of so called evolution points than regular creatures, but this one is of E rank, the lowest rank for a monster. And so it mainly focused on survival. It neither will come out at daylight since its skin is frail nor attack creatures of significant size like humans, nor babies (usually*).\n\nIts diet mainly consists of bugs of sorts. Compared to bugs which are of the type of fauna, monsters as described have an edge in evolution. This particular one with its thereby great but disgusting strength, is capable of defeating any bug. It is also resistant to various poisons since bugs have such offensive capabilities.\n\nWe humanoids can easily overwhelm it however. Pick up a rock with a hole in it, and shake it until the monster is stunned and falls out. Take advantage of the opportunity and slice its body in half. If you do not do it during the monsters' stunned-period, it might roll away like a tumbleweed. Eating it is not recommended, but if you boil it the taste is bearable.\n\nAs we all know, monsters all have a primary desire: to eliminate and eat humanoids. *You are fine regarding this monster as long as it does not creep out to you while you are sleeping at night on the wood’s grass. So remember to sleep in a tightly shut shelter. On the topic of shelter, this monster’s habitat is by mountainous forests, as there are plenty of rocks there and enough fauna to sustain their survival.",
+      "clipBehind": 0
     },
     {
       "id": "cochlea_biloricata",
       "name": "Cochlea biloricata",
       "model": "models/cochlea_biloricata.bbmodel",
-      "behaviors": [],
+      "behaviors": [
+        {
+          "name": "Creeps along",
+          "animation": "creep",
+          "description": "It goes at a middling pace, its eyes on their stalks looking about: it sees little."
+        },
+        {
+          "name": "The tremor",
+          "animation": "tremor",
+          "zoom": 1.35,
+          "lift": 0.6,
+          "description": "In its cave it rears up and drives its helmet into the ground. The tremor's sound overwhelms the bats' hearing: they fall, and it eats them."
+        },
+        {
+          "name": "Walked past",
+          "animation": "unseen",
+          "zoom": 1.6,
+          "focus": [
+            0,
+            -24
+          ],
+          "description": "Its sight is poor: one can walk right past it without being noticed."
+        },
+        {
+          "name": "Smothers",
+          "animation": "smother",
+          "zoom": 1.7,
+          "focus": [
+            0,
+            -40
+          ],
+          "yaw": 4.5,
+          "pitch": 0.4,
+          "description": "It rears up over anyone too near and falls on them, smothering them under its body; its goo is poisonous."
+        },
+        {
+          "name": "Shell broken",
+          "animation": "shell_broken",
+          "zoom": 1.4,
+          "focus": [
+            -10,
+            4
+          ],
+          "yaw": 3.5,
+          "pitch": 0.5,
+          "description": "Struck, it folds into its shell. Keep striking until the shell breaks: then it can be cut."
+        }
+      ],
       "text": "A medium paced large snail-like monster. Bright green shell, turquoise body and piercing yellow eyes. And on top of its body’s front: a dark green helmet. This double armored (biloricata) snail’s (cochlea) helmet is not only for show. Its evolutionary purpose is to when raging furiously shove its head into the ground to create tremors.\n\nTo dodge this monster’s tremors, people need to get out of its vicinity. On the contrary, to attack this monster, you need to continuously damage it; it will fold into its shell but that is the last sprint! Attack and attack until the shell breaks and you can, preferably, slice this amazing monster. Since its taste is scrumptious when boiled. It is a delicacy in The Island of Breeze, which is also where it mainly can be found.\n\nBut then how does this monster act like a monster? To devour humanoids it suffocates them with its big snail-like body. It neither has ravishing teeth, but its power like most monsters, and its poisonous gu makes sure the humanoid dies.\n\nCompared to other E rank monsters, it might seem to have an edge. But its vision is limited, and so it is easy to walk past them without them noticing you. It is rare that they even will notice you regardless of their visions, since they live in one little cave on the island. This scarcity has made them extra valuable for the humans, and they are thus only hunted for festivals\n\nBats are the monsters' favorite food. The logic follows as this: bats live in the cave, and the monster, when activating its tremor attack, creates a sound that overwhelms the bat’s echolocational power. The bats faint and the monster can eat them for sustenance. It is a mystery though, why do the bats keep flying into this cave?"
     },
     {
       "id": "placeholder_monster",
       "name": "Utriculus sanguinis",
       "model": "models/placeholder_monster.bbmodel",
-      "behaviors": [],
+      "behaviors": [
+        {
+          "name": "Seeks",
+          "animation": "walk",
+          "description": "It walks long and slow, its blind head held before it, seeking."
+        },
+        {
+          "name": "Feeds",
+          "animation": "feed",
+          "zoom": 1.5,
+          "focus": [
+            0,
+            -24
+          ],
+          "yaw": 4.2,
+          "pitch": 0.3,
+          "description": "It lunges, snaps your hands shut, and fastens its mouth on you. As it drinks, the bladder on its back swells, and you grow sick and slow."
+        },
+        {
+          "name": "Monstrivore",
+          "animation": "monstrivore",
+          "zoom": 1.4,
+          "focus": [
+            8,
+            -20
+          ],
+          "yaw": 4.0,
+          "pitch": 0.35,
+          "description": "There is no fauna in a dungeon: it sucks lesser monsters dry."
+        },
+        {
+          "name": "The sea",
+          "animation": "sea",
+          "zoom": 1.3,
+          "lift": -0.2,
+          "description": "Sea water is poison to it: in the ocean it comes apart."
+        },
+        {
+          "name": "Slain",
+          "animation": "slain",
+          "zoom": 1.4,
+          "focus": [
+            0,
+            -14
+          ],
+          "yaw": 4.3,
+          "pitch": 0.35,
+          "description": "Struck, it heals itself with the blood stored in its bladder: it is not easy to kill. About a third of the time it drops a potion of healing."
+        }
+      ],
       "text": "Incomes the first D rank monster, a dungeon dweller. Slender and long body, hunched back and no face? It is a child's nightmare. Where there should be a face, there is a suction organ. And where there are usually five fingers, there are two short snappers. Its color scheme is monotone, and on the darker side. The gist of it is leathery and stringy texture. On its back; I will return to this.\n\nIt lunges forward, snaps your hands shut, and starts sucking your blood. Once it has its grip, the humanoid starts feeling nauseous and moves slowly because of the loss of blood. The only way to get it off you is to eliminate it. Or salt, but well most adventurers do not carry salt with them. You can, however, jump into the ocean and it will disintegrate as if the water was deadly poison.\n\nThis monster can drop something valuable. Such is the way with all dungeon monsters, and the ranking of a monster usually correlates with how good the drop is. This one drops about a third of a time, potions of healing.\n\nNow, on its back: is a bladder-like organ that stores the blood of its prey. And it turns it into a healable fluid, which it uses for itself. One can see the blood flow through its veins. So even though the monster is in place when it starts sucking you—in other words even though it is an easy target, it will not be easy to kill.\n\nThis monster lives in dungeons on The Island of Breeze. And is quite an uncommon find in those dungeons. Dungeons have not a flicker or ounce of fauna. This monster is to say a monster-cannabal, sucks lesser monsters dry. From here on out, we call these types for monstrivores."
     }
   ]

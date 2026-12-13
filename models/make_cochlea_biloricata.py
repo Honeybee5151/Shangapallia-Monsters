@@ -10,163 +10,9 @@ the ground shake. Its body turquoise and wet, its piercing yellow eyes on short 
 Animations: idle, walk, attack (it rears and strikes the ground: at 0.7s), hide (it folds into its shell).
 Front is -z. The texture has two pixels to a model pixel, and is in the model.
 """
-import base64, copy, io, json, math, random, uuid, os
-from PIL import Image
-
-HERE = os.path.dirname(os.path.abspath(__file__))
-# a Blockbench model's bare bones: the fields of a file, of a bone, a cube, a texture and an animation
-TEMPLATE = json.loads('{"meta": {"format_version": "5.0", "model_format": "free", "box_uv": false}, "name": "hound_sphinx", "model_identifier": "", "visible_box": [1, 1, 0], "variable_placeholders": "", "variable_placeholder_buttons": [], "timeline_setups": [], "unhandled_root_fields": {}, "ai_used": true, "ai_agents": "claude-code", "resolution": {"width": 256, "height": 128}, "elements": [{"name": "chest", "box_uv": false, "render_order": "default", "locked": false, "allow_mirror_modeling": true, "from": [-8, 3, -14], "to": [8, 18, 2], "autouv": 0, "color": 4, "origin": [0, 10, 6], "faces": {"north": {"uv": [0, 15, 16, 30], "texture": 0}, "east": {"uv": [11, 9, 27, 24], "texture": 0}, "south": {"uv": [4, 3, 20, 18], "texture": 0}, "west": {"uv": [5, 12, 21, 27], "texture": 0}, "up": {"uv": [12, 8, 28, 24], "texture": 0}, "down": {"uv": [10, 10, 26, 26], "texture": 0}}, "type": "cube", "uuid": "cda9e01f-9d4d-7c49-ca0b-41d972bee60c"}], "groups": [{"uuid": "15d3d8a2-fa36-5975-7a00-f11f94c8dc67", "export": true, "locked": false, "origin": [0, 0, 0], "rotation": [0, 0, 0], "color": 0, "name": "root", "children": [], "reset": false, "shade": true, "mirror_uv": false, "selected": false, "visibility": true, "autouv": 0, "isOpen": true, "primary_selected": false}], "textures": [{"name": "hound_sphinx.png", "relative_path": "hound_sphinx.png", "folder": "", "namespace": "", "id": "0", "group": "", "width": 256, "height": 128, "uv_width": 256, "uv_height": 128, "particle": false, "use_as_default": false, "layers_enabled": false, "sync_to_project": "", "render_mode": "default", "render_sides": "auto", "pbr_channel": "color", "frame_time": 1, "frame_order_type": "loop", "frame_order": "", "frame_interpolate": false, "visible": true, "internal": true, "saved": true, "uuid": "8ccb23f6-689b-1572-515c-5eea7c4f38fc", "source": ""}], "animations": [{"uuid": "79a966c1-2d7f-6026-b668-6699f80ef7d8", "name": "idle", "loop": "loop", "override": false, "length": 4, "snapping": 24, "selected": true, "group_name": "", "anim_time_update": "", "blend_weight": "", "start_delay": "", "loop_delay": ""}]}')
-D = 2                     # texture pixels to a model pixel
-P = 64                    # a material's patch
-W, H = 512, 256
-
-# ---- the texture ----------------------------------------------------------------------------------
-img = Image.new('RGBA', (W, H), (0, 0, 0, 0)); px = img.load()
-ORIGIN = {}
-def patch(name):
-    i = len(ORIGIN); ORIGIN[name] = ((i % 8) * P, (i // 8) * P); return ORIGIN[name]
-def jit(c, k, r):
-    d = r.randint(-k, k); return tuple(max(0, min(255, v + d)) for v in c[:3]) + (255,)
-def shade(c, by): return tuple(max(0, min(255, v + by)) for v in c[:3])
-def flat(name, base, spots=(), k=4, n=140):
-    r = random.Random(name); ox, oy = patch(name)
-    for y in range(P):
-        for x in range(P): px[ox + x, oy + y] = jit(base, k, r)
-    for _ in range(n if spots else 0):
-        x, y = r.randrange(P - 1), r.randrange(P - 1); c = jit(r.choice(spots), 3, r)
-        px[ox + x, oy + y] = c; px[ox + x + 1, oy + y] = c
-def blotched(name, base, blots, k=3, n=14, rad=(1.5, 4)):
-    """Skin mottled in soft patches (bruise, liver spot, a flush)."""
-    flat(name, base, [shade(base, -10), shade(base, 8)], k, 200)
-    r = random.Random(name + 'blots'); ox, oy = ORIGIN[name]
-    for _ in range(n):
-        cx, cy, rr = r.randrange(P), r.randrange(P), r.uniform(*rad); c = r.choice(blots)
-        for y in range(int(cy - rr), int(cy + rr) + 1):
-            for x in range(int(cx - rr), int(cx + rr) + 1):
-                if 0 <= x < P and 0 <= y < P and (x - cx) ** 2 + (y - cy) ** 2 <= rr * rr * r.uniform(0.4, 1.0):
-                    px[ox + x, oy + y] = jit(c, 3, r)
-def veins(name, colour, n=6, steps=40):
-    """Veins over what is drawn there already: thin lines wandering down it, branching now and then."""
-    r = random.Random(name + 'veins'); ox, oy = ORIGIN[name]
-    for _ in range(n):
-        x, y = r.uniform(0, P), r.uniform(0, P); a = r.uniform(0, math.tau)
-        for _ in range(steps):
-            a += r.uniform(-0.5, 0.5); x += math.cos(a); y += math.sin(a) * 0.8 + 0.3
-            if 0 <= int(x) < P and 0 <= int(y) < P: px[ox + int(x), oy + int(y)] = jit(colour, 4, r)
-def streaks(name, colour, n=12):
-    """Stretch marks: short pale streaks, all one way."""
-    r = random.Random(name + 'streaks'); ox, oy = ORIGIN[name]
-    for _ in range(n):
-        x, y, l = r.randrange(P), r.randrange(P), r.randint(4, 9)
-        for i in range(l):
-            if 0 <= x + i < P and 0 <= y + i // 4 < P: px[ox + x + i, oy + y + i // 4] = jit(colour, 3, r)
-def striped(name, base, line, every, across=False, k=3):
-    r = random.Random(name); ox, oy = patch(name)
-    for y in range(P):
-        for x in range(P):
-            on = (y if across else x) % every == 0 or (not across and r.random() < 0.06)
-            px[ox + x, oy + y] = jit(line if on else base, k, r)
-def wool(name, base, k=5):
-    """Heavy wool: the weave's fibres, long and dark and light, running down it."""
-    flat(name, base, [shade(base, -8), shade(base, 8)], k, 300)
-    r = random.Random(name + 'wool'); ox, oy = ORIGIN[name]
-    for _ in range(90):
-        x, y, l = r.randrange(P), r.randrange(P), r.randint(3, 10); c = shade(base, r.choice((-12, -8, 10, 14)))
-        for i in range(l):
-            if y + i < P: px[ox + x, oy + y + i] = jit(c, 2, r)
-def dusted(name, dust, n=26):
-    """Dust and earth on the lower part of it (the bottom of the patch), thicker the lower."""
-    r = random.Random(name + 'dust'); ox, oy = ORIGIN[name]
-    for y in range(P):
-        for x in range(P):
-            if r.random() < (y / P) ** 2 * 0.55: px[ox + x, oy + y] = jit(r.choice(dust), 4, r)
-
-
-def face(name, skin, w, h, marks):
-    """A face drawn by hand, w by h, at the top left of its patch: (x0, y0, x1, y1, colour), both ends included.
-    (Column 0 is the model's right side: the face is drawn as one looks at it.)"""
-    r = random.Random(name); ox, oy = patch(name)
-    for y in range(P):
-        for x in range(P): px[ox + x, oy + y] = jit(skin, 3, r)
-    for x0, y0, x1, y1, c in marks:
-        for y in range(y0, y1 + 1):
-            for x in range(x0, x1 + 1): px[ox + x, oy + y] = c if len(c) == 4 else jit(c, 2, r)
-
-
-# ---- the model ------------------------------------------------------------------------------------
-class Model:
-    def __init__(self, name):
-        self.name = name; self.rng = random.Random(name)
-        self.elements = []; self.groups = {}; self.children = {}; self.order = []
-    def uid(self): return str(uuid.UUID(int=self.rng.getrandbits(128)))
-    def bone(self, name, parent, pivot, rotation=(0, 0, 0)):
-        g = copy.deepcopy(TEMPLATE['groups'][0])
-        g.update(uuid=self.uid(), name=name, origin=list(pivot), rotation=list(rotation), children=[])
-        self.groups[name] = g; self.children[name] = []
-        if parent: self.children[parent].append(('bone', name))
-        else: self.order.append(name)
-    def cube(self, bone, name, lo, hi, material, front=None, sides=None, at=(0, 0)):
-        """(front: a drawn face for its north face; sides: one for its east and west faces; at: where on a drawn
-        face, in model pixels from its top left, this cube's face begins)"""
-        lo, hi = [min(a, b) for a, b in zip(lo, hi)], [max(a, b) for a, b in zip(lo, hi)]
-        e = copy.deepcopy(TEMPLATE['elements'][0])
-        e.update(name=name, uuid=self.uid(), origin=list(self.groups[bone]['origin']))
-        e['from'], e['to'] = lo, hi
-        # (each a hair larger than its neighbours, so that no two faces lie in one plane, which flickers)
-        e['inflate'] = round(0.004 * (len(self.elements) % 16), 3)
-        dx, dy, dz = (hi[i] - lo[i] for i in range(3))
-        for f, (w, h) in {'north': (dx, dy), 'south': (dx, dy), 'east': (dz, dy), 'west': (dz, dy), 'up': (dx, dz), 'down': (dx, dz)}.items():
-            m = front if f == 'north' and front else sides if f in ('east', 'west') and sides else material
-            ox, oy = ORIGIN[m]
-            w, h = min(P, w * D), min(P, h * D)
-            drawn = m.startswith('face')
-            u = at[0] * D if drawn else self.rng.randint(0, int(P - w))
-            v = at[1] * D if drawn else self.rng.randint(0, int(P - h))
-            e['faces'][f] = {'uv': [ox + u, oy + v, ox + u + w, oy + v + h], 'texture': 0}
-        self.elements.append(e); self.children[bone].append(('cube', e['uuid']))
-    def pair(self, bone, name, lo, hi, material):
-        """The same cube on both sides: bone and name end in _r and _l (or no bone of a side: one bone, both)."""
-        b_r, b_l = (bone + '_r', bone + '_l') if bone + '_r' in self.groups else (bone, bone)
-        self.cube(b_r, name, lo, hi, material)
-        self.cube(b_l, name, (-lo[0], lo[1], lo[2]), (-hi[0], hi[1], hi[2]), material)
-    def outline(self, name):
-        return {'uuid': self.groups[name]['uuid'], 'isOpen': True,
-                'children': [self.outline(c) if kind == 'bone' else c for kind, c in self.children[name]]}
-    def save(self, animations):
-        m = {k: copy.deepcopy(v) for k, v in TEMPLATE.items() if k not in ('elements', 'groups', 'outliner', 'textures', 'animations')}
-        m['name'] = self.name
-        m['resolution'] = {'width': W, 'height': H}
-        m['elements'] = self.elements
-        m['groups'] = list(self.groups.values())
-        m['outliner'] = [self.outline(n) for n in self.order]
-        buf = io.BytesIO(); img.save(buf, 'PNG')
-        t = copy.deepcopy(TEMPLATE['textures'][0])
-        t.update(name=SHEET, relative_path=SHEET, width=W, height=H, uv_width=W, uv_height=H, uuid=self.uid(),
-                 source='data:image/png;base64,' + base64.b64encode(buf.getvalue()).decode())
-        m['textures'] = [t]
-        m['animations'] = []
-        for name, (loop, length, tracks) in animations.items():
-            a = {k: v for k, v in TEMPLATE['animations'][0].items() if k != 'animators'}
-            a.update(uuid=self.uid(), name=name, loop=loop, length=length, animators={})
-            for bone, keys in tracks.items():
-                channel = 'rotation'
-                if bone.endswith('@'): bone, channel = bone[:-1], 'position'
-                an = a['animators'].setdefault(self.groups[bone]['uuid'], {'name': bone, 'type': 'bone', 'rotation_global': False,
-                                                                         'quaternion_interpolation': False, 'keyframes': []})
-                for time, value in keys:
-                    x, y, z = value if isinstance(value, tuple) else (value, 0, 0)
-                    an['keyframes'].append({'channel': channel, 'data_points': [{'x': str(x), 'y': str(y), 'z': str(z)}],
-                                            'uuid': self.uid(), 'time': time, 'color': -1, 'interpolation': 'linear'})
-            m['animations'].append(a)
-        json.dump(m, open(os.path.join(HERE, self.name + '.bbmodel'), 'w'))
-
-def turned(p, about, rx):
-    """Where a point goes when turned rx degrees about x round a pivot (as Blockbench turns a bone)."""
-    a = math.radians(rx); y, z = p[1] - about[1], p[2] - about[2]
-    return (p[0], about[1] + y * math.cos(a) - z * math.sin(a), about[2] + y * math.sin(a) + z * math.cos(a))
-
-
-SHEET = 'cochlea_biloricata.png'
+import os, sys
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from bestiary import *
 
 # ---- its stuff ------------------------------------------------------------------------------------
 SHELL, SHELL_DK, SHELL_LT = (96, 200, 70), (52, 128, 44), (150, 228, 110)
@@ -258,6 +104,130 @@ for s in (1, -1):
     m.cube('helmet', 'helm_cheek', (s * 3.7, 5.2, -21.6), (s * 4.7, 9.0, -15.0), 'helmet')
 m.cube('helmet', 'helm_nape', (-4.0, 7.4, -14.2), (4.0, 9.6, -11.2), 'helmet')
 
+# ---- its scenes ---------------------------------------------------------------------------------------
+def merge(*dicts):
+    out = {}
+    for d in dicts:
+        for k, v in d.items(): out.setdefault(k, []).extend(v)
+    for k in out: out[k].sort(key=lambda kv: kv[0])
+    return out
+EYES_REST = {'eye_r': (28, -22, 0), 'eye_l': (28, 22, 0)}
+MOUTH = (0, 2.4, -23.0)                       # (the front of its mouth, on the head bone)
+# (its slam: the neck brought down until the helmet's brow is on the ground)
+SLAM_N = min(range(-40, 30), key=lambda n: abs(where(m, 'head', (0, 7.6, -23.6), {'neck': ((n, 0, 0), (0, 0, 0)), 'head': ((-34, 0, 0), (0, 0, 0))})[1]))
+SLAM = {'neck': ((SLAM_N, 0, 0), (0, 0, 0)), 'head': ((-34, 0, 0), (0, 0, 0))}
+SLAM_AT = where(m, 'head', MOUTH, SLAM)
+material('dust', lambda: flat('dust', (150, 132, 104), [(126, 110, 86), (176, 160, 130)], 3, 100))
+material('goo_bit', lambda: flat('goo_bit', (190, 240, 120), [(170, 226, 100)], 2, 40))
+def fly(bits_, t0, t1, out=1.6, up=4, drop=None):
+    """Each bit thrown out from where it is, from t0 to t1, and down to the ground after (drop: when)."""
+    tr = {}
+    for b, (dx, dy, dz) in bits_:
+        k = [(0, (0, 0, 0)), (t0, (0, 0, 0)), ((t0 + t1) / 2, (dx * out * 0.6, up, dz * out * 0.6)), (t1, (dx * out, -dy, dz * out))]
+        tr[b + '@'] = k
+    return tr
+def shake(t0, n=6, amp=0.6, step=0.05):
+    return [(t0 + k * step, (amp * (1 if k % 2 else -1), 0, amp * (0.5 if k % 3 else -0.5))) for k in range(n)] + [(t0 + n * step, (0, 0, 0))]
+
+# -- creeps along ----------------------------------------------------------------------------------------
+CREEP = 4.8
+creep = {'body@': keys(0, (0, 0, 0), CREEP, (0, 0, -14)),
+         'tail@': [(k * 0.4, (0, 0, -0.8 if k % 2 else 0)) for k in range(13)],
+         'shell': [(k * 0.4, (2 if k % 2 else 0, 0, 0)) for k in range(13)],
+         'neck': [(k * 0.8, (20 if k % 2 else 16, 0, 0)) for k in range(7)],
+         'eye_r': keys(0, EYES_REST['eye_r'], 1.6, (34, -36, 0), 3.2, (22, -8, 0), CREEP, EYES_REST['eye_r']),
+         'eye_l': keys(0, EYES_REST['eye_l'], 1.6, (22, 10, 0), 3.2, (34, 34, 0), CREEP, EYES_REST['eye_l'])}
+
+# -- the tremor, and the bats of its cave ------------------------------------------------------------------
+BATS = [((-10, 30, -8), 0.0), ((9, 36, 2), 1.3), ((2, 26, -24), 2.6)]
+FELL = []
+TREMOR = 7.0
+tremor = {}
+for i, (at, ph) in enumerate(BATS):
+    name = 'bat%d' % i; b = bat(m, name, at, yaw=ph * 60)
+    # (they fly round in the dark of the cave; the tremor's sound overwhelms them: they drop)
+    ring = [(k * 0.3, (5 * math.cos(ph + k * 0.5), 1.5 * math.sin(ph + k * 1.1), 5 * math.sin(ph + k * 0.5))) for k in range(8)]
+    land = (SLAM_AT[0] - at[0] + (i * 2 - 3) * 7, -at[1] + 1.2, SLAM_AT[2] - at[2] - 9 + i * 2) if i else (SLAM_AT[0] - at[0], -at[1] + 1.2, SLAM_AT[2] - at[2])
+    tremor.update({
+        b + '#': shown((0, 5.0 if i == 0 else TREMOR), length=TREMOR),
+        b + '@': ring + keys(2.25, ring[-1][1], 2.9, land, TREMOR, land),
+        b: keys(0, (0, ph * 60, 0), 2.25, (0, ph * 60 + 90, 0), 2.9, (0, ph * 60 + 90, 170), TREMOR, (0, ph * 60 + 90, 170)),
+        b + '_wing_r': [(k * 0.1, (0, 0, -40 if k % 2 else 30)) for k in range(23)] + keys(2.4, (0, 0, -10), TREMOR, (0, 0, -10)),
+        b + '_wing_l': [(k * 0.1, (0, 0, 40 if k % 2 else -30)) for k in range(23)] + keys(2.4, (0, 0, 10), TREMOR, (0, 0, 10))})
+_, DUST = bits(m, 'dust', 'dust', (SLAM_AT[0], 0.6, SLAM_AT[2]), 10, 1.0, 4.0)
+tremor = merge(tremor, {
+    'neck': keys(0, (16, 0, 0), 1.0, (16, 0, 0), 1.8, (56, 0, 0), 2.15, (SLAM_N, 0, 0), 2.6, (SLAM_N, 0, 0), 3.2, (16, 0, 0),
+                 4.2, (16, 0, 0), 4.6, (SLAM_N, 0, 0), 5.0, (SLAM_N, 0, 0), 5.6, (16, 0, 0)),
+    'head': keys(0, (-8, 0, 0), 1.0, (-8, 0, 0), 1.8, (10, 0, 0), 2.15, (-34, 0, 0), 2.6, (-34, 0, 0), 3.2, (-8, 0, 0),
+                 4.2, (-8, 0, 0), 4.6, (-34, 0, 0), 5.0, (-34, 0, 0), 5.6, (-8, 0, 0)),
+    'shell': keys(0, (0, 0, 0), 1.8, (-6, 0, 0), 2.15, (4, 0, 0), 2.6, (0, 0, 0)),
+    'root@': keys(0, (0, 0, 0), 2.14, (0, 0, 0)) + shake(2.15, 8, 0.8),
+    'prop_dust#': shown((2.15, 3.4), length=TREMOR)}, fly(DUST, 2.15, 3.2, 2.2, 5))
+
+# -- unseen: one walks past it, and it does not see them ---------------------------------------------------
+UNSEEN = 6.0
+person(m, 'passer', (34, 0, -40), yaw=90)
+unseen = {'prop_passer#': shown((0, UNSEEN), length=UNSEEN), 'prop_passer@': keys(0, (0, 0, 0), UNSEEN, (-68, 0, 0)),
+          'prop_passer_leg_r': [(k * 0.35, 28 if k % 2 else -28) for k in range(18)],
+          'prop_passer_leg_l': [(k * 0.35, -28 if k % 2 else 28) for k in range(18)],
+          'prop_passer_arm_r': [(k * 0.35, -20 if k % 2 else 20) for k in range(18)],
+          'prop_passer_arm_l': [(k * 0.35, 20 if k % 2 else -20) for k in range(18)],
+          'prop_passer_head': keys(0, 0, 2.4, 0, 2.8, (0, -50, 0), 3.6, (0, -50, 0), 4.0, 0),
+          # (its eyes go the other way, and its head with them: it sees little)
+          'eye_r': keys(0, EYES_REST['eye_r'], 1.2, (30, 30, 0), 3.0, (22, 50, 0), 4.6, (34, 10, 0), UNSEEN, EYES_REST['eye_r']),
+          'eye_l': keys(0, EYES_REST['eye_l'], 1.2, (30, 60, 0), 3.0, (24, 70, 0), 4.6, (30, 40, 0), UNSEEN, EYES_REST['eye_l']),
+          'neck': keys(0, (16, 0, 0), 1.5, (16, 24, 0), 4.5, (16, 30, 0), UNSEEN, (16, 0, 0))}
+
+# -- smothers: it rears up over one who comes too near, and falls on them --------------------------------------
+SMOTHER = 7.0
+person(m, 'victim', (0, 0, -60), yaw=180)
+_, GOO = bits(m, 'goo', 'goo_bit', (0, 1, -44), 8, 0.9, 3.0)
+smother = merge({
+    'prop_victim#': shown((0, SMOTHER), length=SMOTHER),
+    'prop_victim@': keys(0, (0, 0, 0), 1.6, (0, 0, 20), 2.9, (0, 0, 20)),
+    'prop_victim_leg_r': keys(0, 0, 0.4, 28, 0.8, -28, 1.2, 28, 1.6, 0), 'prop_victim_leg_l': keys(0, 0, 0.4, -28, 0.8, 28, 1.2, -28, 1.6, 0),
+    'prop_victim': keys(0, (0, 180, 0), 2.9, (0, 180, 0), 3.3, (86, 180, 0), SMOTHER, (86, 180, 0)),
+    'prop_victim_arm_r': keys(0, 0, 2.6, 0, 2.9, 150, 3.6, 120, 4.0, 160, 4.4, 110, 5.2, 40, SMOTHER, 40),
+    'prop_victim_arm_l': keys(0, 0, 2.6, 0, 2.9, 150, 3.8, 110, 4.2, 150, 4.6, 120, 5.4, 30, SMOTHER, 30),
+    'prop_victim_head': keys(0, 0, 2.0, (-20, 0, 0), 2.9, (-30, 0, 0), 4.0, (0, 30, 0), 4.4, (0, -30, 0), 5.4, 0),
+    'body@': keys(0, (0, 0, 0), 2.0, (0, 0, 0), 3.1, (0, 0, -12), 3.6, (0, 0, -26), SMOTHER, (0, 0, -26)),
+    # (it rears up, all its front off the ground, high over them)
+    'neck': keys(0, (16, 0, 0), 1.6, (16, 0, 0), 2.6, (62, 0, 0), 3.1, (-6, 0, 0), 3.6, (-14, 0, 0), SMOTHER, (-14, 0, 0)),
+    'head': keys(0, (-8, 0, 0), 2.6, (34, 0, 0), 3.1, (-20, 0, 0), 3.6, (-24, 0, 0), SMOTHER, (-24, 0, 0)),
+    'body': keys(0, (0, 0, 0), 1.6, (0, 0, 0), 2.6, (24, 0, 0), 3.1, (0, 0, 0)),
+    'shell': keys(0, (0, 0, 0), 2.6, (-8, 0, 0), 3.4, (6, 0, 0), 4.0, (0, 0, 0)),
+    'tail@': [(4.0 + k * 0.5, (0, 0, -0.8 if k % 2 else 0)) for k in range(7)],
+    'prop_goo#': shown((3.6, SMOTHER), length=SMOTHER)}, fly(GOO, 3.6, 4.2, 1.2, 2))
+
+# -- its shell broken: it folds in when struck, but struck and struck again the shell breaks ------------------
+SHELL = 6.4
+person(m, 'fighter', (-30, 0, 4), yaw=-90)
+sword(m, 'sword', 'prop_fighter_arm_r', (-30, 12, 10))
+_, SHARDS = bits(m, 'shards', 'shell', (0, 15, 4.5), 10, 2.2, 6.0)
+_, CRACKS = bits(m, 'chips', 'shell_rim', (-3.6, 15, 4.5), 5, 0.8, 2.0)
+_, SPLAT = bits(m, 'splat', 'goo_bit', (0, 7, 4), 7, 0.9, 3.0)
+HITS = (1.0, 2.2, 2.9, 3.6, 4.3)
+arm = keys(0, 0, 0.6, 0)
+for h in HITS: arm += keys(h - 0.35, 190, h, 40, h + 0.2, 40)
+arm += keys(5.2, 190, 5.5, 30, SHELL, 30)
+wob = keys(0, (0, 0, 0))
+for h in HITS[1:]: wob += keys(h, (0, 0, 0), h + 0.05, (0, 0, -6), h + 0.15, (0, 0, 4), h + 0.25, (0, 0, 0))
+shell_broken = merge({
+    'prop_fighter#': shown((0, SHELL), length=SHELL), 'prop_sword#': shown((0, SHELL), length=SHELL),
+    'prop_fighter@': keys(0, (0, 0, 0), 0.6, (8, 0, 0)),
+    'prop_fighter_leg_r': keys(0, 0, 0.3, 26, 0.6, 0), 'prop_fighter_leg_l': keys(0, 0, 0.3, -26, 0.6, 0),
+    'prop_fighter_arm_r': arm, 'prop_fighter_arm_l': keys(0, 0, 0.6, (30, 0, -20), SHELL, (30, 0, -20)),
+    # (struck once, it folds into its shell)
+    'neck@': keys(0, (0, 0, 0), 1.1, (0, 0, 0), 1.6, (0, -1, 6), 4.4, (0, -1, 6), 5.0, (0, -1, 4)),
+    'neck': keys(0, (16, 0, 0), 1.1, (16, 0, 0), 1.6, (-8, 0, 0), 4.4, (-8, 0, 0), 5.0, (24, 0, 0), 5.5, (-30, 0, 0), SHELL, (-30, 0, 0)),
+    'eye_r': keys(0, EYES_REST['eye_r'], 1.1, EYES_REST['eye_r'], 1.4, (-30, -22, 0), 4.4, (-30, -22, 0), 5.0, (40, -40, 0), 5.6, (-20, -22, 0)),
+    'eye_l': keys(0, EYES_REST['eye_l'], 1.1, EYES_REST['eye_l'], 1.4, (-30, 22, 0), 4.4, (-30, 22, 0), 5.0, (40, 40, 0), 5.6, (-20, 22, 0)),
+    'shell': wob, 'shell#': shown((0, 4.3), length=SHELL),
+    'prop_chips#': shown((2.9, 4.3), length=SHELL), 'prop_shards#': shown((4.3, SHELL), length=SHELL),
+    'prop_splat#': shown((5.5, SHELL), length=SHELL),
+    'body@': keys(0, (0, 0, 0), 5.5, (0, 0, 0), 5.8, (0, -0.8, 0))},
+    fly(CRACKS, 2.9, 3.3, 1.4, 2), fly(SHARDS, 4.3, 4.9, 1.8, 6), fly(SPLAT, 5.5, 5.9, 1.3, 2))
+
 m.save({
     # it breathes; its eyes look about, slowly, as it sees little
     'idle': ('loop', 3.0, {
@@ -265,19 +235,7 @@ m.save({
         'eye_r': [(0, (28, -22, 0)), (1.0, (34, -36, 0)), (2.0, (22, -10, 0)), (3.0, (28, -22, 0))],
         'eye_l': [(0, (28, 22, 0)), (1.2, (22, 10, 0)), (2.2, (34, 34, 0)), (3.0, (28, 22, 0))],
         'shell@': [(0, (0, 0, 0)), (1.5, (0, 0.2, 0)), (3.0, (0, 0, 0))]}),
-    # it goes, at a middling pace: its body creeping forward, the shell rocking
-    'walk': ('loop', 1.6, {
-        'body@': [(0, (0, 0, 0)), (0.8, (0, 0, -0.6)), (1.6, (0, 0, 0))],
-        'shell': [(0, (0, 0, 0)), (0.8, (2, 0, 0)), (1.6, (0, 0, 0))],
-        'tail@': [(0, (0, 0, 0)), (0.8, (0, 0, -0.8)), (1.6, (0, 0, 0))],
-        'neck': [(0, (16, 0, 0)), (0.8, (20, 0, 0)), (1.6, (16, 0, 0))]}),
-    # in its rage it rears up and drives its helmet into the ground: the tremor is at 0.7s
-    'attack': ('once', 1.3, {
-        'neck': [(0, (16, 0, 0)), (0.45, (52, 0, 0)), (0.7, (-22, 0, 0)), (0.9, (-22, 0, 0)), (1.3, (16, 0, 0))],
-        'head': [(0, (-8, 0, 0)), (0.45, (8, 0, 0)), (0.7, (-34, 0, 0)), (0.9, (-34, 0, 0)), (1.3, (-8, 0, 0))],
-        'shell': [(0, (0, 0, 0)), (0.45, (-6, 0, 0)), (0.7, (4, 0, 0)), (1.3, (0, 0, 0))]}),
-    # it folds itself into its shell
-    'hide': ('hold', 0.8, {
-        'neck@': [(0, (0, 0, 0)), (0.8, (0, -1, 6))], 'neck': [(0, (16, 0, 0)), (0.8, (-8, 0, 0))],
-        'eye_r': [(0, (28, -22, 0)), (0.4, (-30, -22, 0))], 'eye_l': [(0, (28, 22, 0)), (0.4, (-30, 22, 0))]})})
+    'creep': ('loop', CREEP, creep), 'tremor': ('loop', TREMOR, tremor), 'unseen': ('loop', UNSEEN, unseen),
+    'smother': ('loop', SMOTHER, smother), 'shell_broken': ('loop', SHELL, shell_broken)})
+if os.environ.get('SHOW'): print('slam at', SLAM_AT, SLAM_N)
 print('Made', ['cochlea_biloricata'])

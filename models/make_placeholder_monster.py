@@ -1,551 +1,300 @@
-#!/usr/bin/env python3
+"""Makes Utriculus sanguinis, page 3 of the bestiary (models/placeholder_monster.bbmodel). Run from anywhere:
+
+    python models/make_placeholder_monster.py
+
+The first D-rank monster, a dweller of the dungeons: a child's nightmare, long and slender and bowed far over,
+no face but a round sucking mouth, two short snappers for hands, all of one dark grey, leathery and stringy;
+on its back the bladder in which it keeps the blood of its prey, which it turns into a fluid that heals it, and
+the blood to be seen in its veins. (The model is the one made for Fantasy 48, blockbench/placeholder, with its
+scenes for the bestiary.)
+
+Its scenes: idle, walk (seeking), feed (it lunges, its snappers shut on one, and it drinks), monstrivore (it
+drinks a lesser monster dry), sea (the sea's water is poison to it: it comes apart), slain (struck, it heals
+itself from its bladder; struck again, it dies, and drops a potion of healing).
+Front is -z. The texture has two pixels to a model pixel, and is in the model.
 """
-Generates models/placeholder_monster.bbmodel — Page 3 of Shangapallia Monsters:
-  Placeholder (First D-Rank Monster — Dungeon Dweller)
+import os, sys
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from bestiary import *
 
-- Slender, long, gaunt body (~43 units tall) with a dramatic hunched back & spine ridges
-- Eyeless, featureless dark head — where a face should be sits a flared, round/octagonal
-  ribbed leathery suction apparatus anchored by taut sinew strings, with a pitch-black throat
-- Long, spindly connected arms drooping forward from hunched shoulders, ending in TWO short
-  opposing snappers (pincers) instead of five fingers
-- Monotone dark charcoal / weathered hide palette focused on a LEATHERY and STRINGY texture:
-  creased dark leather grain, stretched fibrous sinew lines, taut 3D tendon cords bridging
-  the hunch/neck/shoulders, and thin stringy tendrils hanging from the arms, ribs, and suction rim
-"""
+# ---- its stuff: dark hide, leathery and stringy, all of one grey ---------------------------------
+def wrinkles(name, colour, n=60):
+    """Leather's creases: short dark lines across it, a little crooked."""
+    r = random.Random(name + 'wrinkles'); ox, oy = ORIGIN[name]
+    for _ in range(n):
+        x, y, l = r.randrange(P), r.randrange(P), r.randint(2, 5)
+        for i in range(l):
+            yy = y + (1 if r.random() < 0.25 else 0)
+            if 0 <= x + i < P and 0 <= yy < P: px[ox + x + i, oy + yy] = jit(colour, 2, r)
 
-from __future__ import annotations
+HIDE = (50, 48, 52)
+wool('hide', HIDE, 3); wrinkles('hide', (34, 32, 36))
+wool('hide_dark', (36, 34, 38), 3); wrinkles('hide_dark', (24, 22, 26), 40)
+striped('sinew', (62, 58, 62), (40, 38, 42), 2, k=4)                    # (strings of it, stretched lengthwise)
+flat('lip', (70, 64, 68), [(56, 50, 54), (84, 78, 80), (48, 44, 48)], 3, 220); wrinkles('lip', (40, 36, 40), 80)
+flat('tooth', (150, 146, 140), [(128, 124, 118), (170, 166, 160)])
+flat('claw', (64, 60, 66), [(48, 46, 52), (78, 74, 80)])
+# the blood it has drunk, seen through it: dark red veins under its hide, and the bladder on its back that holds it
+veins('hide', (92, 26, 34), 4, 34); veins('hide_dark', (80, 22, 30), 3, 30)
+flat('bladder', (112, 26, 36), [(92, 18, 28), (136, 40, 50), (150, 70, 78)], 3, 260)
+veins('bladder', (60, 10, 18), 7, 40); veins('bladder', (168, 74, 82), 3, 24)
+flat('bladder_neck', (70, 30, 38), [(54, 22, 30), (86, 40, 48)], 3, 160)
 
-import base64
-import io
-import json
-import math
-import random
-import uuid
-from pathlib import Path
-from PIL import Image
+# its face, that is no face: the round of its lips, and in it the teeth, ring within ring, going down into the dark
+LIP, GUM, TOOTH, DEEP = (72, 66, 70), (70, 52, 56), (156, 150, 144), (8, 6, 10)
+marks = [(0, 0, 9, 9, LIP)]
+for i in range(10):
+    marks += [(i, 0, i, 0, shade(LIP, -14 if i % 2 else 6)), (i, 9, i, 9, shade(LIP, -14 if i % 2 else 6)),
+              (0, i, 0, i, shade(LIP, -14 if i % 2 else 6)), (9, i, 9, i, shade(LIP, -14 if i % 2 else 6))]
+marks += [(1, 1, 8, 8, shade(LIP, -22)), (2, 2, 7, 7, GUM)]
+for i in range(2, 8):   # (the outer ring of teeth, every other one, all round)
+    if i % 2 == 0: marks += [(i, 2, i, 2, TOOTH), (i, 7, i, 7, TOOTH), (2, i, 2, i, TOOTH), (7, i, 7, i, TOOTH)]
+marks += [(3, 3, 6, 6, shade(GUM, -20)), (3, 3, 3, 3, TOOTH), (6, 3, 6, 3, TOOTH), (3, 6, 3, 6, TOOTH), (6, 6, 6, 6, TOOTH),
+          (4, 4, 5, 5, DEEP)]
+face('face_maw', LIP, 10, 10, marks)
 
-OUT_PATH = Path(__file__).resolve().parent / "placeholder_monster.bbmodel"
-TEX_W, TEX_H = 128, 128
+# ---- it ------------------------------------------------------------------------------------------
+m = Model('placeholder_monster')
+STOOP = -40
+m.bone('root', None, (0, 0, 0))
+m.bone('body', 'root', (0, 20, 0))
+# its legs: long and thin, a little bent, the feet long, two dark nails to each
+for side, s in (('r', 1), ('l', -1)):
+    lx = s * 2.4
+    m.bone('leg_' + side, 'body', (lx, 20, 0), (12, 0, 0))
+    m.cube('leg_' + side, 'thigh', (lx - 0.9, 11, -0.9), (lx + 0.9, 20.4, 0.9), 'hide')
+    m.bone('shin_' + side, 'leg_' + side, (lx, 11, 0), (-22, 0, 0))
+    m.cube('shin_' + side, 'shin', (lx - 0.7, 1.4, -0.7), (lx + 0.7, 11.2, 0.7), 'sinew')
+    m.bone('foot_' + side, 'shin_' + side, (lx, 1.4, 0), (10, 0, 0))
+    m.cube('foot_' + side, 'foot', (lx - 0.9, 0, -3.6), (lx + 0.9, 1.5, 0.9), 'hide_dark')
+    for dx in (-0.45, 0.45):
+        m.cube('foot_' + side, 'nail', (lx + dx - 0.3, 0, -4.6), (lx + dx + 0.3, 0.7, -3.5), 'claw')
+m.cube('body', 'pelvis', (-3.2, 18, -2.0), (3.2, 22, 2.2), 'hide_dark')
+# its trunk: the belly drawn in to nothing, the strings of it showing; the chest bowed far over, and the back
+# risen into a hump with the knobs of its spine down it, and the bladder low on it
+m.bone('torso', 'body', (0, 21, 0))
+m.cube('torso', 'belly', (-2.4, 21, -1.6), (2.4, 27.5, 1.8), 'sinew')
+m.bone('chest', 'torso', (0, 26.5, 0), (STOOP, 0, 0))
+m.cube('chest', 'chest', (-3.8, 26.5, -2.4), (3.8, 35.5, 2.8), 'hide')
+m.cube('chest', 'hump', (-3.4, 28, 2.6), (3.4, 37.6, 6.2), 'hide')
+m.cube('chest', 'hump_top', (-2.4, 34, 3.4), (2.4, 38.8, 6.0), 'hide_dark')
+m.cube('chest', 'shoulders', (-5.0, 32.6, -1.8), (5.0, 35.8, 2.4), 'hide_dark')
+for i, y in enumerate((33.6, 35.4, 37.0)):
+    w = 0.7 if i == 2 else 0.9
+    m.cube('chest', 'spine', (-w, y - 0.8, 6.0), (w, y + 0.6, 7.1), 'hide_dark')
+# on its back, low on the hump: the bladder, swollen with the blood of its prey, which it turns to a fluid that
+# heals it
+m.bone('bladder', 'chest', (0, 30.5, 6.2))
+m.cube('bladder', 'bladder_neck', (-2.4, 27.6, 5.8), (2.4, 33.4, 6.8), 'bladder_neck')
+m.cube('bladder', 'bladder', (-2.9, 28.0, 6.6), (2.9, 33.0, 9.4), 'bladder')
+m.cube('bladder', 'bladder_bulge', (-2.2, 27.4, 7.2), (2.2, 33.6, 10.2), 'bladder')
+m.cube('bladder', 'bladder_round', (-1.5, 28.6, 9.8), (1.5, 32.4, 10.9), 'bladder')
+for x0 in (-3.2, -1.4, 0.6, 2.4):   # (strings hanging from under its chest)
+    m.cube('chest', 'strand', (x0, 24.4 - abs(x0) * 0.3, -2.3), (x0 + 0.3, 26.8, -2.0), 'sinew')
+# its neck, thrust forward, and its head: long, smooth, blind, and at its front the round mouth
+m.bone('neck', 'chest', (0, 35.5, -0.6), (-8, 0, 0))
+m.cube('neck', 'neck', (-1.2, 35, -1.8), (1.2, 40, 0.6), 'sinew')
+m.bone('head', 'neck', (0, 40, -0.6), (-STOOP + 8, 0, 0))
+m.cube('head', 'head', (-2.5, 39.5, -7), (2.5, 44.5, -4.4), 'hide', front='face_maw')
+m.cube('head', 'skull', (-1.9, 40.1, -4.6), (1.9, 43.9, -0.4), 'hide')
+m.cube('head', 'skull_back', (-1.4, 40.6, -0.6), (1.4, 43.4, 1.6), 'hide_dark')
+m.cube('head', 'brow', (-1.6, 43.7, -4.4), (1.6, 44.3, 0.4), 'hide_dark')
+for x0, l in ((-1.6, 2.6), (0.9, 1.8)):
+    m.cube('head', 'strand', (x0, 40.1 - l, -3.0), (x0 + 0.3, 40.2, -2.7), 'sinew')
+# the lips round its mouth, standing out from it, and the teeth inside them leaning in (it sucks: it does not bite)
+m.bone('maw', 'head', (0, 42, -7))
+m.cube('maw', 'lip_top', (-2.7, 43.5, -8.6), (2.7, 44.7, -6.9), 'lip')
+m.cube('maw', 'lip_bottom', (-2.7, 39.3, -8.6), (2.7, 40.5, -6.9), 'lip')
+m.pair('maw', 'lip_side', (1.5, 40.5, -8.6), (2.7, 43.5, -6.9), 'lip')
+for x in (-1.0, 0.0, 1.0):
+    m.cube('maw', 'tooth', (x - 0.2, 42.9, -8.4), (x + 0.2, 43.6, -8.0), 'tooth')
+    m.cube('maw', 'tooth', (x - 0.2, 40.4, -8.4), (x + 0.2, 41.1, -8.0), 'tooth')
+for y in (41.4, 42.4):
+    m.pair('maw', 'tooth', (0.9, y - 0.2, -8.4), (1.6, y + 0.2, -8.0), 'tooth')
+# its arms: long, thin, hanging forward of it nearly to its knees; and where the hand should be, two short snappers
+for side, s in (('r', 1), ('l', -1)):
+    X = s * 5.6
+    m.bone('arm_' + side, 'chest', (X, 34.4, 0.2), (36, 0, s * 6))
+    m.cube('arm_' + side, 'upper_arm', (X - 0.8, 25, -0.8), (X + 0.8, 35, 0.8), 'hide')
+    m.bone('forearm_' + side, 'arm_' + side, (X, 25.2, 0), (-8, 0, 0))
+    m.cube('forearm_' + side, 'forearm', (X - 0.65, 15.4, -0.65), (X + 0.65, 25.4, 0.65), 'sinew')
+    m.cube('forearm_' + side, 'wrist', (X - 0.95, 14.2, -0.95), (X + 0.95, 15.6, 0.95), 'hide_dark')
+    m.cube('forearm_' + side, 'strand', (X - 0.15, 16.5, 0.6), (X + 0.15, 21.0, 0.9), 'sinew')
+    for part, z0, z1, tip in (('snap_f_', -1.0, -0.1, (-0.2, 0.5)), ('snap_b_', 0.1, 1.0, (-0.5, 0.2))):
+        m.bone(part + side, 'forearm_' + side, (X, 14.4, (z0 + z1) / 2))
+        m.cube(part + side, 'snapper', (X - 0.6, 11.2, z0), (X + 0.6, 14.5, z1), 'claw')
+        m.cube(part + side, 'snapper_tip', (X - 0.45, 10.5, tip[0]), (X + 0.45, 11.4, tip[1]), 'claw')
 
+OPEN = 26
 
-def make_uuid(seed: str) -> str:
-    return str(uuid.uuid5(uuid.NAMESPACE_DNS, "shangapallia.placeholder_monster." + seed))
+# ---- its scenes ---------------------------------------------------------------------------------------
+def merge(*dicts):
+    out = {}
+    for d in dicts:
+        for k, v in d.items(): out.setdefault(k, []).extend(v)
+    for k in out: out[k].sort(key=lambda kv: kv[0])
+    return out
+def later(tracks, dt):
+    """Tracks moved dt seconds later."""
+    return {b: [(t + dt, v) for t, v in ks] for b, ks in tracks.items()}
+def pulse(b, t0, t1, every=0.5, by=(0, 0, -0.8)):
+    return {b + '@': [(t0 + k * every / 2, by if k % 2 else (0, 0, 0)) for k in range(int((t1 - t0) / (every / 2)) + 1)]}
+LIPS = (0, 42, -8.6)
+ARMS_REST = {'arm_r': (36, 0, 6), 'arm_l': (36, 0, -6)}
+def snappers(t, open_):
+    return {'snap_f_r': [(t, -open_)], 'snap_b_r': [(t, open_)], 'snap_f_l': [(t, -open_)], 'snap_b_l': [(t, open_)]}
+material('crumb', lambda: flat('crumb', (40, 38, 42), [(30, 28, 32), (56, 52, 58)], 3, 80))
+material('blood_bit', lambda: flat('blood_bit', (120, 14, 24), [(90, 8, 16), (150, 30, 40)], 3, 80))
+def fly(bits_, t0, t1, out=1.6, up=4):
+    return {b + '@': [(0, (0, 0, 0)), (t0, (0, 0, 0)), ((t0 + t1) / 2, (dx * out * 0.6, up, dz * out * 0.6)), (t1, (dx * out, -dy, dz * out))]
+            for b, (dx, dy, dz) in bits_}
 
+# -- walking, seeking ---------------------------------------------------------------------------------------
+WALK = {
+    'leg_r': [(0, 32), (0.7, -14), (1.4, 32)], 'leg_l': [(0, -14), (0.7, 32), (1.4, -14)],
+    'shin_r': [(0, -22), (0.35, -50), (0.7, -14), (1.05, -22), (1.4, -22)], 'shin_l': [(0, -14), (0.35, -22), (0.7, -22), (1.05, -50), (1.4, -14)],
+    'arm_r': [(0, (22, 0, 6)), (0.7, (48, 0, 6)), (1.4, (22, 0, 6))], 'arm_l': [(0, (48, 0, -6)), (0.7, (22, 0, -6)), (1.4, (48, 0, -6))],
+    'body@': [(0, (0, 0, 0)), (0.35, (0, 0.6, 0)), (0.7, (0, 0, 0)), (1.05, (0, 0.6, 0)), (1.4, (0, 0, 0))],
+    'chest': [(0, (STOOP, 4, 0)), (0.7, (STOOP, -4, 0)), (1.4, (STOOP, 4, 0))],
+    'head': [(0, (-STOOP + 8, -4, 0)), (0.7, (-STOOP + 8, 4, 0)), (1.4, (-STOOP + 8, -4, 0))]}
 
-def build_texture() -> str:
-    rng = random.Random(4811)
-    img = Image.new("RGBA", (TEX_W, TEX_H), (0, 0, 0, 0))
-    px = img.load()
+# -- it feeds: one comes near; it lunges, its snappers shut on them, its mouth fastens, and it drinks ---------
+# (its lunge: bowed further, thrust forward, the mouth brought down to the height of a person's neck)
+LUNGE_MOVE = (0, -1.5, -4)
+def lunge_pose(c, n):
+    return {'body': ((0, 0, 0), LUNGE_MOVE), 'chest': ((c, 0, 0), (0, 0, 0)), 'neck': ((n, 0, 0), (0, 0, 0)), 'head': ((-STOOP + 8, 0, 0), (0, 0, 0))}
+C, NK = min(((c, n) for c in range(-80, -30, 2) for n in range(-30, 30, 2)),
+            key=lambda cn: abs(where(m, 'maw', LIPS, lunge_pose(*cn))[1] - 27) + abs(cn[1]) * 0.02)
+FASTEN = where(m, 'maw', LIPS, lunge_pose(C, NK))
+PREY_Z = FASTEN[2] - 3.2                                  # (its neck's front there)
+person(m, 'prey', (0, 0, PREY_Z - 26), yaw=180)
+FEED = 9.0
+feed = merge({
+    'prop_prey#': shown((0, FEED), length=FEED),
+    'prop_prey@': keys(0, (0, 0, 0), 1.8, (0, 0, 26), 3.0, (0, 0, 26), 6.0, (0, -1.5, 26), 7.5, (0, -5, 26), FEED, (0, -5, 26)),
+    'prop_prey_leg_r': keys(0, 0, 0.45, 28, 0.9, -28, 1.35, 28, 1.8, 0, 6.0, 0, 7.5, (60, 0, 0), FEED, (60, 0, 0)),
+    'prop_prey_leg_l': keys(0, 0, 0.45, -28, 0.9, 28, 1.35, -28, 1.8, 0, 6.0, 0, 7.5, (30, 0, 0), FEED, (30, 0, 0)),
+    # (they put up their hands; the snappers shut on them; then, weak from the blood lost, they sway and sink)
+    'prop_prey_arm_r': keys(0, 0, 1.8, 0, 2.3, (70, 0, 10), 3.0, (80, 0, 14), FEED, (60, 0, 20)),
+    'prop_prey_arm_l': keys(0, 0, 1.8, 0, 2.3, (70, 0, -10), 3.0, (80, 0, -14), FEED, (60, 0, -20)),
+    'prop_prey_body': keys(0, 0, 3.0, 0, 4.0, (0, 0, 6), 5.0, (0, 0, -6), 6.0, (8, 0, 4), 7.5, (16, 0, 0), FEED, (16, 0, 0)),
+    'prop_prey_head': keys(0, 0, 3.0, (-30, 0, 0), 5.0, (-20, 0, 10), 7.5, (10, 0, -10), FEED, (10, 0, -10)),
+    # it: still, seeking; the lunge (it fastens at 3.0s); it drinks, the bladder on its back swelling
+    'body@': keys(0, (0, 0, 0), 2.6, (0, 0, 0), 2.8, (0, -0.6, 1), 3.0, LUNGE_MOVE, 6.0, LUNGE_MOVE, 7.5, (0, -4.5, -4), FEED, (0, -4.5, -4)),
+    'chest': keys(0, (STOOP, 0, 0), 2.6, (STOOP, 0, 0), 2.8, (STOOP + 10, 0, 0), 3.0, (C, 0, 0), 6.0, (C, 0, 0), 7.5, (C - 6, 0, 0), FEED, (C - 6, 0, 0)),
+    'neck': keys(0, -8, 2.6, -8, 2.8, -20, 3.0, NK, FEED, NK),
+    'head': keys(0, (-STOOP + 8, 0, 0), 1.0, (-STOOP + 8, 12, 0), 2.0, (-STOOP + 8, 0, 0)),
+    'arm_r': keys(0, ARMS_REST['arm_r'], 2.6, ARMS_REST['arm_r'], 2.8, (70, 0, 24), 3.0, (78, 0, 8), FEED, (72, 0, 8)),
+    'arm_l': keys(0, ARMS_REST['arm_l'], 2.6, ARMS_REST['arm_l'], 2.8, (70, 0, -24), 3.0, (78, 0, -8), FEED, (72, 0, -8)),
+    'snap_f_r': keys(0, 0, 2.7, 0, 2.85, -OPEN * 1.4, 3.0, 0), 'snap_b_r': keys(0, 0, 2.7, 0, 2.85, OPEN * 1.4, 3.0, 0),
+    'snap_f_l': keys(0, 0, 2.7, 0, 2.85, -OPEN * 1.4, 3.0, 0), 'snap_b_l': keys(0, 0, 2.7, 0, 2.85, OPEN * 1.4, 3.0, 0),
+    'bladder#': keys(0, 1, 3.2, 1, 7.5, 1.45, FEED, 1.45)}, pulse('maw', 3.2, 7.5, 0.6, (0, 0, -0.9)))
 
-    def clamp(v: int) -> int:
-        return max(0, min(255, v))
+# -- a monstrivore: it drinks a lesser monster dry ------------------------------------------------------------
+def stoop_pose(c, n, dy):
+    return {'body': ((0, 0, 0), (0, dy, -2)), 'chest': ((c, 0, 0), (0, 0, 0)), 'neck': ((n, 0, 0), (0, 0, 0)), 'head': ((-STOOP + 8, 0, 0), (0, 0, 0)),
+            'leg_r': ((40, 0, 0), (0, 0, 0)), 'leg_l': ((40, 0, 0), (0, 0, 0)), 'shin_r': ((-70, 0, 0), (0, 0, 0)), 'shin_l': ((-70, 0, 0), (0, 0, 0))}
+C2, N2 = min(((c, n) for c in range(-100, -40, 2) for n in range(-40, 30, 2)),
+             key=lambda cn: abs(where(m, 'maw', LIPS, stoop_pose(cn[0], cn[1], -7))[1] - 7.8) + abs(cn[1]) * 0.02)
+DOWN = where(m, 'maw', LIPS, stoop_pose(C2, N2, -7))
+lesser(m, 'lesser', (DOWN[0] + 34, 0, DOWN[2] - 0.6), yaw=90)
+m.groups['prop_lesser']['origin'][1] = 7.5            # (it shrivels up toward the mouth fastened on its top)
+MON = 8.0
+monstrivore = merge({
+    'prop_lesser@': keys(0, (0, 0, 0), 2.4, (-34, 0, 0)),
+    'prop_lesser_legs': [(k * 0.12, (0, 0, 14 if k % 2 else -14)) for k in range(21)] + keys(2.6, 0, 3.0, 0, 3.3, (0, 0, 20), 3.6, (0, 0, -20), 3.9, (0, 0, 20), 4.2, 0),
+    # (drunk dry: it goes flat and shrivels)
+    'prop_lesser#': keys(0, 1, 3.4, 1, 6.0, (1.1, 0.2, 1.1), 6.6, (1.1, 0.2, 1.1), 6.601, 0, MON, 0),
+    'body@': keys(0, (0, 0, 0), 2.4, (0, 0, 0), 3.0, (0, -7, -2), 6.2, (0, -7, -2), 7.0, (0, 0, 0)),
+    'leg_r': keys(0, 12, 2.4, 12, 3.0, 40, 6.2, 40, 7.0, 12), 'leg_l': keys(0, 12, 2.4, 12, 3.0, 40, 6.2, 40, 7.0, 12),
+    'shin_r': keys(0, -22, 2.4, -22, 3.0, -70, 6.2, -70, 7.0, -22), 'shin_l': keys(0, -22, 2.4, -22, 3.0, -70, 6.2, -70, 7.0, -22),
+    'chest': keys(0, (STOOP, 0, 0), 2.4, (STOOP, 0, 0), 3.0, (C2, 0, 0), 6.2, (C2, 0, 0), 7.0, (STOOP, 0, 0)),
+    'neck': keys(0, -8, 2.4, -8, 3.0, N2, 6.2, N2, 7.0, -8),
+    'head': keys(0, (-STOOP + 8, 0, 0), 1.0, (-STOOP + 8, -24, 0), 2.2, (-STOOP + 8, 0, 0)),
+    'arm_r': keys(0, ARMS_REST['arm_r'], 2.4, ARMS_REST['arm_r'], 3.0, (60, 0, 20), 6.2, (60, 0, 20), 7.0, ARMS_REST['arm_r']),
+    'arm_l': keys(0, ARMS_REST['arm_l'], 2.4, ARMS_REST['arm_l'], 3.0, (60, 0, -20), 6.2, (60, 0, -20), 7.0, ARMS_REST['arm_l']),
+    'snap_f_r': keys(0, 0, 2.7, -OPEN, 3.1, 0), 'snap_b_r': keys(0, 0, 2.7, OPEN, 3.1, 0),
+    'snap_f_l': keys(0, 0, 2.7, -OPEN, 3.1, 0), 'snap_b_l': keys(0, 0, 2.7, OPEN, 3.1, 0),
+    'bladder#': keys(0, 1, 3.2, 1, 6.2, 1.35, 7.4, 1.35, MON, 1)}, pulse('maw', 3.2, 6.2, 0.6, (0, 0, -0.9)))
 
-    def mono(v: int, cool_b: int = 2) -> tuple[int, int, int, int]:
-        return (clamp(v), clamp(v), clamp(v + cool_b), 255)
+# -- the sea: its water is poison to it, and it comes apart ---------------------------------------------------
+sea(m, 'sea', (0, 0, -4), 26)
+_, CRUMBS = bits(m, 'crumbs', 'crumb', (0, 26, 0), 14, 1.4, 8.0)
+_, CRUMBS2 = bits(m, 'crumbs_low', 'crumb', (0, 12, 0), 10, 1.2, 6.0, seed=2)
+SEA = 7.0
+sea_ = merge({
+    'prop_sea#': shown((0, SEA), length=SEA),
+    'prop_sea@': keys(0, (0, -1, 0), 1.2, (0, 16, 0), 5.4, (0, 16, 0), 6.4, (0, -1, 0)),
+    # (it thrashes in it: its head thrown back, its arms up)
+    'chest': keys(0, (STOOP, 0, 0), 1.2, (STOOP, 0, 0), 1.6, (STOOP + 30, 12, 0), 2.0, (STOOP + 24, -12, 0), 2.4, (STOOP + 34, 8, 0), 2.8, (STOOP + 20, 0, 0)),
+    'head': keys(0, (-STOOP + 8, 0, 0), 1.2, (-STOOP + 8, 0, 0), 1.6, (-STOOP + 40, 20, 0), 2.2, (-STOOP + 40, -20, 0), 2.8, (-STOOP + 30, 0, 0)),
+    'arm_r': keys(0, ARMS_REST['arm_r'], 1.2, ARMS_REST['arm_r'], 1.6, (160, 0, 30), 2.0, (120, 0, 10), 2.4, (170, 0, 30)),
+    'arm_l': keys(0, ARMS_REST['arm_l'], 1.2, ARMS_REST['arm_l'], 1.8, (150, 0, -30), 2.2, (110, 0, -10), 2.6, (170, 0, -30)),
+    # (and comes apart: snappers, arms, head, and the rest of it, crumbling and sinking)
+    'snap_f_r#': keys(0, 1, 2.6, 1, 2.8, 0), 'snap_b_r#': keys(0, 1, 2.6, 1, 2.8, 0), 'snap_f_l#': keys(0, 1, 2.7, 1, 2.9, 0), 'snap_b_l#': keys(0, 1, 2.7, 1, 2.9, 0),
+    'forearm_r#': keys(0, 1, 2.9, 1, 3.2, 0), 'forearm_l#': keys(0, 1, 3.0, 1, 3.3, 0),
+    'arm_r#': keys(0, 1, 3.2, 1, 3.5, 0), 'arm_l#': keys(0, 1, 3.3, 1, 3.6, 0),
+    'head#': keys(0, 1, 3.4, 1, 3.8, 0), 'bladder#': keys(0, 1, 3.4, 1, 3.6, 1.2, 3.8, 0),
+    'body@': keys(0, (0, 0, 0), 3.4, (0, 0, 0), 4.6, (0, -40, 0), SEA - 0.01, (0, -40, 0)),
+    'body#': keys(0, 1, 4.6, 1, 4.601, 0, SEA - 0.01, 0, SEA, 1),
+    'prop_crumbs#': shown((2.6, 4.8), length=SEA), 'prop_crumbs_low#': shown((3.2, 5.0), length=SEA)},
+    fly(CRUMBS, 2.6, 4.6, 1.5, 3), fly(CRUMBS2, 3.2, 5.0, 1.8, 2))
+# (when it is whole again at the end, so is all of it)
+for b in ('snap_f_r#', 'snap_b_r#', 'snap_f_l#', 'snap_b_l#', 'forearm_r#', 'forearm_l#', 'arm_r#', 'arm_l#', 'head#', 'bladder#'):
+    sea_[b] += [(SEA - 0.01, 0), (SEA, 1)]
 
-    # ---- (0, 0, 64, 64): Dark Monotone LEATHERY + STRINGY Hide (main torso & hunch) ----
-    # Pebble-creased dark leather base with taut sinew striations and dull leather highlights
-    for y in range(0, 64):
-        for x in range(0, 64):
-            # Subtle organic leather cell/crack pattern + stretched vertical fibers
-            cell = math.sin(x * 0.55 + math.sin(y * 0.35) * 1.6) * math.cos(y * 0.45)
-            fiber = math.sin(x * 1.65 + math.sin(y * 0.18) * 1.2)
-            v = 44 + int(cell * 9) + int(fiber * 5) + rng.randint(-4, 4)
-            px[x, y] = mono(v, cool_b=3)
-    # Dark leather fold creases & taut pale-ash sinew strings running down the hide
-    for _ in range(18):
-        cx = rng.randint(4, 59)
-        cy = rng.randint(2, 50)
-        length = rng.randint(10, 26)
-        drift = rng.choice([-1, 0, 0, 1])
-        x = cx
-        for k in range(length):
-            yy = cy + k
-            if 0 <= x < 64 and 0 <= yy < 64:
-                # Deep dark crease beside a taut stringy highlight strand
-                px[x, yy] = mono(21 + rng.randint(-3, 3), 2)
-                if x + 1 < 64:
-                    px[x + 1, yy] = mono(64 + rng.randint(-4, 5), 3)
-            if k % 5 == 0:
-                x += drift
-    # Diagonal taut stretched leather wrinkle seams across the ribs
-    for row in range(8, 56, 9):
-        for x in range(3, 61):
-            yy = row + int(math.sin(x * 0.14) * 2)
-            if 0 <= yy < 64:
-                px[x, yy] = mono(24 + rng.randint(-3, 3), 2)
-                if yy + 1 < 64:
-                    px[x, yy + 1] = mono(58 + rng.randint(-3, 4), 3)
+# -- slain: struck, it heals itself from its bladder; struck again and again, it dies, and drops a potion -----
+person(m, 'slayer', (0, 0, -30), yaw=180)
+sword(m, 'sword', 'prop_slayer_arm_r', (6, 12, -30))
+_, BLOOD = bits(m, 'blood', 'blood_bit', (0, 26, -2), 7, 0.9, 3.0)
+potion(m, 'potion', (0, 0, -12))
+DEATH = {
+    'body': [(0, 0), (0.4, 6), (1.2, -70), (1.6, -78)],
+    'body@': [(0, (0, 0, 0)), (0.5, (0, -5, 0)), (1.2, (0, -16, -3)), (1.6, (0, -17.5, -3))],
+    'leg_r': [(0, 12), (0.5, 60), (1.6, 20)], 'leg_l': [(0, 12), (0.5, 50), (1.6, 14)],
+    'shin_r': [(0, -22), (0.5, -90), (1.6, -30)], 'shin_l': [(0, -22), (0.5, -80), (1.6, -24)],
+    'arm_r': [(0, (36, 0, 6)), (1.2, (150, 0, 20))], 'arm_l': [(0, (36, 0, -6)), (1.2, (140, 0, -26))],
+    'head': [(0, (-STOOP + 8, 0, 0)), (1.6, (-STOOP + 10, 20, 30))],
+    'snap_f_r': [(0, 0), (1.0, -OPEN)], 'snap_b_r': [(0, 0), (1.0, OPEN)], 'snap_f_l': [(0, 0), (1.0, -OPEN)], 'snap_b_l': [(0, 0), (1.0, OPEN)]}
+SLAIN = 9.0
+HITS = (1.2, 4.4, 5.2)
+arm = keys(0, 0)
+for h in HITS: arm += keys(h - 0.4, 190, h, 40, h + 0.3, 40)
+staggers = keys(0, (STOOP, 0, 0), 1.2, (STOOP, 0, 0), 1.35, (STOOP + 16, 0, 0), 1.8, (STOOP + 8, 0, 0), 3.6, (STOOP, 0, 0),
+                4.4, (STOOP, 0, 0), 4.55, (STOOP + 16, 0, 0), 5.0, (STOOP + 10, 0, 0))
+slain = merge({
+    'prop_slayer#': shown((0, SLAIN), length=SLAIN), 'prop_sword#': shown((0, SLAIN), length=SLAIN),
+    'prop_slayer_arm_r': arm + keys(6.0, 40, SLAIN, 40), 'prop_slayer_arm_l': keys(0, (20, 0, -10), SLAIN, (20, 0, -10)),
+    'prop_blood#': shown((1.2, 2.0), (4.4, 5.6), length=SLAIN),
+    'chest': staggers + later({'chest': [(0, (STOOP + 10, 0, 0)), (1.6, (STOOP + 10, 0, 0))]}, 5.3)['chest'],
+    # (it heals: the bladder shrinks as the blood in it goes into it, and it stands again)
+    'bladder#': keys(0, 1.4, 1.8, 1.4, 3.4, 0.9, 3.6, 1.0),
+    'bladder@': [(1.8 + k * 0.2, (0, 0, 0.6 if k % 2 else 0)) for k in range(9)],
+    'prop_potion#': shown((6.6, SLAIN), length=SLAIN),
+    # (out of it, the potion, which rolls out to its side)
+    'prop_potion@': keys(0, (0, 14, 6), 6.6, (0, 14, 6), 7.0, (-10, 20, 8), 7.4, (-16, 0, 10), 7.6, (-17, 2, 10), 7.8, (-18, 0, 10)),
+    # (the last blow struck, they step back from it as it falls)
+    'prop_slayer@': keys(0, (0, 0, 0), 5.5, (0, 0, 0), 6.1, (0, 0, -16), SLAIN, (0, 0, -16)),
+    'prop_slayer_leg_r': keys(0, 0, 5.5, 0, 5.7, -26, 5.9, 26, 6.1, 0), 'prop_slayer_leg_l': keys(0, 0, 5.5, 0, 5.7, 26, 5.9, -26, 6.1, 0),
+    'prop_potion': keys(0, 0, 6.6, 0, 7.4, (0, 0, 200), 7.8, (0, 0, 360)),
+    'arm_r': keys(0, ARMS_REST['arm_r'], 1.2, ARMS_REST['arm_r'], 1.5, (70, 0, 24), 2.4, ARMS_REST['arm_r']),
+    'arm_l': keys(0, ARMS_REST['arm_l'], 1.2, ARMS_REST['arm_l'], 1.5, (70, 0, -24), 2.4, ARMS_REST['arm_l'])},
+    later({k: v for k, v in DEATH.items()}, 5.3), fly(BLOOD, 1.2, 2.0, 1.3, 2))
+slain['chest'] = [kv for kv in slain['chest'] if kv[0] <= 5.3] + [(SLAIN, (STOOP + 10, 0, 0))]
+slain['arm_r'] = [kv for kv in slain['arm_r'] if kv[0] < 5.3 or kv[0] >= 5.3]
 
-    # ---- (64, 0, 32, 32): Deep Stringy Tendon-Wrapped Limbs (vertical taut dark sinew fibers!) ----
-    for y in range(0, 32):
-        for x in range(64, 96):
-            lx = x - 64
-            # Strong vertical stringy muscle-cord striations
-            strand = math.sin(lx * 1.45 + math.sin(y * 0.25) * 0.9)
-            v = 33 + int(strand * 11) + rng.randint(-3, 3)
-            px[x, y] = mono(v, 3)
-    # Distinct taut sinew highlight threads running lengthwise
-    for sx in (68, 74, 81, 88):
-        for y in range(0, 32):
-            off = int(math.sin(y * 0.22 + sx) * 0.9)
-            if 64 <= sx + off < 96:
-                px[sx + off, y] = mono(58 + rng.randint(-4, 4), 4)
-            if 64 <= sx + off - 1 < 96:
-                px[sx + off - 1, y] = mono(18 + rng.randint(-2, 2), 2)
-
-    # ---- (96, 0, 32, 32): Worn Pale-Ash Stretched Leather / Stringy Tendon Cords ----
-    for y in range(0, 32):
-        for x in range(96, 128):
-            lx = x - 96
-            strand = math.sin(lx * 1.8 + y * 0.15)
-            v = 66 + int(strand * 12) + rng.randint(-4, 4)
-            px[x, y] = mono(v, 4)
-    for y in range(0, 32):
-        px[96, y] = mono(28, 2)
-        px[127, y] = mono(28, 2)
-
-    # ---- (0, 64, 64, 64): ORGANIC FLESHY SUCTION ORGAN — Lamprey-like Puckered Sphincter & Deep Throat ----
-    cx, cy = 16.0, 16.0
-    for gy in range(32):
-        for gx in range(32):
-            dx = gx + 0.5 - cx
-            dy = gy + 0.5 - cy
-            ang = math.atan2(dy, dx)
-            wobble = math.sin(ang * 5.0) * 0.55 + math.cos(ang * 3.0 + 0.7) * 0.45
-            r = math.hypot(dx, dy) + wobble
-            noise = rng.randint(-3, 3)
-
-            if r < 5.6:
-                v = clamp(6 + int(r * 0.9) + noise)
-            elif r < 8.6:
-                folds = math.sin(ang * 11.0 + math.sin(r * 0.8)) * 10
-                papilla = 12 if ((int((ang + math.pi) * 6) % 2 == 0) and 6.2 < r < 7.6) else 0
-                v = clamp(34 + int(folds) + papilla + noise)
-            elif r < 10.8:
-                v = clamp(18 + int(math.sin(ang * 9.0) * 4) + noise)
-            elif r < 14.2:
-                wrinkle = math.sin(ang * 16.0 + r * 0.35) * 9
-                highlight = 10 if dy < 0 else -6
-                v = clamp(56 + int(wrinkle) + highlight + noise)
-            else:
-                v = clamp(36 + noise)
-
-            col = mono(v, 3)
-            for oy in range(2):
-                for ox in range(2):
-                    px[gx * 2 + ox, 64 + gy * 2 + oy] = col
-
-    # ---- (64, 32, 32, 32): Fleshy Stretched Suction-Organ Muscle & Wrinkled Outer Lip Skin ----
-    for y in range(32, 64):
-        for x in range(64, 96):
-            ly = y - 32
-            lx = x - 64
-            vein = math.sin(lx * 0.95 + math.sin(ly * 0.25) * 1.5) * 9
-            pucker = math.sin(ly * 0.45) * 6
-            v = 46 + int(vein + pucker) + rng.randint(-3, 3)
-            px[x, y] = mono(v, 3)
-
-    # ---- (96, 32, 32, 32): Short Snappers / Pincers (Hard dark leathery-chitin + worn pale edge) ----
-    for y in range(32, 64):
-        for x in range(96, 128):
-            grain = math.sin((y - 32) * 0.9 + (x - 96) * 0.5) * 6
-            px[x, y] = mono(40 + int(grain) + rng.randint(-3, 3), 4)
-    for y in range(32, 64):
-        px[96, y] = mono(96, 5)
-        px[97, y] = mono(76, 4)
-        if y % 5 == 0:
-            px[98, y] = mono(108, 5)
-    for x in range(96, 128):
-        px[x, 32] = mono(80, 4)
-        px[x, 63] = mono(20, 2)
-
-    # ---- (64, 64, 32, 32): Tightly Stretched Leathery Eyeless Cranium Skin ----
-    for y in range(64, 96):
-        for x in range(64, 96):
-            # Subtle taut leather cracks pulling forward toward the suction apparatus
-            crease = math.sin((x - 64) * 0.7 + math.sin((y - 64) * 0.4) * 1.4) * 6
-            shade = int((80 - y) * 0.45)
-            px[x, y] = mono(46 + int(crease) + shade + rng.randint(-3, 3), 3)
-
-    # ---- (96, 64, 32, 32): Pitch-Black Void Interior ----
-    for y in range(64, 96):
-        for x in range(96, 128):
-            px[x, y] = mono(9 + rng.randint(-2, 2), 2)
-
-    # ---- (64, 96, 32, 32): Hanging Stringy Tendrils / Frayed Leather Cords ----
-    for y in range(96, 128):
-        for x in range(64, 96):
-            # Twisted stringy fiber look with darker core and lighter frayed edges
-            twist = math.sin((y - 96) * 0.8 + (x - 64) * 0.9) * 12
-            fade = int((y - 96) * 0.45)  # slightly darker toward dangling tips
-            px[x, y] = mono(52 + int(twist) - fade + rng.randint(-4, 4), 3)
-
-    buf = io.BytesIO()
-    img.save(buf, format="PNG", optimize=True)
-    return "data:image/png;base64," + base64.b64encode(buf.getvalue()).decode("ascii")
-
-
-def uv_box(u0: float, v0: float, u1: float, v1: float) -> dict[str, dict]:
-    return {s: {"uv": [u0, v0, u1, v1], "texture": 0} for s in ("north", "south", "east", "west", "up", "down")}
-
-
-def make_cube(
-    name: str,
-    frm: list[float],
-    to: list[float],
-    faces: dict[str, dict],
-    origin: list[float] | None = None,
-    rot: list[float] | None = None,
-    inflate: float = 0.0,
-) -> dict:
-    return {
-        "name": name,
-        "box_uv": False,
-        "from": frm,
-        "to": to,
-        "origin": origin or [0, 0, 0],
-        "rotation": rot or [0, 0, 0],
-        "inflate": inflate,
-        "faces": faces,
-        "type": "cube",
-        "uuid": make_uuid("cube." + name),
-    }
-
-
-def make_group(name: str, origin: list[float], rot: list[float] | None = None) -> dict:
-    return {
-        "name": name,
-        "origin": origin,
-        "rotation": rot or [0, 0, 0],
-        "uuid": make_uuid("grp." + name),
-        "visibility": True,
-    }
-
-
-def build_bbmodel() -> dict:
-    tex_b64 = build_texture()
-    elements: list[dict] = []
-    groups: list[dict] = []
-
-    def add_group(name: str, origin: list[float], rot: list[float] | None = None) -> dict:
-        g = make_group(name, origin, rot)
-        groups.append(g)
-        return g
-
-    def add_cube(
-        name: str,
-        frm: list[float],
-        to: list[float],
-        faces: dict[str, dict],
-        origin: list[float] | None = None,
-        rot: list[float] | None = None,
-        inflate: float = 0.0,
-    ) -> str:
-        c = make_cube(name, frm, to, faces, origin, rot, inflate)
-        elements.append(c)
-        return c["uuid"]
-
-    def add_limb(
-        name: str,
-        p0: tuple[float, float, float],
-        p1: tuple[float, float, float],
-        rx: float,
-        rz: float,
-        faces: dict[str, dict],
-        pad: float = 0.4,
-    ) -> str:
-        """Connects joint p0 to joint p1 cleanly with exact midpoint & orientation (ZERO floating gaps!)."""
-        mx = (p0[0] + p1[0]) * 0.5
-        my = (p0[1] + p1[1]) * 0.5
-        mz = (p0[2] + p1[2]) * 0.5
-        dx = p1[0] - p0[0]
-        dy = p1[1] - p0[1]
-        dz = p1[2] - p0[2]
-        length = math.sqrt(dx * dx + dy * dy + dz * dz) + pad * 2.0
-        rot_x = math.degrees(math.atan2(dz, dy))
-        rot_z = -math.degrees(math.atan2(dx, math.hypot(dy, dz)))
-        return add_cube(
-            name,
-            [mx - rx, my - length * 0.5, mz - rz],
-            [mx + rx, my + length * 0.5, mz + rz],
-            faces,
-            origin=[mx, my, mz],
-            rot=[rot_x, 0.0, rot_z],
-        )
-
-    LEATHER = uv_box(2, 2, 62, 62)
-    LIMB_STRINGY = uv_box(66, 2, 94, 30)
-    TENDON = uv_box(98, 2, 126, 30)
-    HEAD = uv_box(66, 66, 94, 94)
-    SUCTION_BELL = uv_box(66, 34, 94, 62)
-    SUCTION_FACE = {
-        "north": {"uv": [0, 64, 64, 128], "texture": 0},
-        "south": {"uv": [66, 34, 94, 62], "texture": 0},
-        "east": {"uv": [66, 34, 94, 62], "texture": 0},
-        "west": {"uv": [66, 34, 94, 62], "texture": 0},
-        "up": {"uv": [66, 34, 94, 62], "texture": 0},
-        "down": {"uv": [66, 34, 94, 62], "texture": 0},
-    }
-    VOID = uv_box(98, 66, 126, 94)
-    SNAPPER = uv_box(96, 32, 126, 62)
-    STRAND = uv_box(66, 98, 94, 126)
-
-    g_root = add_group("root", [0, 0, 0])
-    g_body = add_group("body", [0, 20.5, 4.5])
-    g_hunch = add_group("hunch", [0, 30.0, 0.5])
-    g_head = add_group("head", [0, 29.0, -8.0])
-    g_leg_l = add_group("leg_l", [-2.2, 20.5, 4.5])
-    g_leg_r = add_group("leg_r", [2.2, 20.5, 4.5])
-    g_arm_l = add_group("arm_l", [-4.5, 29.2, -4.6])
-    g_arm_r = add_group("arm_r", [4.5, 29.2, -4.6])
-
-    # ---- 1. Long, Slender, Gaunt Stooped Legs (slightly bent knees counterbalancing the deep forward hunch!) ----
-    def build_leg(side: str, sx: float) -> list[str]:
-        hip = (sx, 20.6, 5.0)
-        knee = (sx, 11.0, 1.2)
-        ankle = (sx, 1.1, 3.0)
-        sign = -1 if sx < 0 else 1
-        return [
-            add_limb(f"thigh_{side}", knee, hip, 1.1, 1.15, LIMB_STRINGY, pad=0.5),
-            add_limb(f"hamstring_{side}", (sx, 10.4, 2.5), (sx, 20.0, 6.2), 0.28, 0.28, TENDON, pad=0.2),
-            add_cube(f"knee_{side}", [knee[0] - 1.2, knee[1] - 1.0, knee[2] - 1.2], [knee[0] + 1.2, knee[1] + 1.0, knee[2] + 1.1], TENDON),
-            add_limb(f"knee_strand_{side}", (sx + sign * 1.1, 7.2, 0.9), (sx + sign * 1.0, 10.7, 1.1), 0.24, 0.24, STRAND, pad=0.1),
-            add_limb(f"shin_{side}", ankle, knee, 0.9, 0.95, LIMB_STRINGY, pad=0.5),
-            add_limb(f"achilles_{side}", (sx, 1.2, 4.1), (sx, 10.2, 2.4), 0.25, 0.25, STRAND, pad=0.15),
-            add_cube(f"foot_{side}", [sx - 1.15, 0.0, 0.2], [sx + 1.15, 1.45, 4.4], LIMB_STRINGY),
-            add_cube(f"toe_{side}_1", [sx - 1.0, 0.0, -0.8], [sx - 0.2, 0.85, 0.4], TENDON),
-            add_cube(f"toe_{side}_2", [sx + 0.2, 0.0, -0.8], [sx + 1.0, 0.85, 0.4], TENDON),
-        ]
-
-    leg_l_children = build_leg("l", -2.2)
-    leg_r_children = build_leg("r", 2.2)
-
-    # ---- 2. Slender, Elongated Torso LEANING Heavily Forward in a Deep Hunched C-Curve ----
-    body_children = [
-        add_cube("pelvis", [-3.2, 19.6, 3.2], [3.2, 22.8, 6.4], LIMB_STRINGY),
-        # Lower waist leaning forward (~30 deg forward lean!)
-        add_limb("waist_lower", (0.0, 21.8, 4.8), (0.0, 27.6, 1.6), 2.35, 1.65, LEATHER, pad=0.7),
-        # Mid-ribcage curving even further forward (~48 deg stooped lean!)
-        add_limb("ribcage", (0.0, 27.0, 1.8), (0.0, 31.6, -2.8), 3.15, 2.15, LEATHER, pad=0.9),
-        add_limb("sternum_hollow", (0.0, 26.2, 0.4), (0.0, 30.2, -3.4), 1.5, 0.65, LIMB_STRINGY, pad=0.4),
-        # Stretched stringy sinew cords pulling tautly across the bent belly & flanks
-        add_limb("rib_cord_l1", (-2.8, 21.6, 3.4), (-3.4, 29.4, -2.6), 0.28, 0.28, TENDON, pad=0.15),
-        add_limb("rib_cord_r1", (2.8, 21.6, 3.4), (3.4, 29.4, -2.6), 0.28, 0.28, TENDON, pad=0.15),
-        add_limb("rib_cord_l2", (-2.6, 22.6, 5.4), (-3.2, 31.4, 0.2), 0.26, 0.26, STRAND, pad=0.15),
-        add_limb("rib_cord_r2", (2.6, 22.6, 5.4), (3.2, 31.4, 0.2), 0.26, 0.26, STRAND, pad=0.15),
-        # Frayed stringy leather tatters hanging straight down beneath the forward-leaning ribcage!
-        add_limb("rib_dangle_l", (-3.0, 22.8, -1.6), (-3.0, 28.4, -1.5), 0.24, 0.24, STRAND, pad=0.1),
-        add_limb("rib_dangle_r", (3.0, 23.4, -1.5), (3.0, 28.4, -1.5), 0.24, 0.24, STRAND, pad=0.1),
-        add_limb("belly_dangle_c", (0.3, 21.2, 0.2), (0.2, 26.4, 0.3), 0.24, 0.24, STRAND, pad=0.1),
-    ]
-
-    # True STOOPED HUNCHED BACK arching steeply forward over the hanging shoulders & low-slung head!
-    hunch_children = [
-        # Arched upper back sweeping forward-and-slightly-down into the slumped shoulders
-        add_limb("hunch_arch_rear", (0.0, 29.8, 0.8), (0.0, 33.4, -3.2), 3.65, 2.75, LEATHER, pad=0.9),
-        add_limb("hunch_arch_front", (0.0, 33.4, -2.8), (0.0, 30.8, -7.8), 3.45, 2.45, LEATHER, pad=0.9),
-        # Slumped forward hunched shoulders
-        add_cube("shoulder_l", [-5.0, 28.0, -6.6], [-3.1, 31.8, -2.8], LIMB_STRINGY),
-        add_cube("shoulder_r", [3.1, 28.0, -6.6], [5.0, 31.8, -2.8], LIMB_STRINGY),
-        # Protruding spine vertebrae tracing the entire dramatic leaning C-curve of the hunched back!
-        add_cube("spine_1", [-0.7, 25.0, 3.8], [0.7, 27.2, 5.4], TENDON, origin=[0, 26.1, 4.6], rot=[-28, 0, 0]),
-        add_cube("spine_2", [-0.8, 28.6, 1.6], [0.8, 30.8, 3.5], TENDON, origin=[0, 29.7, 2.55], rot=[-42, 0, 0]),
-        add_cube("spine_3", [-0.85, 31.8, -1.2], [0.85, 34.0, 0.8], TENDON, origin=[0, 32.9, -0.2], rot=[-58, 0, 0]),
-        add_cube("spine_4", [-0.80, 33.4, -4.4], [0.80, 35.4, -2.2], TENDON, origin=[0, 34.4, -3.3], rot=[-78, 0, 0]),
-        add_cube("spine_5", [-0.70, 32.2, -7.2], [0.70, 34.0, -5.0], TENDON, origin=[0, 33.1, -6.1], rot=[-102, 0, 0]),
-        # Stretched taut sinew cords pulling across the hunched back + dangling back-strings!
-        add_limb("hunch_cord_l", (-3.8, 30.0, -5.2), (-2.4, 34.0, -0.8), 0.28, 0.28, TENDON, pad=0.15),
-        add_limb("hunch_cord_r", (3.8, 30.0, -5.2), (2.4, 34.0, -0.8), 0.28, 0.28, TENDON, pad=0.15),
-        add_limb("hunch_hang_l", (-2.6, 23.8, 2.2), (-2.4, 29.8, 1.8), 0.26, 0.26, STRAND, pad=0.1),
-        add_limb("hunch_hang_r", (2.6, 24.4, 2.3), (2.4, 29.8, 1.8), 0.26, 0.26, STRAND, pad=0.1),
-        add_limb("hunch_hang_c", (-0.3, 21.8, 3.2), (0.0, 27.6, 3.0), 0.24, 0.24, STRAND, pad=0.1),
-    ]
-
-    # ---- 3. Organic Faceless Leathery Head Morphing Seamlessly into a Fleshy SUCTION ORGAN ----
-    # NO mechanical cylinder or camera-lens tube! Instead, a drooping eyeless organic skull
-    # tapering seamlessly into swollen, puckered, muscular lamprey-like suction lips & tendons!
-    head_children = [
-        # Curved drooping fleshy neck emerging naturally from the stooped hunch
-        add_limb("neck_stalk", (0.0, 30.8, -5.2), (0.0, 28.4, -10.2), 1.85, 1.75, LIMB_STRINGY, pad=0.8),
-        # Stretched throat & cheek-muscle sinew cords pulling from the hunched chest into the suction lips
-        add_limb("neck_cord_l", (-2.6, 28.8, -5.6), (-2.7, 26.8, -13.6), 0.30, 0.30, TENDON, pad=0.15),
-        add_limb("neck_cord_r", (2.6, 28.8, -5.6), (2.7, 26.8, -13.6), 0.30, 0.30, TENDON, pad=0.15),
-        add_limb("throat_cord_c", (0.0, 26.8, -5.8), (0.0, 25.0, -14.0), 0.28, 0.28, STRAND, pad=0.15),
-
-        # Drooping organic eyeless skull (tilted subtly forward-down like a heavy living head!)
-        add_cube("head_cranium", [-2.9, 25.8, -13.4], [2.9, 31.2, -8.2], HEAD, origin=[0, 28.5, -10.8], rot=[14, 0, 0]),
-        add_cube("head_crown", [-2.4, 30.4, -12.6], [2.4, 32.1, -8.6], HEAD, origin=[0, 31.2, -10.6], rot=[18, 0, 0]),
-        add_cube("head_occiput", [-2.3, 26.8, -9.2], [2.3, 31.0, -7.2], LIMB_STRINGY, origin=[0, 28.9, -8.2], rot=[10, 0, 0]),
-
-        # Tapered fleshy muscular cheek-funnel morphing seamlessly from the skull into the suction organ
-        add_cube("organ_collar_top", [-2.6, 28.8, -15.0], [2.6, 30.9, -11.6], SUCTION_BELL, origin=[0, 29.8, -13.3], rot=[22, 0, 0]),
-        add_cube("organ_collar_bot", [-2.5, 24.5, -14.8], [2.5, 26.8, -11.6], SUCTION_BELL, origin=[0, 25.6, -13.2], rot=[-8, 0, 0]),
-        add_cube("organ_collar_l", [-3.3, 25.4, -14.8], [-1.8, 30.1, -11.4], SUCTION_BELL, origin=[-2.5, 27.7, -13.1], rot=[12, 10, 0]),
-        add_cube("organ_collar_r", [1.8, 25.4, -14.8], [3.3, 30.1, -11.4], SUCTION_BELL, origin=[2.5, 27.7, -13.1], rot=[12, -10, 0]),
-
-        # Organic stretched muscle bands anchoring the swollen suction lips back onto the leathery temples
-        add_limb("organ_muscle_tl", (-2.4, 30.8, -9.4), (-2.3, 29.8, -15.0), 0.34, 0.34, TENDON, pad=0.15),
-        add_limb("organ_muscle_tr", (2.4, 30.8, -9.4), (2.3, 29.8, -15.0), 0.34, 0.34, TENDON, pad=0.15),
-        add_limb("organ_muscle_bl", (-2.4, 26.2, -9.8), (-2.3, 24.8, -14.8), 0.32, 0.32, TENDON, pad=0.15),
-        add_limb("organ_muscle_br", (2.4, 26.2, -9.8), (2.3, 24.8, -14.8), 0.32, 0.32, TENDON, pad=0.15),
-
-        # Stringy fleshy tendrils dripping softly from the swollen lower lip of the suction organ
-        add_limb("suction_drip_l", (-1.5, 20.8, -15.1), (-1.4, 24.4, -15.0), 0.22, 0.22, STRAND, pad=0.1),
-        add_limb("suction_drip_c", (0.1, 19.9, -15.4), (0.0, 24.2, -15.2), 0.24, 0.24, STRAND, pad=0.1),
-        add_limb("suction_drip_r", (1.6, 21.3, -15.0), (1.5, 24.4, -14.9), 0.22, 0.22, STRAND, pad=0.1),
-    ]
-
-    # Organic, slightly asymmetrical swollen fleshy lip-lobes puckering around the hollow suction orifice!
-    sc_y, sc_z = 27.4, -15.1
-    lobe_specs = [
-        (0,    2.65, 1.35, 0.85, 1.15),
-        (45,   2.75, 1.18, 0.78, 1.05),
-        (90,   2.85, 1.30, 0.85, 1.10),
-        (135,  2.72, 1.22, 0.80, 1.05),
-        (180,  2.70, 1.42, 0.90, 1.20),
-        (225,  2.72, 1.22, 0.80, 1.05),
-        (270,  2.85, 1.30, 0.85, 1.10),
-        (315,  2.75, 1.18, 0.78, 1.05),
-    ]
-    for idx, (ang, r_lobe, lw, lt, ld) in enumerate(lobe_specs):
-        rad = math.radians(ang)
-        cx_b = math.sin(rad) * r_lobe
-        cy_b = sc_y + math.cos(rad) * r_lobe
-        cz_b = sc_z - math.cos(rad) * 0.35
-        head_children.append(
-            add_cube(
-                f"organ_lip_{idx}",
-                [cx_b - lw, cy_b - lt, cz_b - ld],
-                [cx_b + lw, cy_b + lt, cz_b + ld * 0.85],
-                SUCTION_BELL if idx % 2 == 0 else LEATHER,
-                origin=[cx_b, cy_b, cz_b],
-                rot=[12, 0, -ang],
-            )
-        )
-    head_children.extend([
-        add_cube("organ_orifice", [-2.45, sc_y - 2.45, sc_z - 0.55], [2.45, sc_y + 2.45, sc_z + 1.25], SUCTION_FACE, origin=[0, sc_y, sc_z], rot=[12, 0, 0]),
-        add_cube("organ_throat_void", [-1.45, sc_y - 1.45, sc_z - 0.62], [1.45, sc_y + 1.45, sc_z + 0.55], VOID, origin=[0, sc_y, sc_z], rot=[12, 0, 0]),
-    ])
-
-    # ---- 4. Long Slender Stringy-Sinew Arms Hanging Low & Forward from the Hunched Shoulders ----
-    def build_arm(side: str, sign: int) -> list[str]:
-        shoulder = (sign * 4.5, 29.4, -4.6)
-        elbow = (sign * 4.7, 18.2, -5.6)
-        wrist = (sign * 4.5, 8.6, -10.2)
-        snap_out_mid = (wrist[0] + sign * 1.15, wrist[1] - 2.0, wrist[2] - 1.2)
-        snap_out_tip = (wrist[0] + sign * 0.45, wrist[1] - 3.7, wrist[2] - 2.1)
-        snap_in_mid = (wrist[0] - sign * 1.15, wrist[1] - 2.0, wrist[2] - 1.2)
-        snap_in_tip = (wrist[0] - sign * 0.45, wrist[1] - 3.7, wrist[2] - 2.1)
-
-        return [
-            add_limb(f"arm_upper_{side}", elbow, shoulder, 0.9, 0.95, LIMB_STRINGY, pad=0.5),
-            # Stretched leathery stringy tendon webbing bridging shoulder -> upper arm -> elbow!
-            add_limb(f"arm_web_{side}", (elbow[0], elbow[1] + 1.4, elbow[2] + 1.1), (shoulder[0] - sign * 0.4, shoulder[1] - 1.4, shoulder[2] + 1.0), 0.25, 0.25, STRAND, pad=0.15),
-            add_cube(f"elbow_{side}", [elbow[0] - 1.05, elbow[1] - 0.95, elbow[2] - 1.0], [elbow[0] + 1.05, elbow[1] + 0.95, elbow[2] + 1.0], TENDON),
-            # Dangling stringy leather strands hanging from the gaunt elbows & forearms!
-            add_limb(f"elbow_strand_{side}_1", (elbow[0] + sign * 0.4, elbow[1] - 5.2, elbow[2] + 0.5), (elbow[0] + sign * 0.3, elbow[1] - 0.5, elbow[2] + 0.4), 0.23, 0.23, STRAND, pad=0.1),
-            add_limb(f"elbow_strand_{side}_2", (elbow[0] - sign * 0.3, elbow[1] - 3.6, elbow[2] + 0.7), (elbow[0] - sign * 0.2, elbow[1] - 0.4, elbow[2] + 0.6), 0.20, 0.20, TENDON, pad=0.1),
-            add_limb(f"arm_fore_{side}", wrist, elbow, 0.8, 0.85, LEATHER, pad=0.5),
-            # Taut flexor tendon running along the underside of the forearm into the snappers
-            add_limb(f"fore_tendon_{side}", (wrist[0], wrist[1] + 0.3, wrist[2] + 0.9), (elbow[0], elbow[1] - 0.8, elbow[2] + 0.8), 0.24, 0.24, TENDON, pad=0.15),
-            # Hanging stringy strand midway down the forearm
-            add_limb(f"fore_strand_{side}", (wrist[0] + sign * 0.3, wrist[1] + 0.2, wrist[2] + 2.6), (wrist[0] + sign * 0.3, wrist[1] + 4.4, wrist[2] + 2.4), 0.22, 0.22, STRAND, pad=0.1),
-            add_cube(f"wrist_{side}", [wrist[0] - 1.05, wrist[1] - 0.9, wrist[2] - 1.05], [wrist[0] + 1.05, wrist[1] + 0.9, wrist[2] + 1.05], LIMB_STRINGY),
-
-            # TWO SHORT SNAPPERS (compact opposing V-shaped pincers instead of 5 fingers!)
-            add_limb(f"snapper_out_base_{side}", snap_out_mid, (wrist[0] + sign * 0.45, wrist[1] - 0.2, wrist[2] - 0.2), 0.55, 0.65, SNAPPER, pad=0.25),
-            add_limb(f"snapper_out_tip_{side}", snap_out_tip, snap_out_mid, 0.42, 0.52, SNAPPER, pad=0.2),
-            add_limb(f"snapper_in_base_{side}", snap_in_mid, (wrist[0] - sign * 0.45, wrist[1] - 0.2, wrist[2] - 0.2), 0.55, 0.65, SNAPPER, pad=0.25),
-            add_limb(f"snapper_in_tip_{side}", snap_in_tip, snap_in_mid, 0.42, 0.52, SNAPPER, pad=0.2),
-        ]
-
-    arm_l_children = build_arm("l", -1)
-    arm_r_children = build_arm("r", 1)
-
-    outliner = [
-        {
-            "uuid": g_root["uuid"],
-            "isOpen": True,
-            "children": [
-                {
-                    "uuid": g_body["uuid"],
-                    "isOpen": True,
-                    "children": body_children
-                    + [
-                        {
-                            "uuid": g_hunch["uuid"],
-                            "isOpen": True,
-                            "children": hunch_children
-                            + [
-                                {
-                                    "uuid": g_head["uuid"],
-                                    "isOpen": True,
-                                    "children": head_children,
-                                },
-                                {
-                                    "uuid": g_arm_l["uuid"],
-                                    "isOpen": True,
-                                    "children": arm_l_children,
-                                },
-                                {
-                                    "uuid": g_arm_r["uuid"],
-                                    "isOpen": True,
-                                    "children": arm_r_children,
-                                },
-                            ],
-                        },
-                        {
-                            "uuid": g_leg_l["uuid"],
-                            "isOpen": True,
-                            "children": leg_l_children,
-                        },
-                        {
-                            "uuid": g_leg_r["uuid"],
-                            "isOpen": True,
-                            "children": leg_r_children,
-                        },
-                    ],
-                }
-            ],
-        }
-    ]
-
-    return {
-        "meta": {"format_version": "4.10", "model_format": "free", "box_uv": False},
-        "name": "placeholder_monster",
-        "model_identifier": "placeholder_monster",
-        "resolution": {"width": TEX_W, "height": TEX_H},
-        "elements": elements,
-        "groups": groups,
-        "outliner": outliner,
-        "textures": [
-            {
-                "id": "0",
-                "name": "placeholder_monster.png",
-                "folder": "",
-                "namespace": "shangapallia",
-                "width": TEX_W,
-                "height": TEX_H,
-                "uv_width": TEX_W,
-                "uv_height": TEX_H,
-                "particle": False,
-                "visible": True,
-                "mode": "bitmap",
-                "saved": True,
-                "uuid": make_uuid("texture.main"),
-                "source": tex_b64,
-            }
-        ],
-        "animations": [],
-    }
-
-
-def main() -> None:
-    model = build_bbmodel()
-    OUT_PATH.write_text(json.dumps(model, indent=2), encoding="utf-8")
-    print(f"Wrote {OUT_PATH} ({len(model['elements'])} cubes, {len(model['groups'])} groups)")
-
-
-if __name__ == "__main__":
-    main()
+m.save({
+    # it stands, hardly breathing, its blind head going slowly from side to side; its mouth works; its snappers
+    # open and shut, now and then, on nothing
+    'idle': ('loop', 3.2, {
+        'chest': [(0, (STOOP, 0, 0)), (1.6, (STOOP - 3, 0, 0)), (3.2, (STOOP, 0, 0))],
+        'bladder@': [(0, (0, 0, 0)), (0.8, (0, 0, 0.3)), (1.6, (0, 0, 0)), (2.4, (0, 0, 0.3)), (3.2, (0, 0, 0))],
+        'head': [(0, (-STOOP + 8, 0, 0)), (0.8, (-STOOP + 8, 14, 4)), (2.0, (-STOOP + 8, -12, -4)), (3.2, (-STOOP + 8, 0, 0))],
+        'maw@': [(0, (0, 0, 0)), (0.4, (0, 0, -0.5)), (0.8, (0, 0, 0)), (1.2, (0, 0, -0.5)), (1.6, (0, 0, 0)), (3.2, (0, 0, 0))],
+        'snap_f_r': [(0, 0), (2.2, 0), (2.35, -OPEN), (2.5, 0), (3.2, 0)], 'snap_b_r': [(0, 0), (2.2, 0), (2.35, OPEN), (2.5, 0), (3.2, 0)],
+        'snap_f_l': [(0, 0), (1.0, 0), (1.15, -OPEN), (1.3, 0), (3.2, 0)], 'snap_b_l': [(0, 0), (1.0, 0), (1.15, OPEN), (1.3, 0), (3.2, 0)],
+        'arm_r': [(0, (36, 0, 6)), (1.6, (39, 0, 6)), (3.2, (36, 0, 6))], 'arm_l': [(0, (36, 0, -6)), (1.6, (33, 0, -6)), (3.2, (36, 0, -6))]}),
+    'walk': ('loop', 1.4, WALK), 'feed': ('loop', FEED, feed), 'monstrivore': ('loop', MON, monstrivore),
+    'sea': ('loop', SEA, sea_), 'slain': ('loop', SLAIN, slain)})
+if os.environ.get('SHOW'): print('fasten', FASTEN, C, NK, '| down', DOWN, C2, N2)
+print('Made', ['placeholder_monster'])
