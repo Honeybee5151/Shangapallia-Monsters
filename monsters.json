@@ -20,13 +20,15 @@
           "name": "By night",
           "animation": "night",
           "focus": [
-            -4,
-            -26
+            -8,
+            -8
           ],
-          "zoom": 1.7,
-          "description": "At night it may creep out to someone asleep on the grass, and bite.",
-          "yaw": 2.3,
-          "pitch": 0.6
+          "zoom": 2.4,
+          "description": "At night it may creep out to someone asleep on the grass and bite; then it curls up and rolls away into the dark.",
+          "yaw": 4.4,
+          "pitch": 0.55,
+          "noClip": true,
+          "lift": 0.8
         },
         {
           "name": "Shaken out",
@@ -52,7 +54,7 @@
           "zoom": 2.2,
           "yaw": 3.5,
           "pitch": 0.45,
-          "description": "Too slow, and it curls itself into a ring and rolls away like a tumbleweed.",
+          "description": "Too slow, and it curls itself into a ring and rolls away like a tumbleweed, and you are left standing.",
           "lift": 1.4
         }
       ],
@@ -94,11 +96,11 @@
           "zoom": 1.7,
           "focus": [
             0,
-            -40
+            -50
           ],
           "yaw": 4.5,
           "pitch": 0.4,
-          "description": "When one comes too near, its tremor throws them down; then it creeps over them as they lie there and smothers them under its body. Its goo is poisonous."
+          "description": "Its tremor throws down anyone too near; then it climbs on top of them as they lie there, and the weight of its shell smothers them."
         },
         {
           "name": "Hides",
@@ -121,7 +123,7 @@
           "description": "Struck, it folds into its shell. Keep striking until the shell breaks: then it can be cut."
         }
       ],
-      "text": "A medium paced large snail-like monster. Bright green shell, turquoise body and piercing yellow eyes. And on top of its body’s front: a dark green helmet. This double armored (biloricata) snail’s (cochlea) helmet is not only for show. Its evolutionary purpose is to when raging furiously shove its head into the ground to create tremors.\n\nTo dodge this monster’s tremors, people need to get out of its vicinity. On the contrary, to attack this monster, you need to continuously damage it; it will fold into its shell but that is the last sprint! Attack and attack until the shell breaks and you can, preferably, slice this amazing monster. Since its taste is scrumptious when boiled. It is a delicacy in The Island of Breeze, which is also where it mainly can be found.\n\nBut then how does this monster act like a monster? To devour humanoids it suffocates them with its big snail-like body after the human is prone due to the tremors. It neither has ravishing teeth, but its power like most monsters, and its poisonous gu makes sure the humanoid dies.\n\nCompared to other E rank monsters, it might seem to have an edge. But its vision is limited, and so it is easy to walk past them without them noticing you. It is rare that they even will notice you regardless of their visions, since they live in one little cave on the island. This scarcity has made them extra valuable for the humans, and they are thus only hunted for festivals\n\nBats are the monsters' favorite food. The logic follows as this: bats live in the cave, and the monster, when activating its tremor attack, creates a sound that overwhelms the bat’s echolocational power. The bats faint and the monster can eat them for sustenance. It is a mystery though, why do the bats keep flying into this cave?"
+      "text": "A medium paced large snail-like monster. Bright green shell, turquoise body and piercing yellow eyes. And on top of its body’s front: a dark green helmet. This double armored (biloricata) snail’s (cochlea) helmet is not only for show. Its evolutionary purpose is to when raging furiously shove its head into the ground to create tremors.\n\nTo dodge this monster’s tremors, people need to get out of its vicinity. On the contrary, to attack this monster, you need to continuously damage it; it will fold into its shell but that is the last sprint! Attack and attack until the shell breaks and you can, preferably, slice this amazing monster. Since its taste is scrumptious when boiled. It is a delicacy in The Island of Breeze, which is also where it mainly can be found.\n\nBut then how does this monster act like a monster? To devour humanoids it suffocates them with its big snail-like body after the human is prone due to the tremors. It neither has ravishing teeth, but its power like most monsters, and the weight of the shell, makes sure the human suffocates.\n\nCompared to other E rank monsters, it might seem to have an edge. But its vision is limited, and so it is easy to walk past them without them noticing you. It is rare that they even will notice you regardless of their visions, since they live in one little cave on the island. This scarcity has made them extra valuable for the humans, and they are thus only hunted for festivals\n\nBats are the monsters' favorite food. The logic follows as this: bats live in the cave, and the monster, when activating its tremor attack, creates a sound that overwhelms the bat’s echolocational power. The bats faint and the monster can eat them for sustenance. It is a mystery though, why do the bats keep flying into this cave?"
     },
     {
       "id": "placeholder_monster",
@@ -174,10 +176,10 @@
           ],
           "yaw": 4.3,
           "pitch": 0.35,
-          "description": "Struck, it heals itself with the blood stored in its bladder: it is not easy to kill. About a third of the time it drops a potion of healing."
+          "description": "Struck, it heals itself with the blood stored in its bladder: it is not easy to kill. Dead, hold a glass bottle to it, and about a third of the time it fills with a potion of healing."
         }
       ],
-      "text": "Incomes the first D rank monster, a dungeon dweller. Slender and long body, hunched back and no face? It is a child's nightmare. Where there should be a face, there is a suction organ. And where there are usually five fingers, there are two short snappers. Its color scheme is monotone, and on the darker side. The gist of it is leathery and stringy texture. On its back; I will return to this.\n\nIt lunges forward, snaps your hands shut, and starts sucking your blood. Once it has its grip, the humanoid starts feeling nauseous and moves slowly because of the loss of blood. The only way to get it off you is to eliminate it. Or salt, but well most adventurers do not carry salt with them. You can, however, jump into the ocean and it will disintegrate as if the water was deadly poison.\n\nThis monster can drop something valuable. Such is the way with all dungeon monsters, and the ranking of a monster usually correlates with how good the drop is. This one drops about a third of a time, potions of healing.\n\nNow, on its back: is a bladder-like organ (sanguinis) that stores the blood (utriculus) of its prey. And it turns it into a healable fluid, which it uses for itself. One can see the blood flow through its veins. So even though the monster is in place when it starts sucking you—in other words even though it is an easy target, it will not be easy to kill.\n\nThis monster lives in dungeons on The Island of Breeze. And is quite an uncommon find in those dungeons. Dungeons have not a flicker or ounce of fauna. This monster is to say a monster-cannabal, sucks lesser monsters dry. From here on out, we call these types for monstrivores."
+      "text": "Incomes the first D rank monster, a dungeon dweller. Slender and long body, hunched back and no face? It is a child's nightmare. Where there should be a face, there is a suction organ. And where there are usually five fingers, there are two short snappers. Its color scheme is monotone, and on the darker side. The gist of it is leathery and stringy texture. On its back; I will return to this.\n\nIt lunges forward, snaps your hands shut, and starts sucking your blood. Once it has its grip, the humanoid starts feeling nauseous and moves slowly because of the loss of blood. The only way to get it off you is to eliminate it. Or salt, but well most adventurers do not carry salt with them. You can, however, jump into the ocean and it will disintegrate as if the water was deadly poison.\n\nThis monster can drop something valuable. Such is the way with all dungeon monsters, and the ranking of a monster usually correlates with how good the drop is. This one drops about a third of a time, potions of healing if the player uses glass bottles on the dead body.\n\nNow, on its back: is a bladder-like organ (sanguinis) that stores the blood (utriculus) of its prey. And it turns it into a healable fluid, which it uses for itself. One can see the blood flow through its veins. So even though the monster is in place when it starts sucking you—in other words even though it is an easy target, it will not be easy to kill.\n\nThis monster lives in dungeons on The Island of Breeze. And is quite an uncommon find in those dungeons. Dungeons have not a flicker or ounce of fauna. This monster is to say a monster-cannabal, sucks lesser monsters dry. From here on out, we call these types for monstrivores."
     }
   ]
 }

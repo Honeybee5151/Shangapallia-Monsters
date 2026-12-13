@@ -260,8 +260,10 @@ def potion(m, name, at, parent='root'):
     x, y, z = at; b = 'prop_' + name
     m.bone(b, parent, (x, y, z))
     m.cube(b, 'bottle', (x - 2.2, y, z - 2.2), (x + 2.2, y + 4.4, z + 2.2), 'glass')
-    m.cube(b, 'drink', (x - 1.9, y + 0.3, z - 2.3), (x + 1.9, y + 3.2, z + 2.3), 'heal')
-    m.cube(b, 'drink_side', (x - 2.3, y + 0.3, z - 1.9), (x + 2.3, y + 3.2, z + 1.9), 'heal')
+    # (the red of it on a bone of its own, at the bottle's bottom, so that a bottle can be seen filling)
+    m.bone(b + '_drink', b, (x, y + 0.3, z))
+    m.cube(b + '_drink', 'drink', (x - 1.9, y + 0.3, z - 2.3), (x + 1.9, y + 3.2, z + 2.3), 'heal')
+    m.cube(b + '_drink', 'drink_side', (x - 2.3, y + 0.3, z - 1.9), (x + 2.3, y + 3.2, z + 1.9), 'heal')
     m.cube(b, 'neck', (x - 0.9, y + 4.4, z - 0.9), (x + 0.9, y + 6.0, z + 0.9), 'glass')
     m.cube(b, 'cork', (x - 0.7, y + 6.0, z - 0.7), (x + 0.7, y + 7.0, z + 0.7), 'cork')
     return b

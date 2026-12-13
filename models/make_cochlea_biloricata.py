@@ -223,32 +223,35 @@ unseen = {'prop_passer#': shown((0, UNSEEN), length=UNSEEN), 'prop_passer@': key
           'eye_l': keys(0, EYES_REST['eye_l'], 1.2, (30, 70, 0), 3.0, (24, 80, 0), 4.6, (30, 62, 0), UNSEEN, EYES_REST['eye_l']),
           'neck': keys(0, (16, 0, 0), 1.5, (16, 24, 0), 4.5, (16, 30, 0), UNSEEN, (16, 0, 0))}
 
-# -- smothers: one comes too near; its tremor throws them down, and it creeps over them and smothers them ---------
-SMOTHER = 8.0
+# -- smothers: one comes too near; its tremor throws them down, and it climbs on top of them, and the weight of its
+# shell smothers them ---------------------------------------------------------------------------------------------------
+SMOTHER = 9.0
 person(m, 'victim', (0, 0, -60), yaw=180)
-_, GOO = bits(m, 'goo', 'goo_bit', (0, 1, -44), 8, 0.9, 3.0)
 _, DUST2 = bits(m, 'dust2', 'dust', (SLAM_AT[0], 0.6, SLAM_AT[2]), 8, 1.0, 4.0, seed=2)
 smother = merge({
     'prop_victim#': shown((0, SMOTHER), length=SMOTHER),
     'prop_victim@': keys(0, (0, 0, 0), 1.6, (0, 0, 20)),
-    'prop_victim_leg_r': keys(0, 0, 0.4, 28, 0.8, -28, 1.2, 28, 1.6, 0), 'prop_victim_leg_l': keys(0, 0, 0.4, -28, 0.8, 28, 1.2, -28, 1.6, 0),
     # (the tremor: they stagger and fall, and lie there)
     'prop_victim': keys(0, (0, 180, 0), 2.3, (0, 180, 0), 2.45, (-8, 180, 10), 2.6, (6, 180, -10), 2.95, (86, 180, 0), SMOTHER, (86, 180, 0)),
-    'prop_victim_arm_r': keys(0, 0, 2.3, 0, 2.5, 120, 2.95, 150, 3.8, 140, 5.4, 150, 5.8, 110, 6.2, 160, 6.6, 110, 7.2, 40, SMOTHER, 40),
-    'prop_victim_arm_l': keys(0, 0, 2.3, 0, 2.5, 120, 2.95, 150, 3.8, 140, 5.4, 150, 6.0, 110, 6.4, 150, 6.8, 120, 7.4, 30, SMOTHER, 30),
-    'prop_victim_head': keys(0, 0, 1.6, (-20, 0, 0), 2.95, (-30, 0, 0), 5.5, (-30, 0, 0), 6.0, (0, 30, 0), 6.4, (0, -30, 0), 7.4, 0),
+    # (they lie stunned; it comes on them, and their arms beat at its sides, weaker and weaker, and are still)
+    'prop_victim_arm_r': keys(0, 0, 2.3, 0, 2.5, (120, 0, 30), 2.95, (150, 0, 60), 5.4, (150, 0, 60), 5.8, (100, 0, 90), 6.2, (150, 0, 70),
+                              6.6, (110, 0, 90), 7.0, (140, 0, 75), 7.6, (120, 0, 90), SMOTHER, (120, 0, 90)),
+    'prop_victim_arm_l': keys(0, 0, 2.3, 0, 2.5, (120, 0, -30), 2.95, (150, 0, -60), 5.4, (150, 0, -60), 6.0, (100, 0, -90), 6.4, (150, 0, -70),
+                              6.8, (110, 0, -90), 7.3, (130, 0, -80), 7.8, (120, 0, -90), SMOTHER, (120, 0, -90)),
+    'prop_victim_leg_r': keys(0, 0, 0.4, 28, 0.8, -28, 1.2, 28, 1.6, 0, 6.0, 0, 6.3, 20, 6.6, 0, 7.0, 14, 7.4, 0),
+    'prop_victim_leg_l': keys(0, 0, 0.4, -28, 0.8, 28, 1.2, -28, 1.6, 0, 6.2, 0, 6.5, 18, 6.9, 0),
     'root@': keys(0, (0, 0, 0), 2.29, (0, 0, 0)) + shake(2.3, 8, 0.8),
     'prop_dust2#': shown((2.3, 3.4), length=SMOTHER)},
     slam(1.6, 2.3, 2.7, 3.2), fly(DUST2, 2.3, 3.2, 2.2, 5), {
-    # (it creeps up to them, rears up over them, and falls on them)
-    'snail@': keys(0, (0, 0, 0), 3.2, (0, 0, 0), 4.6, (0, 0, -12), 5.1, (0, 0, -20), 5.5, (0, 0, -26), SMOTHER, (0, 0, -26)),
-    'snail': keys(0, (0, 0, 0), 4.6, (0, 0, 0), 5.1, (22, 0, 0), 5.5, (0, 0, 0)),
-    'shell': keys(0, (0, 0, 0), 5.1, (-8, 0, 0), 5.8, (6, 0, 0), 6.4, (0, 0, 0)),
-    'tail@': [(5.6 + k * 0.5, (0, 0, -0.8 if k % 2 else 0)) for k in range(5)],
-    'prop_goo#': shown((5.5, SMOTHER), length=SMOTHER)}, fly(GOO, 5.5, 6.1, 1.2, 2))
-for b, k in (('neck', keys(3.2, (16, 0, 0), 4.6, (16, 0, 0), 5.1, (62, 0, 0), 5.5, (-14, 0, 0), SMOTHER, (-14, 0, 0))),
-             ('head', keys(3.2, (-8, 0, 0), 4.6, (-8, 0, 0), 5.1, (34, 0, 0), 5.5, (-24, 0, 0), SMOTHER, (-24, 0, 0)))):
-    smother[b] = sorted(smother[b] + k, key=lambda kv: kv[0])
+    # (it creeps up to them and climbs on top of them, its foot over them from their knees to their head, its shell on
+    # their chest; and it stays there, the weight of its shell pressing down, till they are still)
+    'snail@': keys(0, (0, 0, 0), 3.2, (0, 0, 0), 4.6, (0, 0, -22), 5.3, (0, 2.5, -40), 6.0, (0, 4.2, -58), SMOTHER, (0, 4.2, -58)),
+    'snail': keys(0, (0, 0, 0), 4.4, (0, 0, 0), 4.8, (12, 0, 0), 5.4, (8, 0, 0), 6.0, (0, 0, 0)),
+    'shell@': keys(0, (0, 0, 0), 6.0, (0, 0, 0), 6.4, (0, -0.8, 0), 6.8, (0, -0.2, 0), 7.2, (0, -0.9, 0), 7.6, (0, -0.3, 0), SMOTHER, (0, -0.8, 0)),
+    'tail@': [(6.0 + k * 0.5, (0, 0, -0.8 if k % 2 else 0)) for k in range(6)]})
+smother = merge(smother, {
+    'neck': keys(0, (16, 0, 0), 3.2, (16, 0, 0), 4.6, (16, 0, 0), 5.3, (26, 0, 0), 6.0, (4, 0, 0), SMOTHER, (4, 0, 0)),
+    'head': keys(0, (-8, 0, 0), 3.2, (-8, 0, 0), 5.3, (-14, 0, 0), 6.0, (-4, 0, 0), SMOTHER, (-4, 0, 0))})
 
 # -- hides: frightened, it folds all of itself into its shell, and after a while comes out again ----------------------
 INSIDE_AT, INSIDE = (0, 1, 7), 0.3        # (where its body goes, and how small, to be wholly in its shell; the shell

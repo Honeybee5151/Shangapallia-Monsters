@@ -80,8 +80,9 @@ for i, (up, aside) in enumerate(SEGS):
 m.bone('head', parent, (0, 4.2, z), (10, 8, 0))
 m.cube('head', 'head', (-1.25, 3.0, z - 2.0), (1.25, 5.4, z + 0.1), 'worm')
 m.cube('head', 'neck_ring', (-1.1, 3.15, z - 0.5), (1.1, 5.25, z + 0.3), 'worm_pale')
+m.bone('eyes', 'head', (0, 4.9, z - 1.4))        # (its eyes on a bone of their own: by day they are not seen)
 for s in (1, -1):   # (its eyes: small, black, wet, set to the sides)
-    m.cube('head', 'eye', (s * 1.05 - 0.3, 4.6, z - 1.7), (s * 1.05 + 0.3, 5.15, z - 1.1), 'eye')
+    m.cube('eyes', 'eye', (s * 1.05 - 0.3, 4.6, z - 1.7), (s * 1.05 + 0.3, 5.15, z - 1.1), 'eye')
 m.cube('head', 'throat', (-0.7, 3.6, z - 2.15), (0.7, 4.8, z - 1.95), 'hole')
 m.bone('jaw_top', 'head', (0, 4.6, z - 1.9), (-32, 0, 0))
 m.bone('jaw_bot', 'head', (0, 3.8, z - 1.9), (36, 0, 0))
@@ -155,7 +156,8 @@ day = merge(
     segs_at([(0, REST), (0.5, STRAIGHT), (4.4, STRAIGHT), (DAY, REST)]),
     {'worm@': keys(0, (0, 0, 0), 0.5, (0, 0, 0), 1.1, (0, 0, 24), 2.0, (0, 0, 24), 2.4, (0, 0, 20.5), 2.6, (0, 0, 20.8),
                    2.8, (0, 0, 20.3), 3.0, (0, 0, 24), 4.2, (0, 0, 24), 4.8, (0, 0, 0)),
-     'jaw_top': keys(0, -32, 0.5, -10, 4.4, -10, DAY, -32), 'jaw_bot': keys(0, 36, 0.5, 10, 4.4, 10, DAY, 36)})
+     'jaw_top': keys(0, -32, 0.5, -10, 4.4, -10, DAY, -32), 'jaw_bot': keys(0, 36, 0.5, 10, 4.4, 10, DAY, 36),
+     'eyes#': keys(0, 1, 0.4, 0, 4.6, 0, DAY, 1)})
 
 # -- by night: it creeps out to one asleep on the grass, and bites -----------------------------------------
 FEET = (-18, 2, -46)
@@ -167,13 +169,12 @@ TIP0 = where(m, 'head', LIPS, pose_of(FLAT0, {'worm': (0, -3.4, 0)}))
 OUT = (HAND[0] - TIP0[0], -3.4, HAND[2] - TIP0[2] + 1.5)      # (how far it creeps: to just short of the hand)
 NIGHT = 8.0
 creep = [(0.6 + k * 0.25, wiggle(k * 1.1)) for k in range(int((4.2 - 0.6) / 0.25) + 1)]
-flee = [(4.9 + k * 0.2, wiggle(-k * 1.3, 18)) for k in range(int((6.5 - 4.9) / 0.2) + 1)]
 BITE_UP = dict(creep[-1][1]); BITE_UP.update({'seg9': (24, 0, 0), 'seg10': (20, 0, 0), 'head': (30, 0, 0)})
 BITE_DN = dict(creep[-1][1]); BITE_DN.update({'seg9': (-10, 0, 0), 'seg10': (-14, 0, 0), 'head': (-30, 0, 0)})
 night = merge(
-    segs_at([(0, REST), (0.6, wiggle(0))] + creep + [(4.4, BITE_UP), (4.6, BITE_DN), (4.75, BITE_DN)] + flee + [(7.2, REST), (NIGHT, REST)]),
-    {'worm@': keys(0, (0, 0, 0), 0.6, (0, -3.4, 0), 4.2, OUT, 4.75, OUT, 6.5, (0, -3.4, 0), 7.2, (0, 0, 0)),
-     'jaw_top': keys(0, -32, 0.6, -14, 4.4, -50, 4.6, -6, 4.75, -6, 7.2, -32), 'jaw_bot': keys(0, 36, 0.6, 16, 4.4, 54, 4.6, 8, 4.75, 8, 7.2, 36),
+    segs_at([(0, REST), (0.6, wiggle(0))] + creep + [(4.4, BITE_UP), (4.6, BITE_DN), (4.8, BITE_DN)]),
+    {'worm@': keys(0, (0, 0, 0), 0.6, (0, -3.4, 0), 4.2, OUT, 5.25, OUT, 5.26, (0, 0, 0), NIGHT, (0, 0, 0)),
+     'jaw_top': keys(0, -32, 0.6, -14, 4.4, -50, 4.6, -6, NIGHT, -6), 'jaw_bot': keys(0, 36, 0.6, 16, 4.4, 54, 4.6, 8, NIGHT, 8),
      'prop_sleeper#': shown((0, NIGHT), length=NIGHT),
      # (it breathes, asleep; bitten, it sits up, bending at the hips)
      'prop_sleeper_body': keys(0, 0, 1.0, (2, 0, 0), 2.0, 0, 3.0, (2, 0, 0), 4.0, 0, 4.7, 0, 5.1, (-70, 0, 0), NIGHT, (-70, 0, 0)),
@@ -240,14 +241,29 @@ tumble = merge(
                        7.2, (-math.degrees(47 / R), 0, -24), 7.6, (-math.degrees(65 / R), 0, 16), TUMBLE, (-math.degrees(65 / R), 0, 16)),
      'jaw_top': keys(0, -32, 3.1, -32, 3.5, -4), 'jaw_bot': keys(0, 36, 3.1, 36, 3.5, 4),
      'prop_hunter#': shown((0, TUMBLE), length=TUMBLE), 'prop_blade#': shown((5.0, TUMBLE), length=TUMBLE),
-     # (they are slow: the rock thrown aside, they draw and come at it, strike where it was, run after it, and give it up)
-     'prop_hunter@': keys(0, (0, 0, 0), 1.3, (0, 0, 13), 3.7, (0, 0, 13), 5.0, (-12, 0, 20), 5.6, (-12, 0, 20), 7.3, (-34, 0, 20), TUMBLE, (-34, 0, 20)),
-     'prop_hunter': keys(0, (0, 180, 0), 5.6, (0, 180, 0), 5.8, (0, 270, 0), TUMBLE, (0, 270, 0)),
-     'prop_hunter_leg_r': keys(0, 0, 0.3, 30, 0.65, -30, 1.0, 30, 1.3, 0, 3.7, 0, 4.0, 30, 4.35, -30, 4.7, 30, 5.0, 0, 5.6, 0, 5.85, 38, 6.1, -38, 6.35, 38, 6.6, -38, 6.85, 38, 7.1, -38, 7.3, 0),
-     'prop_hunter_leg_l': keys(0, 0, 0.3, -30, 0.65, 30, 1.0, -30, 1.3, 0, 3.7, 0, 4.0, -30, 4.35, 30, 4.7, -30, 5.0, 0, 5.6, 0, 5.85, -38, 6.1, 38, 6.35, -38, 6.6, 38, 6.85, -38, 7.1, 38, 7.3, 0),
-     'prop_hunter_arm_r': keys(0, 0, 1.3, 0, 1.9, 80, 3.6, 80, 4.1, 0, 4.9, 0, 5.15, 190, 5.4, 40, 5.6, 60, 7.3, 60, 7.6, 10, TUMBLE, 10),
-     'prop_hunter_arm_l': keys(0, 0, 1.3, 0, 1.9, 80, 3.6, 80, 4.1, 0, 7.3, 0, 7.55, (40, 0, -30), 7.9, (40, 0, -30), 8.2, 0),
-     'prop_hunter_head': keys(0, 0, 7.3, 0, 7.5, (0, 0, 14), 7.75, (0, 0, -14), 8.0, (0, 0, 14), 8.2, 0)})
+     # (they are slow: the rock thrown aside, they draw and come at it, and strike where it was; then they stand and
+     # watch it go, and shrug)
+     'prop_hunter@': keys(0, (0, 0, 0), 1.3, (0, 0, 13), 3.7, (0, 0, 13), 5.0, (-12, 0, 20), TUMBLE, (-12, 0, 20)),
+     'prop_hunter': keys(0, (0, 180, 0), 5.6, (0, 180, 0), 6.0, (0, 220, 0), TUMBLE, (0, 220, 0)),
+     'prop_hunter_leg_r': keys(0, 0, 0.3, 30, 0.65, -30, 1.0, 30, 1.3, 0, 3.7, 0, 4.0, 30, 4.35, -30, 4.7, 30, 5.0, 0),
+     'prop_hunter_leg_l': keys(0, 0, 0.3, -30, 0.65, 30, 1.0, -30, 1.3, 0, 3.7, 0, 4.0, -30, 4.35, 30, 4.7, -30, 5.0, 0),
+     'prop_hunter_arm_r': keys(0, 0, 1.3, 0, 1.9, 80, 3.6, 80, 4.1, 0, 4.9, 0, 5.15, 190, 5.4, 40, 5.6, 60, 6.6, 60, 7.0, 10, TUMBLE, 10),
+     'prop_hunter_arm_l': keys(0, 0, 1.3, 0, 1.9, 80, 3.6, 80, 4.1, 0, 7.2, 0, 7.45, (40, 0, -30), 7.9, (40, 0, -30), 8.2, 0),
+     'prop_hunter_head': keys(0, 0, 5.5, 0, 6.4, (0, 30, 0), 7.2, (0, 50, 0), 7.45, (0, 50, 10), 7.7, (0, 50, -10), 7.95, (0, 50, 10), 8.2, (0, 50, 0), TUMBLE, (0, 50, 0))})
+
+# -- by night, after its bite: it curls up and rolls away into the dark, past its rock ---------------------------
+# (curled where it bit; then its roll is handed from worm to worm_roll, whose turning is about the ring's middle)
+GO = 58.0
+night_roll = merge(segs_at([(4.8, BITE_DN), (5.2, CURL), (NIGHT, CURL)]), {
+    'worm_roll@': keys(0, (0, 0, 0), 4.8, (0, 0, 0), 5.2, (0, DOWN_ + 3.4, 0), 5.25, (0, DOWN_ + 3.4, 0),
+                       5.26, (OUT[0], DOWN_, OUT[2]), 5.5, (OUT[0], DOWN_, OUT[2]),
+                       5.85, (OUT[0], DOWN_ + 2.5, OUT[2] + 6), 6.15, (OUT[0], DOWN_, OUT[2] + 12),
+                       6.5, (OUT[0], DOWN_ + 3.5, OUT[2] + 21), 6.8, (OUT[0], DOWN_, OUT[2] + 31),
+                       7.1, (OUT[0], DOWN_ + 4, OUT[2] + 43), 7.4, (OUT[0], DOWN_, OUT[2] + GO), NIGHT, (OUT[0], DOWN_, OUT[2] + GO)),
+    'worm_roll': keys(0, 0, 5.5, 0, 5.6, (0, 0, 12), 5.7, (0, 0, -12), 5.8, (0, 0, 0),
+                      6.15, (math.degrees(12 / R), 0, -16), 6.8, (math.degrees(31 / R), 0, 20), 7.4, (math.degrees(GO / R), 0, -14),
+                      NIGHT, (math.degrees(GO / R), 0, -14))})
+night = merge(night, night_roll)
 
 m.save({
     # out of its hole, it sways, tasting the air; its jaws work

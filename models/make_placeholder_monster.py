@@ -253,11 +253,12 @@ sea_ = merge({
 for b in ('snap_f_r#', 'snap_b_r#', 'snap_f_l#', 'snap_b_l#', 'forearm_r#', 'forearm_l#', 'arm_r#', 'arm_l#', 'head#', 'bladder#'):
     sea_[b] += [(SEA - 0.01, 0), (SEA, 1)]
 
-# -- slain: struck, it heals itself from its bladder; struck again and again, it dies, and drops a potion -----
+# -- slain: struck, it heals itself from its bladder; struck again and again, it dies; and a glass bottle held to
+# its body fills from it with a potion of healing ------------------------------------------------------------------
 person(m, 'slayer', (0, 0, -30), yaw=180)
 sword(m, 'sword', 'prop_slayer_arm_r', (6, 12, -30))
 _, BLOOD = bits(m, 'blood', 'blood_bit', (0, 26, -2), 7, 0.9, 3.0)
-potion(m, 'potion', (0, 0, -12))
+potion(m, 'potion', (-6, 6.0, -30), parent='prop_slayer_arm_l')     # (in their left hand, hanging from it)
 DEATH = {
     'body': [(0, 0), (0.4, 6), (1.2, -70), (1.6, -78)],
     'body@': [(0, (0, 0, 0)), (0.5, (0, -5, 0)), (1.2, (0, -16, -3)), (1.6, (0, -17.5, -3))],
@@ -266,7 +267,7 @@ DEATH = {
     'arm_r': [(0, (36, 0, 6)), (1.2, (150, 0, 20))], 'arm_l': [(0, (36, 0, -6)), (1.2, (140, 0, -26))],
     'head': [(0, (-STOOP + 8, 0, 0)), (1.6, (-STOOP + 10, 20, 30))],
     'snap_f_r': [(0, 0), (1.0, -OPEN)], 'snap_b_r': [(0, 0), (1.0, OPEN)], 'snap_f_l': [(0, 0), (1.0, -OPEN)], 'snap_b_l': [(0, 0), (1.0, OPEN)]}
-SLAIN = 9.0
+SLAIN = 10.0
 HITS = (1.2, 4.4, 5.2)
 arm = keys(0, 0)
 for h in HITS: arm += keys(h - 0.4, 190, h, 40, h + 0.3, 40)
@@ -274,19 +275,22 @@ staggers = keys(0, (STOOP, 0, 0), 1.2, (STOOP, 0, 0), 1.35, (STOOP + 16, 0, 0), 
                 4.4, (STOOP, 0, 0), 4.55, (STOOP + 16, 0, 0), 5.0, (STOOP + 10, 0, 0))
 slain = merge({
     'prop_slayer#': shown((0, SLAIN), length=SLAIN), 'prop_sword#': shown((0, SLAIN), length=SLAIN),
-    'prop_slayer_arm_r': arm + keys(6.0, 40, SLAIN, 40), 'prop_slayer_arm_l': keys(0, (20, 0, -10), SLAIN, (20, 0, -10)),
+    'prop_slayer_arm_r': arm + keys(6.0, 40, 6.9, 40, 7.3, 10, SLAIN, 10),
+    # (it dead, they come back to it, hold an empty bottle to it, and it fills; and they lift it up)
+    'prop_slayer_arm_l': keys(0, (20, 0, -10), 6.9, (20, 0, -10), 7.6, (34, 0, -6), 8.9, (34, 0, -6), 9.3, (150, 0, -10), SLAIN, (150, 0, -10)),
     'prop_blood#': shown((1.2, 2.0), (4.4, 5.6), length=SLAIN),
     'chest': staggers + later({'chest': [(0, (STOOP + 10, 0, 0)), (1.6, (STOOP + 10, 0, 0))]}, 5.3)['chest'],
     # (it heals: the bladder shrinks as the blood in it goes into it, and it stands again)
-    'bladder#': keys(0, 1.4, 1.8, 1.4, 3.4, 0.9, 3.6, 1.0),
+    'bladder#': keys(0, 1.4, 1.8, 1.4, 3.4, 0.9, 3.6, 1.0, 7.8, 1.0, 8.8, 0.6, SLAIN, 0.6),
     'bladder@': [(1.8 + k * 0.2, (0, 0, 0.6 if k % 2 else 0)) for k in range(9)],
-    'prop_potion#': shown((6.6, SLAIN), length=SLAIN),
-    # (out of it, the potion, which rolls out to its side)
-    'prop_potion@': keys(0, (0, 14, 6), 6.6, (0, 14, 6), 7.0, (-10, 20, 8), 7.4, (-16, 0, 10), 7.6, (-17, 2, 10), 7.8, (-18, 0, 10)),
-    # (the last blow struck, they step back from it as it falls)
-    'prop_slayer@': keys(0, (0, 0, 0), 5.5, (0, 0, 0), 6.1, (0, 0, -16), SLAIN, (0, 0, -16)),
-    'prop_slayer_leg_r': keys(0, 0, 5.5, 0, 5.7, -26, 5.9, 26, 6.1, 0), 'prop_slayer_leg_l': keys(0, 0, 5.5, 0, 5.7, 26, 5.9, -26, 6.1, 0),
-    'prop_potion': keys(0, 0, 6.6, 0, 7.4, (0, 0, 200), 7.8, (0, 0, 360)),
+    'prop_potion#': shown((6.9, SLAIN), length=SLAIN),
+    'prop_potion_drink#': keys(0, 0, 7.8, 0, 8.8, 1, SLAIN, 1),
+    'prop_potion': keys(0, 0, 7.6, 0, 7.9, (6, 0, 0), 8.9, (6, 0, 0), 9.3, (-150, 0, 0), SLAIN, (-150, 0, 0)),
+    # (the last blow struck, they step back from it as it falls; and come to it again)
+    'prop_slayer@': keys(0, (0, 0, 0), 5.5, (0, 0, 0), 6.1, (0, 0, -16), 6.9, (0, 0, -16), 7.6, (0, 0, -4), SLAIN, (0, 0, -4)),
+    'prop_slayer_leg_r': keys(0, 0, 5.5, 0, 5.7, -26, 5.9, 26, 6.1, 0, 6.9, 0, 7.1, 26, 7.35, -26, 7.6, 0),
+    'prop_slayer_leg_l': keys(0, 0, 5.5, 0, 5.7, 26, 5.9, -26, 6.1, 0, 6.9, 0, 7.1, -26, 7.35, 26, 7.6, 0),
+    'prop_slayer_body': keys(0, 0, 7.5, 0, 7.8, (-40, 0, 0), 8.9, (-40, 0, 0), 9.3, 0),
     'arm_r': keys(0, ARMS_REST['arm_r'], 1.2, ARMS_REST['arm_r'], 1.5, (70, 0, 24), 2.4, ARMS_REST['arm_r']),
     'arm_l': keys(0, ARMS_REST['arm_l'], 1.2, ARMS_REST['arm_l'], 1.5, (70, 0, -24), 2.4, ARMS_REST['arm_l'])},
     later({k: v for k, v in DEATH.items()}, 5.3), fly(BLOOD, 1.2, 2.0, 1.3, 2))
