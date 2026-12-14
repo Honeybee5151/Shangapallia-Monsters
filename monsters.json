@@ -243,6 +243,36 @@
         }
       ],
       "text": "Two long sprawly legs, and a—banana head? This F rank monster is as simple as that. Your only chance of eating this banana is via long range since if you enter its proximity and you are big enough to intimidate it, it will stagger away on its two black stick legs.\n\nIt attracts flies of all sorts in trees where it sits, with its legs camouflaging as branches of the tree. Bananas were going extinct because humans used them for everything. They ate them with their meat, their rice, even their pasta. And so an unexplained phenomena of flora turning into fauna occurred. This monster is not capable of killing nor devourering humans, yet it is considered a monster because we humanoids have no other category to place it in. It is in other words a monstrosity, a monster.\n\nTo eat, it attracts flies, and when they are on it, the banana unfolds itself and then folds itself back with the bug inside it.\n\nMonster evolution works a bit differently. Normal evolution is tied to excess leading to eradication of their food source thus balancing its numbers, and similar mechanics. But for monsters they spawn based on another system, as if devils controlled how many are to be in an area, if you kill one another will pop up. There are never too many, and never too few. The total number depends on many different factors.\n\nOverall, this banana smells really good, but tastes horrible. It is perfect for people who want to play pranks on others. Or if used in concentrated doses, it can be used as decent poison. It can be found on the Island of Breeze. Around 30 are present simultaneously on the island, and as the island is quite big they are quite the rare encounter."
+    },
+    {
+      "id": "magnet_monster",
+      "name": "Placeholder",
+      "model": "models/magnet_monster.bbmodel",
+      "behaviors": [
+        {
+          "name": "Turns its charge",
+          "animation": "idle",
+          "description": "The same charge, and its magnets fly apart; the opposite, and they snap together, into what looks very like a head."
+        },
+        {
+          "name": "Walks",
+          "animation": "walk",
+          "description": "It walks stiffly on its two metal legs, its great magnets rocking as it goes."
+        },
+        {
+          "name": "Presses one down",
+          "animation": "press",
+          "zoom": 1.6,
+          "focus": [
+            0,
+            -14
+          ],
+          "yaw": 4.1,
+          "pitch": 0.3,
+          "description": "It turns its charge and presses one down to their knees; then bends over them, its magnets open about their head, spikes and all, and snaps them shut, as a snapping turtle does."
+        }
+      ],
+      "text": "Imagine two magnets that sometimes are of same charge, and sometimes opposite charge. This monster can manipulate the charge to press a humanoid down. Its two legs and rectangular body has x-marks in an ununiform manner, almost like scars that wrap around the body, and is metal-like, the body but dark metal. The two magnets are connected to the two branches that go up like a t-pose from the torso, and the magnets are unproportionally large compared to the body. The magnet is either red or blue depending on charge and the eye on that magnet is the reversed charge. Because the charges change, the eyes can change.\n\nOther than smashing players, it is horrifying because it appears to have no head, but when the magnets connect it sure does look like an overly large head. When the two pieces are disconnected it is spiky in between; these spikes make sure its attack is deadly. One could say that it is like a snapping turtle, since its magnets are physically forward of its body, meaning it can snap people and crush them and pierce them simultaneously with the spikes."
     }
   ]
 }
