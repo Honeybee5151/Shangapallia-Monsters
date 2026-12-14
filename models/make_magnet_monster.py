@@ -4,7 +4,8 @@
 
 Two magnets, far too big for the rest of it, on the ends of two branches that go out and up from a small square
 body of dark metal, as one stands with arms out (a t-pose), and bent forward at their ends; on two legs of the same
-metal; body and legs scarred all over with x-marks, in no order, wrapping round them. Now the magnets are of opposite charges, and now of the same: it turns their charge as it
+metal; body and legs scarred all over with x-marks, in no order, wrapping round them. Between its branches, a neck
+of sorts: of the shape of a withered tree's trunk, but of the same dark metal, joined to nothing. Now the magnets are of opposite charges, and now of the same: it turns their charge as it
 wills, and so presses one down. It has no head; but when its magnets come together, standing up over it edge to
 edge, they look very like one, far too big. Apart, it is spiky between them: rows of steel spikes along the sides
 of them that meet; and those make its bite deadly. Its magnets are out before its body, as a snapping turtle's jaws
@@ -15,7 +16,7 @@ the other charge than its magnet's: on the red, a blue eye; on the blue, a red o
 own (magnet_r, magnet_l), and over each, on bones of their own (charge_r, charge_l), the same magnet in the other
 colour, its eye in the other colour too: shown, it is that magnet's charge turned, and its eye with it.
 
-Animations: idle (it stands, humming; it turns a charge, and its magnets fly apart, the same; turns it back, and
+Animations: idle (it stands still; it turns a charge, and its magnets fly apart, the same; turns it back, and
 they snap together, opposite, into its head), walk, press (it comes up to one, turns its charge, and presses them
 down to their knees; leans over them, its magnets open about their head, spikes and all, and snaps them shut; and
 stands over them, its head made).
@@ -51,9 +52,8 @@ flat('red', RED, [shade(RED, -22), shade(RED, 16)], 4, 120)
 flat('blue', BLUE, [shade(BLUE, -22), shade(BLUE, 18)], 4, 120)
 flat('steel', (176, 180, 186), [(150, 154, 160), (204, 206, 210)], 3, 120)
 flat('pole', (58, 60, 64), [(44, 46, 50), (74, 76, 80)], 3, 80)
-flat('eye_white', (226, 224, 214), [(206, 204, 196)], 2, 40)
-flat('iris_red', (236, 64, 52), [(255, 120, 100), (176, 30, 28)], 3, 60)
-flat('iris_blue', (64, 120, 250), [(130, 176, 255), (36, 70, 180)], 3, 60)
+flat('iris_red', (120, 18, 20), [(140, 30, 30), (96, 12, 14)], 3, 60)        # (dark red)
+flat('iris_blue', (20, 36, 112), [(30, 50, 134), (14, 26, 88)], 3, 60)       # (dark blue)
 flat('pupil', (16, 14, 18), [(30, 28, 34)], 2, 20)
 
 m = Model('magnet_monster')
@@ -98,11 +98,11 @@ def spikes(bone, side):
         m.cube(bone, 'spike', (s * (x - 0.5), TOP + 1.1, z - 0.5), (s * (x + 0.5), TOP + 2.2, z + 0.5), 'steel')
         m.cube(bone, 'spike_tip', (s * (x - 0.2), TOP + 2.2, z - 0.2), (s * (x + 0.2), TOP + 3.0, z + 0.2), 'pole')
 def eye(bone, side, iris, z0):
-    """Its eye, on the front of the magnet, toward its pole: white, the iris of the other charge, a black pupil."""
-    s = SIDE[side]; z0 += FZ; d = DX
-    m.cube(bone, 'eye', (s * (6.0 + d), MS + 0.6, z0 - 0.12), (s * (11.0 + d), MS + 5.0, z0), 'eye_white')
-    m.cube(bone, 'iris', (s * (7.0 + d), MS + 1.2, z0 - 0.2), (s * (10.0 + d), MS + 4.4, z0 - 0.1), iris)
-    m.cube(bone, 'pupil', (s * (7.9 + d), MS + 2.0, z0 - 0.28), (s * (9.1 + d), MS + 3.6, z0 - 0.18), 'pupil')
+    """Its eye, in the middle of the magnet's front: of the other charge's colour, a rim of black about it."""
+    s = SIDE[side]; z0 += FZ
+    cx, cy = 11.1 + DX, MS + 2.75                     # (the middle of its coloured body)
+    m.cube(bone, 'eye_rim', (s * (cx - 2.6), cy - 2.6, z0 - 0.12), (s * (cx + 2.6), cy + 2.6, z0), 'pupil')
+    m.cube(bone, 'eye', (s * (cx - 1.6), cy - 1.6, z0 - 0.2), (s * (cx + 1.6), cy + 1.6, z0 - 0.1), iris)
 RISE = math.degrees(math.atan2(PIVOT_Y - SHOULDER + 0.6, BX - 3.4))     # (how steeply each branch goes up)
 BRANCH = math.hypot(PIVOT_Y - SHOULDER + 0.6, BX - 3.4)                 # (and how long it is)
 for side, s in SIDE.items():
@@ -121,6 +121,20 @@ for side, s in SIDE.items():
     m.cube('charge_' + side, 'turned', (s * (4.5 + DX), MS - 1.1, FZ - 3.5), (s * (17.1 + DX), TOP, FZ + 3.5), OTHER[side])
     m.cube('charge_' + side, 'turned_cap', (s * (16.5 + DX), MS - 1.5, FZ - 3.9), (s * (17.7 + DX), TOP, FZ + 3.9), OTHER[side])
     eye('charge_' + side, side, 'iris_' + COLOUR[side], -3.8)
+# its neck: of the shape of a withered tree's trunk, but of its body's dark, scarred metal: out of the top of its body
+# between the branches, spread at its foot as a dead trunk's roots are, thin and crooked going up, leaning one way and
+# then the other, narrowing; a dead twig or two off it, its top snapped off short; and nothing on it, nor joined to anything
+m.cube('body', 'neck_root', (-1.8, SHOULDER - 0.4, -1.5), (1.8, SHOULDER + 1.0, 1.5), 'metal')      # (its foot, spread)
+m.cube('body', 'neck_root', (-2.4, SHOULDER - 0.4, -0.5), (2.4, SHOULDER + 0.5, 0.5), 'metal_dark')
+m.cube('body', 'neck_root', (-0.5, SHOULDER - 0.4, -2.2), (0.5, SHOULDER + 0.5, 2.2), 'metal_dark')
+NECK = [(0.0, 1.0, 1.3), (0.3, 2.4, 1.1), (0.7, 3.6, 0.95), (0.4, 4.8, 0.85), (-0.1, 5.8, 0.75), (-0.5, 6.8, 0.65)]
+for (x0, y0, r0), (x1, y1, r1) in zip(NECK, NECK[1:]):           # (crooked: each piece set over from the last, thinner)
+    m.cube('body', 'neck', (x0 - r0, SHOULDER + y0, -r0), (x0 + r0, SHOULDER + y1, r0), 'metal')
+m.cube('body', 'neck_top', (-1.1, SHOULDER + 6.8, -0.6), (0.0, SHOULDER + 7.6, 0.5), 'metal')        # (snapped off: a jag)
+m.cube('body', 'neck_knot', (0.9, SHOULDER + 2.8, -0.4), (1.5, SHOULDER + 3.5, 0.4), 'metal_dark')
+m.cube('body', 'neck_twig', (1.0, SHOULDER + 4.1, -0.25), (2.9, SHOULDER + 4.5, 0.25), 'metal_dark')   # (dead twigs)
+m.cube('body', 'neck_twig', (2.6, SHOULDER + 4.5, -0.2), (2.95, SHOULDER + 5.4, 0.2), 'metal_dark')
+m.cube('body', 'neck_twig', (-2.2, SHOULDER + 5.6, -0.2), (-0.5, SHOULDER + 5.95, 0.2), 'metal_dark')
 # its legs: two of metal, straight and thin, marked as it is, a foot of darker metal under each
 for side, s in SIDE.items():
     m.bone('leg_' + side, 'root', (s * 1.8, HIP, 0))
@@ -158,9 +172,9 @@ def steps(tracks, times, swing=24):
         a = 0 if k in (0, len(times) - 1) else (swing if k % 2 else -swing)
         tracks.setdefault('leg_r', []).append((t, (a, 0, 0))); tracks.setdefault('leg_l', []).append((t, (-a, 0, 0)))
 
-# -- it stands, humming; it turns a charge, and its magnets fly apart; turns it back, and they snap into its head ----
+# -- it stands still; it turns a charge, and its magnets fly apart; turns it back, and they snap into its head ----
 IDLE = 5.6
-idle = {'root@': hum(0, IDLE),
+idle = {'root@': keys(0, (0, 0, 0), IDLE, (0, 0, 0)),           # (it stands still: no trembling)
         'charge_l#': charge((1.2, 2.4), length=IDLE),          # (both red: the same; they push each other off)
         'charge_r#': charge((4.2, 5.0), length=IDLE),          # (both blue)
         'body': keys(0, (0, 0, 0), 1.2, (0, 0, 0), 1.35, (-6, 0, 0), 1.6, (0, 0, 0), 2.4, (0, 0, 0), 2.55, (5, 0, 0),
