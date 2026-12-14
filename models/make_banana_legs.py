@@ -24,14 +24,28 @@ m = Model('banana_legs')
 m.bone('root', None, (0, 0, 0))
 HIP = 24.4
 m.bone('head', 'root', (0, HIP + 1.2, 0))
-# its head: a banana lying across, curved up at both ends, as a smile is
-for k in range(-3, 4):
-    x, y = k * 3.0, 26.2 + 0.36 * k * k
-    h = 1.9 - 0.18 * abs(k)
-    m.cube('head', 'banana', (x - 1.7, y - h, -h), (x + 1.7, y + h, h), 'banana')
-m.cube('head', 'tip', (-11.4, 29.0, -0.7), (-10.2, 30.2, 0.7), 'banana_tip')
-m.cube('head', 'stem', (10.2, 29.4, -0.6), (12.8, 30.6, 0.6), 'banana_stem')
-m.cube('head', 'stem_end', (12.6, 29.2, -0.8), (13.4, 30.8, 0.8), 'banana_tip')
+# its head: a banana lying across, curved up at both ends, as a smile is (on its own bone, so that it can be
+# swapped for the same banana in two halves when it eats)
+m.bone('banana', 'head', (0, HIP + 1.2, 0))
+SEGS = [(k * 3.0, 26.2 + 0.36 * k * k, 1.9 - 0.18 * abs(k)) for k in range(-3, 4)]
+def banana(bone, z0=None, z1=None):
+    """The banana's parts on a bone: all of it, or only what lies between z0 and z1 (one half of it)."""
+    for x, y, h in SEGS:
+        lo, hi = -h if z0 is None else max(-h, z0), h if z1 is None else min(h, z1)
+        m.cube(bone, 'banana', (x - 1.7, y - h, lo), (x + 1.7, y + h, hi), 'banana')
+    for name, a, b, mat in (('tip', (-11.4, 29.0, -0.7), (-10.2, 30.2, 0.7), 'banana_tip'),
+                            ('stem', (10.2, 29.4, -0.6), (12.8, 30.6, 0.6), 'banana_stem'),
+                            ('stem_end', (12.6, 29.2, -0.8), (13.4, 30.8, 0.8), 'banana_tip')):
+        lo, hi = a[2] if z0 is None else max(a[2], z0), b[2] if z1 is None else min(b[2], z1)
+        m.cube(bone, name, (a[0], a[1], lo), (b[0], b[1], hi), mat)
+banana('banana')
+flat('flesh', (255, 250, 222), [(250, 240, 200), (255, 255, 236)], 2, 60)
+HINGE = (0, 24.6, 0)
+for half, z0, z1, fz in (('f', None, 0, (-0.3, 0.03)), ('b', 0, None, (-0.03, 0.3))):
+    m.bone('prop_peel_' + half, 'head', HINGE)
+    banana('prop_peel_' + half, z0, z1)
+    for x, y, h in SEGS:                       # (its inside, pale, seen when it opens)
+        m.cube('prop_peel_' + half, 'flesh', (x - 1.5, y - h + 0.35, fz[0]), (x + 1.5, y + h - 0.35, fz[1]), 'flesh')
 # its legs: long black sticks, splayed, each with a knee
 LEG = {'r': 14, 'l': -14}
 KNEE = {'r': -7, 'l': 7}
@@ -164,6 +178,88 @@ def tidy(anim):
         for t, val in v: last[round(t, 4)] = val
         anim[k] = sorted(last.items())
     return anim
-for a in (walk, flee, shot): tidy(a)
-m.save({'walk': ('loop', WALK, walk), 'flee': ('loop', FLEE, flee), 'shot': ('loop', SHOT, shot)})
+# ---- a fly: a bug for it --------------------------------------------------------------------------------
+flat('fly', (40, 52, 40), [(28, 38, 28), (60, 76, 52)], 3, 40)
+flat('wing', (200, 210, 214), [(180, 190, 196)], 3, 30)
+def fly(name, at):
+    """A fly at the spot given: its own bone (prop_<name>, not on the monster), its wings on prop_<name>_wings."""
+    x, y, z = at; b = 'prop_' + name
+    m.bone(b, None, at)
+    m.cube(b, 'body', (x - 0.5, y - 0.4, z - 0.8), (x + 0.5, y + 0.4, z + 0.8), 'fly')
+    m.cube(b, 'head', (x - 0.4, y - 0.3, z - 1.2), (x + 0.4, y + 0.3, z - 0.8), 'fly')
+    m.bone(b + '_wings', b, (x, y + 0.4, z))
+    for s_ in (1, -1):
+        m.cube(b + '_wings', 'wing', (x + s_ * 0.2, y + 0.4, z - 0.4), (x + s_ * 1.6, y + 0.5, z + 0.9), 'wing')
+    return b
+def buzz(b, t0, t1):
+    """Its wings beating, fast, from t0 to t1."""
+    out, t, k = [], t0, 0
+    while t < t1:
+        out.append((round(t, 3), (0, 0, 30 if k % 2 else -30))); t += 0.06; k += 1
+    return {b + '_wings': out + [(t1, (0, 0, 0))]}
+
+# -- it sits in a tree, its legs out among the branches as twigs; bugs come to it ------------------------------
+TREE = 8.0
+BRANCH = 34.0
+flat('bark', (46, 38, 32), [(34, 28, 24), (58, 48, 40)], 3, 120)
+blotched('leaves', (64, 112, 48), [(48, 92, 36), (84, 134, 60)], 3, 16, (1.5, 3))
+m.bone('prop_tree', None, (-14, 0, 0))
+m.cube('prop_tree', 'trunk', (-17, 0, -2.5), (-11, 46, 2.5), 'bark')
+m.cube('prop_tree', 'branch', (-11, BRANCH - 1.4, -1), (16, BRANCH, 1), 'bark')
+# (its own twigs: thin and dark as its legs are, out of the branch at angles)
+for k, (x, rz, l) in enumerate(((8, 55, 9), (-6, -60, 8), (14, -40, 7), (2, 120, 8))):
+    tb = 'prop_tree_twig%d' % k
+    m.bone(tb, 'prop_tree', (x, BRANCH - 0.6, 0), (0, 0, rz))
+    m.cube(tb, 'twig', (x - 0.45, BRANCH - 0.6, -0.45), (x + 0.45, BRANCH - 0.6 + l, 0.45), 'stick')
+for lo, hi in (((-24, 44, -6), (-4, 52, 6)), ((-8, 40, -5), (6, 47, 5)), ((8, 43, -4), (20, 49, 4)), ((-20, 50, -4), (-8, 56, 4))):
+    m.cube('prop_tree', 'leaves', lo, hi, 'leaves')
+SIT = BRANCH - SEGS[3][1] + SEGS[3][2]          # (how high it is lifted: the banana's underside on the branch)
+TWIG_R, TWIG_L = {'leg_r': (0, 0, 78), 'shin_r': (0, 0, -40)}, {'leg_l': (0, 0, -78), 'shin_l': (0, 0, 40)}
+flies = [fly('bug%d' % i, (0, 0, 0)) for i in range(4)]
+tree = {'prop_tree#': shown((0, TREE), length=TREE),
+        'root@': keys(0, (0, SIT, 0), TREE, (0, SIT, 0)),
+        **{b: [(0, v), (TREE, v)] for b, v in {**TWIG_R, **TWIG_L}.items()},
+        'head': keys(0, (0, 0, 0), 2.0, (0, 0, 3), 4.0, (0, 0, -3), 6.0, (0, 0, 2), TREE, (0, 0, 0))}
+# (the bugs: coming in from all about, one after another, and circling it, nearer and nearer)
+for i, b in enumerate(flies):
+    tree[b + '#'] = shown((0, TREE), length=TREE)
+    a0 = i * math.pi / 2
+    path = []
+    for k in range(17):
+        t = k * TREE / 16
+        r = max(4.0, 26 - 1.6 * k - 2 * i)
+        a = a0 + k * 0.7 * (1 if i % 2 else -1)
+        path.append((t, (r * math.cos(a), BRANCH + 4 + 2.5 * math.sin(k * 1.3 + i) + (i % 2) * 2, r * math.sin(a))))
+    path[-1] = (TREE, path[0][1])
+    tree[b + '@'] = path
+    tree.update(buzz(b, 0, TREE))
+
+# -- it eats: it draws a fly to it, and when the fly is on it, it opens, and folds itself shut on it ---------------
+EAT = 6.6
+BUG = fly('prey', (12, 33, -8))
+TOP = (0 - 12, SEGS[3][1] + SEGS[3][2] + 0.4 - 33, 0 + 8)      # (on top of it)
+IN = (0 - 12, SEGS[3][1] - 33, 0 + 8)                          # (in it)
+eat = merge(totter(0, 1.2, step=0.6, swing=12, bob=0.5, roll=3, sway=5), {
+    'prop_prey#': shown((0, 3.5), length=EAT),
+    'prop_prey@': keys(0, (0, 0, 0), 0.6, (-8, 2, -2), 1.2, (-14, 0, 4), 1.6, (-10, -2, 2), 2.0, TOP, 2.9, TOP, 3.2, IN),
+    **buzz('prop_prey', 0, 2.0),
+    'banana#': keys(0, 1, 2.0, 1, 2.001, 0, 5.6, 0, 5.601, 1, EAT, 1),
+    'prop_peel_f#': shown((2.0, 5.6), length=EAT), 'prop_peel_b#': shown((2.0, 5.6), length=EAT),
+    # (it opens, its halves folding out; the bug goes down into it; it folds itself shut; and chews)
+    'prop_peel_f': keys(2.0, (0, 0, 0), 2.2, (0, 0, 0), 2.7, (-90, 0, 0), 3.2, (-90, 0, 0), 3.45, (0, 0, 0),
+                        3.9, (0, 0, 0), 4.05, (-8, 0, 0), 4.2, (0, 0, 0), 4.4, (-8, 0, 0), 4.55, (0, 0, 0), 4.75, (-8, 0, 0), 4.9, (0, 0, 0)),
+    'prop_peel_b': keys(2.0, (0, 0, 0), 2.2, (0, 0, 0), 2.7, (90, 0, 0), 3.2, (90, 0, 0), 3.45, (0, 0, 0),
+                        3.9, (0, 0, 0), 4.05, (8, 0, 0), 4.2, (0, 0, 0), 4.4, (8, 0, 0), 4.55, (0, 0, 0), 4.75, (8, 0, 0), 4.9, (0, 0, 0)),
+    # (it watches the fly go round it, and come down onto it)
+    'head': keys(1.2, (0, 0, 0), 1.5, (0, -30, 0), 1.75, (0, 25, 0), 2.0, (0, 0, 0), 3.9, (0, 0, 0), 4.2, (6, 0, 0),
+                 4.5, (0, 0, 0), 4.8, (6, 0, 0), 5.1, (0, 0, 0), EAT, (0, 0, 0)),
+    'root': keys(0, (0, 0, 3), 0.6, (0, 0, -3), 1.2, (0, 0, 0), EAT, (0, 0, 0))})
+for side in ('r', 'l'):
+    for t in (1.2, EAT):
+        for b, v in leg(side, 0).items(): eat[b].append((t, v))
+eat['root@'] = eat['root@'] + [(EAT, (0, 0, 0))]
+
+for a in (walk, flee, shot, tree, eat): tidy(a)
+m.save({'walk': ('loop', WALK, walk), 'flee': ('loop', FLEE, flee), 'shot': ('loop', SHOT, shot),
+        'tree': ('loop', TREE, tree), 'eat': ('loop', EAT, eat)})
 print('Made', ['banana_legs'])
